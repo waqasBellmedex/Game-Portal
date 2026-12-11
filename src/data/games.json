@@ -1,5 +1,37 @@
 [
   {
+    "slug": "cube-runner",
+    "title": "Cube Runner 3D",
+    "description": "Sprint across an endless 3D WebGL track, dodge hazards, and grab coins.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/cube-runner/thumb.svg",
+    "entryUrl": "/games/cube-runner/index.html",
+    "orientation": "landscape",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Swipe left/right or tap to jump",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/TiagoSilvaPereira/endless-runner-3d"
+    }
+  },
+  {
+    "slug": "car-runner",
+    "title": "Car Runner 3D",
+    "description": "Weave across three 3D highway lanes, dodge traffic, and collect glowing coins.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/car-runner/thumb.svg",
+    "entryUrl": "/games/car-runner/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Swipe left/right or use A/D keys",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
     "slug": "stack-tower",
     "title": "Stack Tower 3D",
     "description": "Drop neon 3D blocks with split-second timing in WebGL to build a sky-high tower.",
@@ -87,7 +119,7 @@
     "thumbnail": "/games/planet-war/thumb.svg",
     "entryUrl": "/games/planet-war/index.html",
     "orientation": "landscape",
-    "featured": true,
+    "featured": false,
     "enabled": true,
     "controlsHint": "Tap lanes and units to deploy defenses",
     "license": {
@@ -234,38 +266,6 @@
     "featured": false,
     "enabled": true,
     "controlsHint": "Touch & drag paddle",
-    "license": {
-      "type": "MIT",
-      "sourceUrl": "https://github.com/tvanas/html5-games"
-    }
-  },
-  {
-    "slug": "floodit",
-    "title": "FloodIt",
-    "description": "Flood the entire color board in the fewest taps by chaining matching tiles.",
-    "category": "Puzzle",
-    "thumbnail": "/games/floodit/thumb.svg",
-    "entryUrl": "/games/floodit/index.html",
-    "orientation": "portrait",
-    "featured": false,
-    "enabled": true,
-    "controlsHint": "Tap color swatches to flood the board",
-    "license": {
-      "type": "MIT",
-      "sourceUrl": "https://github.com/tvanas/html5-games"
-    }
-  },
-  {
-    "slug": "sweepit",
-    "title": "SweepIt",
-    "description": "Mobile-tuned minesweeper logic puzzle. Clear safe cells and flag every mine.",
-    "category": "Puzzle",
-    "thumbnail": "/games/sweepit/thumb.svg",
-    "entryUrl": "/games/sweepit/index.html",
-    "orientation": "portrait",
-    "featured": false,
-    "enabled": true,
-    "controlsHint": "Tap to reveal • Long-press or toggle flag",
     "license": {
       "type": "MIT",
       "sourceUrl": "https://github.com/tvanas/html5-games"
