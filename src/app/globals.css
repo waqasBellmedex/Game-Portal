@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  --surface-bg-light: #f6f7fb;
+  --surface-bg-dark: #07090f;
+  --surface-card-light: #ffffff;
+  --surface-card-dark: #111524;
+  --surface-elevated-light: #eef1f8;
+  --surface-elevated-dark: #191f34;
+  --text-primary-light: #101424;
+  --text-primary-dark: #f8fafc;
+  --text-muted-light: #4e566d;
+  --text-muted-dark: #9ba6c2;
+  --border-subtle-light: rgba(16, 20, 36, 0.12);
+  --border-subtle-dark: rgba(245, 184, 0, 0.18);
+  --brand-accent-light: #c8102e;
+  --brand-accent-dark: #e11d48;
+  --brand-gold-light: #d97706;
+  --brand-gold-dark: #f5b800;
+
+  --surface-bg: var(--surface-bg-dark);
+  --surface-card: var(--surface-card-dark);
+  --surface-elevated: var(--surface-elevated-dark);
+  --text-primary: var(--text-primary-dark);
+  --text-muted: var(--text-muted-dark);
+  --border-subtle: var(--border-subtle-dark);
+  --brand-accent: var(--brand-accent-dark);
+  --brand-gold: var(--brand-gold-dark);
+
+  @media (prefers-color-scheme: light) {
+    --surface-bg: var(--surface-bg-light);
+    --surface-card: var(--surface-card-light);
+    --surface-elevated: var(--surface-elevated-light);
+    --text-primary: var(--text-primary-light);
+    --text-muted: var(--text-muted-light);
+    --border-subtle: var(--border-subtle-light);
+    --brand-accent: var(--brand-accent-light);
+    --brand-gold: var(--brand-gold-light);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface-bg: light-dark(var(--surface-bg-light), var(--surface-bg-dark));
+    --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
+    --surface-elevated: light-dark(
+      var(--surface-elevated-light),
+      var(--surface-elevated-dark)
+    );
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --border-subtle: light-dark(
+      var(--border-subtle-light),
+      var(--border-subtle-dark)
+    );
+    --brand-accent: light-dark(var(--brand-accent-light), var(--brand-accent-dark));
+    --brand-gold: light-dark(var(--brand-gold-light), var(--brand-gold-dark));
+  }
+
+  color-scheme: dark light;
+  accent-color: var(--brand-accent);
+}
+
+@theme inline {
+  --color-background: var(--surface-bg);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.hero-heading {
+  font-size: clamp(1.5rem, 1.1rem + 2.2vw, 2.75rem);
+  line-height: 1.15;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.25rem), 1fr));
+  gap: 0.875rem;
+}
+
+@media (min-width: 640px) {
+  .game-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+    gap: 1.125rem;
+  }
+}
+
+.game-card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 1rem;
+}
+
+.game-card-link:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+
+.game-card {
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  height: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.game-card-link:hover .game-card {
+  transform: translateY(-2px);
+  border-color: var(--brand-gold);
+  box-shadow: 0 10px 24px -12px rgba(245, 184, 0, 0.35);
+}
+
+.game-card > img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  background-color: var(--surface-elevated);
+}
+
+@container (min-width: 24rem) {
+  .game-card:has(> img) {
+    grid-template-columns: 10rem 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .game-card:has(> img) > img {
+    grid-row: 1 / -1;
+    height: 100%;
+    aspect-ratio: 4 / 3;
+  }
+}

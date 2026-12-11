@@ -1,0 +1,274 @@
+[
+  {
+    "slug": "stack-tower",
+    "title": "Stack Tower 3D",
+    "description": "Drop neon 3D blocks with split-second timing in WebGL to build a sky-high tower.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/stack-tower/thumb.svg",
+    "entryUrl": "/games/stack-tower/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Tap anywhere to drop the moving 3D block",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "carrom",
+    "title": "Carrom Board",
+    "description": "Aim your striker, sink coins and the queen in classic tabletop Carrom.",
+    "category": "Board",
+    "thumbnail": "/games/carrom/thumb.svg",
+    "entryUrl": "/games/carrom/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag striker to aim and shoot",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "table-tennis",
+    "title": "Table Tennis Pro",
+    "description": "Fast-paced ping pong rallies with power-ups, responsive touch paddles, and AI rivals.",
+    "category": "Sports",
+    "thumbnail": "/games/table-tennis/thumb.svg",
+    "entryUrl": "/games/table-tennis/index.html",
+    "orientation": "landscape",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Tap or drag paddle to return the ball",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "bowling",
+    "title": "StrikeFlow Bowling",
+    "description": "Drag, aim, and release down the lane for strikes and spares across 10 frames.",
+    "category": "Sports",
+    "thumbnail": "/games/bowling/thumb.svg",
+    "entryUrl": "/games/bowling/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag, aim, and release to bowl",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "match-3",
+    "title": "Gem Match 3",
+    "description": "Swap colorful gems to trigger chain combos, earn boosters, and beat the clock.",
+    "category": "Puzzle",
+    "thumbnail": "/games/match-3/thumb.svg",
+    "entryUrl": "/games/match-3/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Tap or swipe adjacent gems to match 3+",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/bazhanius/match-3-game"
+    }
+  },
+  {
+    "slug": "planet-war",
+    "title": "Planet War",
+    "description": "Command your fleet across orbital lanes and defend your homeworld.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/planet-war/thumb.svg",
+    "entryUrl": "/games/planet-war/index.html",
+    "orientation": "landscape",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Tap lanes and units to deploy defenses",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "basketball",
+    "title": "Hoops Shot",
+    "description": "Line up your arc and sink consecutive baskets before the shot clock expires.",
+    "category": "Sports",
+    "thumbnail": "/games/basketball/thumb.svg",
+    "entryUrl": "/games/basketball/index.html",
+    "orientation": "portrait",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Swipe or tap to shoot hoops",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "cosmic-cleaner",
+    "title": "Cosmic Cleaner",
+    "description": "Pilot your star-sweeper through asteroid fields and clear orbital debris.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/cosmic-cleaner/thumb.svg",
+    "entryUrl": "/games/cosmic-cleaner/index.html",
+    "orientation": "landscape",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Touch & drag or tap controls to steer",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "planet-visitor",
+    "title": "Planet Visitor",
+    "description": "Explore alien worlds, dodge hazards, and collect energy orbs across sectors.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/planet-visitor/thumb.svg",
+    "entryUrl": "/games/planet-visitor/index.html",
+    "orientation": "landscape",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Tap or drag to pilot across terrain",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "2048",
+    "title": "2048",
+    "description": "Swipe numbered tiles to merge matching powers and reach the 2048 tile.",
+    "category": "Puzzle",
+    "thumbnail": "/games/2048/thumb.svg",
+    "entryUrl": "/games/2048/index.html",
+    "orientation": "portrait",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Swipe any direction or use arrow keys",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/gabrielecirulli/2048"
+    }
+  },
+  {
+    "slug": "chess",
+    "title": "Chess Master",
+    "description": "Classic 8x8 tactical chess with clean touch selection and legal move highlights.",
+    "category": "Board",
+    "thumbnail": "/games/chess/thumb.svg",
+    "entryUrl": "/games/chess/index.html",
+    "orientation": "portrait",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Tap a piece, then tap a highlighted square",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "balance-stack",
+    "title": "Balance Stack",
+    "description": "Time your taps to drop moving blocks cleanly and stack the highest tower.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/balance-stack/thumb.svg",
+    "entryUrl": "/games/balance-stack/index.html",
+    "orientation": "portrait",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Tap anywhere to drop block",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "whack-a-bug",
+    "title": "Whack-a-Bug",
+    "description": "Tap fast to squash popping arcade bugs before the countdown hits zero.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/whack-a-bug/thumb.svg",
+    "entryUrl": "/games/whack-a-bug/index.html",
+    "orientation": "portrait",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Tap bugs quickly to score",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/sausi-7/games"
+    }
+  },
+  {
+    "slug": "brickit",
+    "title": "BrickIt",
+    "description": "Fast-paced brick breaker with power-ups, combo bounces, and touch paddle.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/brickit/thumb.svg",
+    "entryUrl": "/games/brickit/index.html",
+    "orientation": "portrait",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Slide finger to move paddle",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/tvanas/html5-games"
+    }
+  },
+  {
+    "slug": "bounceit",
+    "title": "BounceIt",
+    "description": "Keep the ball in play across shrinking platforms and tricky arcade angles.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/bounceit/thumb.svg",
+    "entryUrl": "/games/bounceit/index.html",
+    "orientation": "portrait",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Touch & drag paddle",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/tvanas/html5-games"
+    }
+  },
+  {
+    "slug": "floodit",
+    "title": "FloodIt",
+    "description": "Flood the entire color board in the fewest taps by chaining matching tiles.",
+    "category": "Puzzle",
+    "thumbnail": "/games/floodit/thumb.svg",
+    "entryUrl": "/games/floodit/index.html",
+    "orientation": "portrait",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Tap color swatches to flood the board",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/tvanas/html5-games"
+    }
+  },
+  {
+    "slug": "sweepit",
+    "title": "SweepIt",
+    "description": "Mobile-tuned minesweeper logic puzzle. Clear safe cells and flag every mine.",
+    "category": "Puzzle",
+    "thumbnail": "/games/sweepit/thumb.svg",
+    "entryUrl": "/games/sweepit/index.html",
+    "orientation": "portrait",
+    "featured": false,
+    "enabled": true,
+    "controlsHint": "Tap to reveal • Long-press or toggle flag",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/tvanas/html5-games"
+    }
+  }
+]
