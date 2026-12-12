@@ -19,7 +19,7 @@ export function createGroundPad({
   title,
   subtitle = "",
   accent = "#22c55e",
-  radius = 1.35,
+  radius = 1.32,
 }) {
   const group = new THREE.Group();
   group.position.set(x, 0.06, z);
@@ -32,18 +32,15 @@ export function createGroundPad({
   const drawLabel = (mainText, subText, borderColor) => {
     ctx.clearRect(0, 0, 512, 512);
 
-    // Translucent tinted glass pad
-    ctx.fillStyle = "rgba(15, 23, 42, 0.54)";
+    ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
     roundRect(ctx, 28, 28, 456, 456, 86);
     ctx.fill();
 
-    // Crisp colored outer border
     ctx.lineWidth = 22;
     ctx.strokeStyle = borderColor;
     roundRect(ctx, 34, 34, 444, 444, 80);
     ctx.stroke();
 
-    // Inner subtle highlight
     ctx.lineWidth = 5;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
     roundRect(ctx, 52, 52, 408, 408, 64);
@@ -52,28 +49,26 @@ export function createGroundPad({
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    // Title with strong outline for maximum legibility
-    ctx.font = "900 62px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.font = "900 58px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.lineWidth = 12;
     ctx.strokeStyle = "rgba(2, 6, 23, 0.9)";
-    const titleY = subText ? 190 : 256;
+    const titleY = subText ? 186 : 256;
     ctx.strokeText(mainText, 256, titleY);
     ctx.fillStyle = "#ffffff";
     ctx.fillText(mainText, 256, titleY);
 
     if (subText) {
-      // Price / Action badge pill
-      ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
-      roundRect(ctx, 112, 272, 288, 98, 46);
+      ctx.fillStyle = "rgba(2, 6, 23, 0.76)";
+      roundRect(ctx, 108, 270, 296, 98, 46);
       ctx.fill();
       ctx.lineWidth = 5;
       ctx.strokeStyle = "#facc15";
-      roundRect(ctx, 112, 272, 288, 98, 46);
+      roundRect(ctx, 108, 270, 296, 98, 46);
       ctx.stroke();
 
-      ctx.font = "900 64px system-ui, -apple-system, Segoe UI, sans-serif";
+      ctx.font = "900 60px system-ui, -apple-system, Segoe UI, sans-serif";
       ctx.fillStyle = "#fde047";
-      ctx.fillText(subText, 256, 323);
+      ctx.fillText(subText, 256, 321);
     }
   };
 
@@ -123,34 +118,31 @@ export function createGroundPad({
   };
 }
 
-/**
- * Floating 3D status sign above Coop & Sell Counter.
- */
 export function createStatusBadge(initialTitle, initialSub, accent = "#facc15") {
   const canvas = document.createElement("canvas");
-  canvas.width = 384;
-  canvas.height = 144;
+  canvas.width = 400;
+  canvas.height = 148;
   const ctx = canvas.getContext("2d");
 
   const draw = (line1, line2, border) => {
-    ctx.clearRect(0, 0, 384, 144);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
-    roundRect(ctx, 8, 8, 368, 128, 32);
+    ctx.clearRect(0, 0, 400, 148);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    roundRect(ctx, 8, 8, 384, 132, 32);
     ctx.fill();
     ctx.lineWidth = 8;
     ctx.strokeStyle = border;
-    roundRect(ctx, 10, 10, 364, 124, 30);
+    roundRect(ctx, 10, 10, 380, 128, 30);
     ctx.stroke();
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = "900 36px system-ui, sans-serif";
+    ctx.font = "900 34px system-ui, sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(line1, 192, 52);
+    ctx.fillText(line1, 200, 52);
 
-    ctx.font = "800 30px system-ui, sans-serif";
+    ctx.font = "800 28px system-ui, sans-serif";
     ctx.fillStyle = border;
-    ctx.fillText(line2, 192, 98);
+    ctx.fillText(line2, 200, 100);
   };
 
   draw(initialTitle, initialSub, accent);
@@ -159,7 +151,7 @@ export function createStatusBadge(initialTitle, initialSub, accent = "#facc15") 
   const sprite = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: tex, transparent: true })
   );
-  sprite.scale.set(2.8, 1.05, 1);
+  sprite.scale.set(2.9, 1.08, 1);
 
   let lastKey = `${initialTitle}|${initialSub}|${accent}`;
   return {
@@ -174,9 +166,6 @@ export function createStatusBadge(initialTitle, initialSub, accent = "#facc15") 
   };
 }
 
-/**
- * 3D Egg Carton with 4 stylized eggs inside.
- */
 export function createEggMesh(golden = false) {
   const group = new THREE.Group();
   const carton = new THREE.Mesh(
@@ -209,9 +198,6 @@ export function createEggMesh(golden = false) {
   return group;
 }
 
-/**
- * 3D Harvested Corn Bundle for feeding Hens.
- */
 export function createCornMesh() {
   const group = new THREE.Group();
   const cob = new THREE.Mesh(
@@ -223,18 +209,51 @@ export function createCornMesh() {
   cob.castShadow = true;
   group.add(cob);
 
-  const huskMat = new THREE.MeshStandardMaterial({
-    color: 0x22c55e,
-    roughness: 0.7,
-  });
   const husk = new THREE.Mesh(
     new THREE.BoxGeometry(0.28, 0.16, 0.34),
-    huskMat
+    new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 })
   );
   husk.position.set(-0.14, 0.12, 0);
   husk.castShadow = true;
   group.add(husk);
+  return group;
+}
 
+export function createBreakfastMesh(golden = false) {
+  const group = new THREE.Group();
+  const plate = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.28, 0.06, 16),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+  );
+  plate.castShadow = true;
+  group.add(plate);
+
+  const white = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14),
+    new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.4 })
+  );
+  white.position.set(-0.04, 0.05, 0);
+  group.add(white);
+
+  const yolk = new THREE.Mesh(
+    new THREE.SphereGeometry(0.08, 12, 10),
+    new THREE.MeshStandardMaterial({
+      color: golden ? 0xf59e0b : 0xfacc15,
+      emissive: golden ? 0xb45309 : 0x000000,
+      emissiveIntensity: 0.25,
+    })
+  );
+  yolk.scale.set(1, 0.55, 1);
+  yolk.position.set(-0.04, 0.08, 0);
+  group.add(yolk);
+
+  const toast = new THREE.Mesh(
+    new THREE.BoxGeometry(0.16, 0.05, 0.16),
+    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 })
+  );
+  toast.position.set(0.13, 0.06, 0.06);
+  toast.rotation.y = 0.4;
+  group.add(toast);
   return group;
 }
 
@@ -247,7 +266,6 @@ function createMottledGrassTexture() {
   ctx.fillStyle = "#76b947";
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle organic patches for stylized low-poly farm feel
   const patches = ["#6aad3d", "#84c752", "#65a33a", "#8fd15e"];
   for (let i = 0; i < 240; i++) {
     ctx.fillStyle = patches[i % patches.length];
@@ -283,23 +301,23 @@ function createDirtPathTexture() {
     ctx.strokeStyle = stroke;
     ctx.lineWidth = width;
     ctx.beginPath();
-    // Coop -> Center -> Counter
-    ctx.moveTo(125, 165);
-    ctx.quadraticCurveTo(235, 175, 380, 210);
-    // Corn Field (bottom-left corner) -> Coop Feed
-    ctx.moveTo(95, 380);
-    ctx.quadraticCurveTo(100, 290, 125, 225);
-    // Corn Field -> Center upgrades
-    ctx.moveTo(115, 385);
-    ctx.quadraticCurveTo(230, 360, 325, 285);
-    // Customer queue path
-    ctx.moveTo(410, 210);
-    ctx.lineTo(410, 485);
+    // Top-Left Coop -> Top-Right Egg Market
+    ctx.moveTo(135, 165);
+    ctx.quadraticCurveTo(256, 175, 385, 170);
+    // Top-Left Coop -> Bottom-Left Corn Land
+    ctx.moveTo(125, 185);
+    ctx.quadraticCurveTo(108, 290, 115, 395);
+    // Bottom-Left Corn Land -> Center -> Bottom-Right Cafe
+    ctx.moveTo(125, 395);
+    ctx.quadraticCurveTo(256, 350, 395, 390);
+    // Center cross link from Top-Right Market -> Bottom-Right Cafe
+    ctx.moveTo(380, 185);
+    ctx.quadraticCurveTo(360, 290, 385, 385);
     ctx.stroke();
   };
 
-  drawPaths("#b88e56", 64);
-  drawPaths("#d7b079", 50);
+  drawPaths("#b88e56", 58);
+  drawPaths("#d7b079", 46);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -308,27 +326,26 @@ function createDirtPathTexture() {
 
 export function buildCourtyardEnvironment(scene, assets) {
   scene.background = new THREE.Color(0x9be2f8);
-  scene.fog = new THREE.Fog(0x9be2f8, 30, 68);
+  scene.fog = new THREE.Fog(0x9be2f8, 34, 76);
 
   const hemi = new THREE.HemisphereLight(0xfffbeb, 0x3f6212, 0.98);
   scene.add(hemi);
 
   const sun = new THREE.DirectionalLight(0xfff7ed, 1.32);
-  sun.position.set(14, 24, 14);
+  sun.position.set(16, 26, 15);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = 55;
-  sun.shadow.camera.left = -18;
-  sun.shadow.camera.right = 18;
-  sun.shadow.camera.top = 18;
-  sun.shadow.camera.bottom = -18;
+  sun.shadow.camera.far = 62;
+  sun.shadow.camera.left = -20;
+  sun.shadow.camera.right = 20;
+  sun.shadow.camera.top = 20;
+  sun.shadow.camera.bottom = -20;
   sun.shadow.bias = -0.0005;
   scene.add(sun);
 
-  // Textured stylized grass
   const grass = new THREE.Mesh(
-    new THREE.PlaneGeometry(76, 76),
+    new THREE.PlaneGeometry(86, 86),
     new THREE.MeshStandardMaterial({
       map: createMottledGrassTexture(),
       roughness: 0.96,
@@ -338,9 +355,8 @@ export function buildCourtyardEnvironment(scene, assets) {
   grass.receiveShadow = true;
   scene.add(grass);
 
-  // Soft curved dirt paths overlay
   const pathPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(32, 28),
+    new THREE.PlaneGeometry(34, 28),
     new THREE.MeshStandardMaterial({
       map: createDirtPathTexture(),
       transparent: true,
@@ -353,37 +369,29 @@ export function buildCourtyardEnvironment(scene, assets) {
   pathPlane.receiveShadow = true;
   scene.add(pathPlane);
 
-  // 3D grass tufts around courtyard edges
-  const tuftMat = new THREE.MeshStandardMaterial({
-    color: 0x4d8c2a,
+  // Decorative rocks & grass tufts
+  const rockMat = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    flatShading: true,
     roughness: 0.9,
   });
-  const tuftPositions = [
-    [-12, -9],
-    [-11.5, 1.5],
-    [-2.5, -8.5],
-    [10.5, -8.5],
-    [11, 4],
-    [-11.5, 9.5],
-    [2.5, 9.5],
-    [11, -3],
-  ];
-  for (const [tx, tz] of tuftPositions) {
-    const tuft = new THREE.Group();
-    for (let b = 0; b < 3; b++) {
-      const blade = new THREE.Mesh(
-        new THREE.ConeGeometry(0.14, 0.55, 5),
-        tuftMat
-      );
-      blade.position.set((b - 1) * 0.16, 0.25, (b % 2) * 0.12);
-      blade.rotation.z = (b - 1) * 0.25;
-      tuft.add(blade);
-    }
-    tuft.position.set(tx, 0, tz);
-    scene.add(tuft);
+  for (const [rx, rz, rs] of [
+    [-13.5, -10.5, 0.7],
+    [13.5, -10.2, 0.8],
+    [-13.8, 1.5, 0.6],
+    [13.8, 2.2, 0.75],
+  ]) {
+    const rock = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(rs, 0),
+      rockMat
+    );
+    rock.position.set(rx, rs * 0.45, rz);
+    rock.castShadow = true;
+    rock.receiveShadow = true;
+    scene.add(rock);
   }
 
-  // Wooden perimeter fences with gate opening for customers
+  // Wooden perimeter fences
   const woodMat = new THREE.MeshStandardMaterial({
     color: 0x925427,
     roughness: 0.85,
@@ -416,22 +424,21 @@ export function buildCourtyardEnvironment(scene, assets) {
     }
   };
 
-  fenceSegment(-14.5, -12, 14.5, -12);
-  fenceSegment(-14.5, -12, -14.5, 12);
-  fenceSegment(14.5, -12, 14.5, 12);
-  fenceSegment(-14.5, 12, 4.2, 12);
-  fenceSegment(8.8, 12, 14.5, 12);
+  fenceSegment(-16, -13.5, 16, -13.5);
+  fenceSegment(-16, -13.5, -16, 13.5);
+  fenceSegment(16, -13.5, 16, 13.5);
+  fenceSegment(-16, 13.5, 16, 13.5);
 
-  // Decorative CC0 trees
   const treeSpots = [
-    { key: "apple_tree", x: -16.8, z: -9.5 },
-    { key: "pine", x: -17.0, z: 0 },
-    { key: "apple_tree", x: -16.6, z: 9.2 },
-    { key: "pine", x: 16.9, z: -10 },
-    { key: "apple_tree", x: 16.8, z: -1 },
-    { key: "pine", x: 16.9, z: 8.5 },
-    { key: "pine", x: -8.5, z: -14.5 },
-    { key: "apple_tree", x: 8.5, z: -14.5 },
+    { key: "apple_tree", x: -18.2, z: -10.5 },
+    { key: "pine", x: -18.4, z: -1 },
+    { key: "apple_tree", x: -18.0, z: 9.5 },
+    { key: "pine", x: 18.4, z: -10.5 },
+    { key: "apple_tree", x: 18.2, z: -0.5 },
+    { key: "pine", x: 18.4, z: 9.5 },
+    { key: "pine", x: -9.5, z: -16.0 },
+    { key: "apple_tree", x: -1.5, z: -16.2 },
+    { key: "apple_tree", x: 8.5, z: -16.0 },
   ];
   for (const spot of treeSpots) {
     const { scene: tree } = assets.spawn(spot.key);
@@ -441,8 +448,38 @@ export function buildCourtyardEnvironment(scene, assets) {
   }
 }
 
+function createChevronBeltTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(0, 0, 128, 256);
+
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 10;
+  ctx.lineCap = "round";
+  for (let y = 16; y < 256; y += 44) {
+    ctx.beginPath();
+    ctx.moveTo(22, y + 18);
+    ctx.lineTo(64, y);
+    ctx.lineTo(106, y + 18);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 5);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 /**
- * Automated 3D Egg Conveyor Belt linking Coop Egg Pad to Sell Counter.
+ * Industrial Factory Roller Conveyor:
+ * steel C-channel rails, legs, spinning metal rollers, animated chevron tread,
+ * and Egg Cartons riding smoothly across.
  */
 export function createEggConveyor(fromPos, toPos) {
   const group = new THREE.Group();
@@ -454,41 +491,71 @@ export function createEggConveyor(fromPos, toPos) {
   const trackGroup = new THREE.Group();
   trackGroup.position.set(
     (fromPos.x + toPos.x) / 2,
-    0.26,
+    0.48,
     (fromPos.z + toPos.z) / 2
   );
   trackGroup.rotation.y = angle;
 
-  const railMat = new THREE.MeshStandardMaterial({
+  const steelMat = new THREE.MeshStandardMaterial({
+    color: 0x64748b,
+    metalness: 0.65,
+    roughness: 0.35,
+  });
+  const darkSteelMat = new THREE.MeshStandardMaterial({
     color: 0x334155,
-    metalness: 0.4,
-    roughness: 0.5,
-  });
-  const beltMat = new THREE.MeshStandardMaterial({
-    color: 0xf59e0b,
-    roughness: 0.6,
+    metalness: 0.55,
+    roughness: 0.45,
   });
 
-  const bed = new THREE.Mesh(
-    new THREE.BoxGeometry(0.95, 0.14, dist),
-    railMat
-  );
-  bed.castShadow = true;
-  trackGroup.add(bed);
+  // Left & right metallic side rails
+  const railGeo = new THREE.BoxGeometry(0.11, 0.24, dist);
+  for (const xOff of [-0.52, 0.52]) {
+    const rail = new THREE.Mesh(railGeo, steelMat);
+    rail.position.set(xOff, 0.04, 0);
+    rail.castShadow = true;
+    trackGroup.add(rail);
+  }
 
-  const belt = new THREE.Mesh(
-    new THREE.BoxGeometry(0.7, 0.04, dist - 0.1),
-    beltMat
+  // Animated scrolling chevron belt surface
+  const beltTex = createChevronBeltTexture();
+  beltTex.repeat.set(1, Math.max(2, Math.round(dist * 0.9)));
+  const beltSurface = new THREE.Mesh(
+    new THREE.BoxGeometry(0.88, 0.05, dist - 0.1),
+    new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.65 })
   );
-  belt.position.y = 0.08;
-  trackGroup.add(belt);
+  beltSurface.position.y = 0.06;
+  beltSurface.receiveShadow = true;
+  trackGroup.add(beltSurface);
+
+  // Spinning cylindrical rollers underneath & along edges
+  const rollerGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.96, 10);
+  rollerGeo.rotateZ(Math.PI / 2);
+  const rollerMat = new THREE.MeshStandardMaterial({
+    color: 0xcbd5e1,
+    metalness: 0.75,
+    roughness: 0.25,
+  });
+  const rollers = [];
+  const rollerCount = Math.max(4, Math.floor(dist / 0.75));
+  for (let i = 0; i <= rollerCount; i++) {
+    const rz = -dist / 2 + 0.3 + (i / rollerCount) * (dist - 0.6);
+    const roller = new THREE.Mesh(rollerGeo, rollerMat);
+    roller.position.set(0, -0.02, rz);
+    trackGroup.add(roller);
+    rollers.push(roller);
+  }
 
   // Support legs
-  const legGeo = new THREE.CylinderGeometry(0.07, 0.09, 0.26, 8);
-  for (const zOff of [-dist * 0.35, 0, dist * 0.35]) {
-    const leg = new THREE.Mesh(legGeo, railMat);
-    leg.position.set(0, -0.14, zOff);
-    trackGroup.add(leg);
+  const legGeo = new THREE.CylinderGeometry(0.07, 0.08, 0.48, 8);
+  const legCount = 4;
+  for (let i = 0; i < legCount; i++) {
+    const lz = -dist * 0.42 + (i / (legCount - 1)) * (dist * 0.84);
+    for (const lx of [-0.46, 0.46]) {
+      const leg = new THREE.Mesh(legGeo, darkSteelMat);
+      leg.position.set(lx, -0.24, lz);
+      leg.castShadow = true;
+      trackGroup.add(leg);
+    }
   }
 
   group.add(trackGroup);
@@ -498,14 +565,19 @@ export function createEggConveyor(fromPos, toPos) {
     group,
     spawnEgg(golden) {
       const mesh = createEggMesh(golden);
-      mesh.position.set(fromPos.x, 0.38, fromPos.z);
+      mesh.position.set(fromPos.x, 0.62, fromPos.z);
       group.add(mesh);
       movingEggs.push({ mesh, t: 0, golden });
     },
     update(dt, onArrive) {
+      beltTex.offset.y -= dt * 1.65;
+      for (const r of rollers) {
+        r.rotation.x += dt * 7.5;
+      }
+
       for (let i = movingEggs.length - 1; i >= 0; i--) {
         const item = movingEggs[i];
-        item.t += dt / 1.1;
+        item.t += dt / 1.05;
         if (item.t >= 1) {
           group.remove(item.mesh);
           movingEggs.splice(i, 1);
@@ -513,7 +585,7 @@ export function createEggConveyor(fromPos, toPos) {
         } else {
           item.mesh.position.set(
             fromPos.x + dx * item.t,
-            0.38 + Math.sin(item.t * Math.PI) * 0.08,
+            0.62,
             fromPos.z + dz * item.t
           );
         }
@@ -522,9 +594,6 @@ export function createEggConveyor(fromPos, toPos) {
   };
 }
 
-/**
- * Animated breadcrumb arrow trail on the ground + hovering target arrow.
- */
 export function createGroundTrail() {
   const group = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({
@@ -562,7 +631,7 @@ export function createGroundTrail() {
           return;
         }
         arrow.visible = true;
-        const frac = ((idx / arrows.length) + time * 0.45) % 1;
+        const frac = (idx / arrows.length + time * 0.45) % 1;
         const stepDist = 1.2 + frac * Math.max(0, dist - 2.0);
         arrow.position.set(
           fromPos.x + (dx / dist) * stepDist,

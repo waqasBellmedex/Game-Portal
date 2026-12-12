@@ -1,22 +1,24 @@
 /**
- * Mobile-first floating virtual joystick + desktop WASD/Arrow key input handler.
+ * Mobile-first floating virtual joystick + two-finger pinch-to-zoom + desktop wheel/WASD.
  */
 export class InputController {
-  constructor(canvas, joystickEl, knobEl, onFirstMove) {
+  constructor(canvas, joystickEl, knobEl, onFirstMove, onZoomFactor) {
     this.canvas = canvas;
     this.joystickEl = joystickEl;
     this.knobEl = knobEl;
     this.onFirstMove = onFirstMove;
+    this.onZoomFactor = onZoomFactor;
     this.hasMoved = false;
 
     this.keys = new Set();
-    this.pointerActive = false;
-    this.pointerId = null;
+    this.activePointers = new Map();
+    this.joyPointerId = null;
     this.originX = 0;
     this.originY = 0;
     this.joyX = 0;
     this.joyY = 0;
     this.maxRadius = 46;
+    this.lastPinchDist = null;
 
     this._bindEvents();
   }
@@ -26,6 +28,19 @@ export class InputController {
       this.hasMoved = true;
       if (this.onFirstMove) this.onFirstMove();
     }
+  }
+
+  _clearJoystick() {
+    this.joyPointerId = null;
+    this.joyX = 0;
+    this.joyY = 0;
+    this.joystickEl.classList.remove("visible");
+  }
+
+  _pinchDistance() {
+    const pts = Array.from(this.activePointers.values());
+    if (pts.length < 2) return null;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   }
 
   _bindEvents() {
@@ -45,26 +60,58 @@ export class InputController {
       this.keys.delete(e.key.toLowerCase());
     });
 
-    this.canvas.addEventListener("pointerdown", (e) => {
-      if (this.pointerActive) return;
-      this.pointerActive = true;
-      this.pointerId = e.pointerId;
-      this.originX = e.clientX;
-      this.originY = e.clientY;
-      this.joyX = 0;
-      this.joyY = 0;
+    this.canvas.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        if (!this.onZoomFactor) return;
+        const factor = e.deltaY > 0 ? 1.08 : 0.92;
+        this.onZoomFactor(factor);
+      },
+      { passive: false }
+    );
 
-      this.joystickEl.style.left = `${e.clientX}px`;
-      this.joystickEl.style.top = `${e.clientY}px`;
-      this.joystickEl.classList.add("visible");
-      this.knobEl.style.transform = "translate(-50%, -50%)";
+    this.canvas.addEventListener("pointerdown", (e) => {
+      this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try {
         this.canvas.setPointerCapture(e.pointerId);
       } catch {}
+
+      if (this.activePointers.size === 2) {
+        this._clearJoystick();
+        this.lastPinchDist = this._pinchDistance();
+        return;
+      }
+
+      if (this.activePointers.size === 1 && this.joyPointerId === null) {
+        this.joyPointerId = e.pointerId;
+        this.originX = e.clientX;
+        this.originY = e.clientY;
+        this.joyX = 0;
+        this.joyY = 0;
+
+        this.joystickEl.style.left = `${e.clientX}px`;
+        this.joystickEl.style.top = `${e.clientY}px`;
+        this.joystickEl.classList.add("visible");
+        this.knobEl.style.transform = "translate(-50%, -50%)";
+      }
     });
 
     this.canvas.addEventListener("pointermove", (e) => {
-      if (!this.pointerActive || e.pointerId !== this.pointerId) return;
+      if (this.activePointers.has(e.pointerId)) {
+        this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (this.activePointers.size >= 2) {
+        const dist = this._pinchDistance();
+        if (dist && this.lastPinchDist && dist > 10 && this.onZoomFactor) {
+          this.onZoomFactor(this.lastPinchDist / dist);
+        }
+        this.lastPinchDist = dist;
+        return;
+      }
+
+      if (e.pointerId !== this.joyPointerId) return;
       const dx = e.clientX - this.originX;
       const dy = e.clientY - this.originY;
       const dist = Math.hypot(dx, dy);
@@ -86,12 +133,13 @@ export class InputController {
     });
 
     const release = (e) => {
-      if (!this.pointerActive || e.pointerId !== this.pointerId) return;
-      this.pointerActive = false;
-      this.pointerId = null;
-      this.joyX = 0;
-      this.joyY = 0;
-      this.joystickEl.classList.remove("visible");
+      this.activePointers.delete(e.pointerId);
+      if (this.activePointers.size < 2) {
+        this.lastPinchDist = null;
+      }
+      if (e.pointerId === this.joyPointerId) {
+        this._clearJoystick();
+      }
     };
 
     this.canvas.addEventListener("pointerup", release);

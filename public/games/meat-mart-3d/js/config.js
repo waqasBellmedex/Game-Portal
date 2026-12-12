@@ -1,26 +1,28 @@
 /**
  * Central configuration for Egg Farm Mart 3D.
- * Story flow:
- *  1) Pick Eggs from Coop -> Sell ONLY Eggs at Sell Counter ($20 each)
- *  2) Hire Egg Seller ($100) right beside Sell Counter to auto-sell counter eggs
- *  3) Unlock Corn Land ($120) in bottom-left corner -> Cut Corn & drop on Feed Hens pad
- *  4) Hire Corn Worker ($150) right next to Corn Land to auto-cut Corn & feed Hens
- *  5) Unlock Auto Egg Belt ($300) to carry Eggs from Coop to Sell Counter automatically
- *  6) Upgrade Carry +2 ($80+) and Golden Eggs ($450, 2x value)
+ * 4-Corner layout:
+ *  - Top-Left: Chicken Coop (Pick Eggs & Feed Hens)
+ *  - Bottom-Left: Corn Crop Land ($120) + Corn Worker ($150) [seed -> 10s grow -> cut -> feed]
+ *  - Top-Right: Egg Market Stall (Sell Eggs $20) + Egg Seller ($100) + Factory Conveyor ($260)
+ *  - Bottom-Right (parallel to Corn Land): Breakfast Cafe ($100) + Egg Runner ($160) + Cafe Waiter ($140)
  */
 export const GAME_CONFIG = {
   slug: "meat-mart-3d",
   title: "Egg Farm Mart 3D",
   startingCash: 0,
-  worldBounds: { minX: -14.0, maxX: 14.0, minZ: -11.5, maxZ: 11.5 },
+  persistSave: false, // Always start fresh on reload/reopen
+  worldBounds: { minX: -15.5, maxX: 15.5, minZ: -13.0, maxZ: 13.0 },
   camera: {
-    fov: 45,
-    offset: { x: 0, y: 14.2, z: 12.8 },
+    fov: 44,
+    offset: { x: 0, y: 14.8, z: 13.8 },
     lookOffset: { x: 0, y: 0.4, z: 0.2 },
     followLerp: 7.0,
+    minZoom: 0.65,
+    maxZoom: 1.95,
+    defaultZoom: 0.94,
   },
   player: {
-    baseSpeed: 7.2,
+    baseSpeed: 7.4,
     baseCapacity: 4,
     spawn: { x: 0, z: 0.5 },
   },
@@ -30,23 +32,23 @@ export const GAME_CONFIG = {
     layIntervalSec: 1.7,
     maxCoopStock: 8,
     maxCounterStock: 10,
-    starterFeed: 10,
+    starterFeed: 12,
     maxFeed: 30,
     feedPerCorn: 3,
   },
   coop: {
-    pos: { x: -7.8, z: -5.0 },
-    rotationY: 0.2,
-    eggPad: { x: -2.2, z: -3.8 },
-    eggStackPos: { x: -4.1, z: -4.2 },
-    feedPad: { x: -7.8, z: -0.4 },
+    pos: { x: -8.2, z: -5.8 },
+    rotationY: 0.22,
+    eggPad: { x: -2.4, z: -4.4 },
+    eggStackPos: { x: -4.4, z: -4.8 },
+    feedPad: { x: -8.2, z: -1.1 },
     chickenCount: 4,
   },
   cornField: {
     cost: 120,
     pos: { x: -9.8, z: 7.2 },
-    unlockPad: { x: -5.4, z: 6.2 },
-    regrowSec: 2.0,
+    unlockPad: { x: -5.2, z: 6.4 },
+    growSec: 10.0,
     harvestRadius: 1.35,
     plotOffsets: [
       { x: -1.8, z: -1.8 },
@@ -61,14 +63,36 @@ export const GAME_CONFIG = {
     ],
   },
   sellCounter: {
-    pos: { x: 7.2, z: -2.2 },
-    rotationY: -Math.PI / 2,
-    counterPad: { x: 3.4, z: -2.2 },
-    sellerPos: { x: 5.7, z: -2.2 },
+    pos: { x: 8.4, z: -5.8 },
+    rotationY: -Math.PI * 0.68,
+    counterPad: { x: 4.8, z: -3.2 },
+    beltEndPos: { x: 5.5, z: -4.6 },
+    sellerPos: { x: 6.8, z: -4.6 },
     queueSlots: [
-      { x: 7.2, z: 1.2 },
-      { x: 7.2, z: 3.0 },
-      { x: 7.2, z: 4.8 },
+      { x: 5.2, z: 0.4 },
+      { x: 4.0, z: 1.6 },
+      { x: 2.8, z: 2.8 },
+    ],
+  },
+  cafe: {
+    cost: 100,
+    breakfastPrice: 35,
+    goldenBreakfastPrice: 70,
+    cookTimeSec: 1.1,
+    maxEggStock: 8,
+    maxPlateStock: 6,
+    pos: { x: 9.4, z: 7.2 },
+    rotationY: -Math.PI * 0.72,
+    tables: [
+      { x: 5.6, z: 6.2 },
+      { x: 5.6, z: 9.0 },
+    ],
+    unlockPad: { x: 3.6, z: 5.8 },
+    dropPad: { x: 5.0, z: 4.0 },
+    queueSlots: [
+      { x: 3.2, z: 6.8 },
+      { x: 1.8, z: 7.8 },
+      { x: 0.4, z: 8.8 },
     ],
   },
   upgrades: {
@@ -76,20 +100,32 @@ export const GAME_CONFIG = {
       id: "seller",
       title: "EGG SELLER",
       cost: 100,
-      pad: { x: 4.2, z: 1.8 },
+      pad: { x: 8.8, z: -1.8 },
     },
     farmHelper: {
       id: "farmHelper",
       title: "CORN WORKER",
       cost: 150,
-      pad: { x: -4.2, z: 8.6 },
+      pad: { x: -4.8, z: 9.4 },
     },
     autoBelt: {
       id: "autoBelt",
       title: "AUTO BELT",
-      cost: 300,
-      pad: { x: 0.6, z: -3.0 },
-      transferSec: 1.1,
+      cost: 260,
+      pad: { x: 0.8, z: -2.2 },
+      transferSec: 1.05,
+    },
+    eggRunner: {
+      id: "eggRunner",
+      title: "EGG RUNNER",
+      cost: 160,
+      pad: { x: 1.2, z: 4.2 },
+    },
+    cafeWaiter: {
+      id: "cafeWaiter",
+      title: "CAFE WAITER",
+      cost: 140,
+      pad: { x: 7.8, z: 1.8 },
     },
     carry: {
       id: "carry",
@@ -97,13 +133,13 @@ export const GAME_CONFIG = {
       baseCost: 80,
       costStep: 80,
       maxLevel: 4,
-      pad: { x: 0.4, z: 6.2 },
+      pad: { x: -1.8, z: 4.2 },
     },
     goldenEggs: {
       id: "goldenEggs",
       title: "GOLD EGGS",
       cost: 450,
-      pad: { x: 3.4, z: -7.2 },
+      pad: { x: 1.0, z: -8.0 },
     },
   },
   models: {
@@ -113,6 +149,8 @@ export const GAME_CONFIG = {
     helper: { url: "assets/models/customer.glb", height: 1.85 },
     chicken: { url: "assets/models/chicken.glb", height: 0.7 },
     market_stand: { url: "assets/models/market_stand.glb", height: 3.1 },
+    cafe: { url: "assets/models/cafe.glb", height: 3.4 },
+    dining_table: { url: "assets/models/dining_table.glb", height: 0.95 },
     coop: { url: "assets/models/coop.glb", height: 3.1 },
     corn: { url: "assets/models/corn.glb", height: 1.45 },
     plot: { url: "assets/models/plot.glb", height: 0.22 },
