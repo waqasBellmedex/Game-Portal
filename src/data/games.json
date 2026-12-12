@@ -1,5 +1,21 @@
 [
   {
+    "slug": "meat-mart-3d",
+    "title": "Egg Farm Mart 3D",
+    "description": "Collect eggs, hire a seller, grow corn to feed hens, and automate with an egg belt.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/meat-mart-3d/thumb.svg",
+    "entryUrl": "/games/meat-mart-3d/index.html",
+    "orientation": "any",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag anywhere (or WASD/Arrows) to run & automate your farm",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "cube-runner",
     "title": "Cube Runner 3D",
     "description": "Sprint across an endless 3D WebGL track, dodge hazards, and grab coins.",

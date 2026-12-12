@@ -1,0 +1,4 @@
+MIT License (Game Code) + CC0 1.0 Universal (3D Assets)
+
+Game logic and portal integration code in public/games/meat-mart-3d/js/ are released under the MIT License.
+All 3D .glb models in public/games/meat-mart-3d/assets/models/ are sourced from CC0 1.0 Universal packs (Kenney & Quaternius; see ASSETS-CREDITS.md).
