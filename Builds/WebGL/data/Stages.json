@@ -1,0 +1,190 @@
+{
+  "zones": [
+    { "zone": 1, "id": "ZONE-001", "name": "Outpost Causeway", "bossId": "BOSS-001", "theme": "outpost" },
+    { "zone": 2, "id": "ZONE-002", "name": "Neon Refinery Bridge", "bossId": "BOSS-002", "theme": "refinery" },
+    { "zone": 3, "id": "ZONE-003", "name": "Orbital Skyway", "bossId": "BOSS-003", "theme": "orbital" },
+    { "zone": 4, "id": "ZONE-004", "name": "Titan Citadel Core", "bossId": "BOSS-004", "theme": "citadel" }
+  ],
+  "stages": [
+    {
+      "id": "LVL-001", "zone": 1, "stageInZone": 1, "stageNumber": 1, "isOverlord": false, "bossId": "BOSS-001", "scrollSpeed": 4.2,
+      "sections": [
+        { "gates": [{ "op": "Add", "val": 3 }, { "op": "Add", "val": 5 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 4 }] },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Sub", "val": -2 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 5 }] },
+        { "gates": [{ "op": "Add", "val": 4 }, { "op": "Add", "val": 6 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 5 }] }
+      ]
+    },
+    {
+      "id": "LVL-002", "zone": 1, "stageInZone": 2, "stageNumber": 2, "isOverlord": false, "bossId": "BOSS-001", "scrollSpeed": 4.3,
+      "sections": [
+        { "gates": [{ "op": "Add", "val": 4 }, { "op": "Sub", "val": -3 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }] },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Add", "val": 5 }], "barrels": ["CRATE-005"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S03", "count": 1 }] },
+        { "gates": [{ "op": "Sub", "val": -4 }, { "op": "Add", "val": 8 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S03", "count": 1 }] }
+      ]
+    },
+    {
+      "id": "LVL-003", "zone": 1, "stageInZone": 3, "stageNumber": 3, "isOverlord": false, "bossId": "BOSS-001", "scrollSpeed": 4.4,
+      "sections": [
+        { "gates": [{ "op": "Sub", "val": -5 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S01", "count": 5 }] },
+        { "gates": [{ "op": "Add", "val": 6 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 5 }, { "id": "ENEMY-S02", "count": 1 }] },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Sub", "val": -4 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 1 }] }
+      ]
+    },
+    {
+      "id": "LVL-004", "zone": 1, "stageInZone": 4, "stageNumber": 4, "isOverlord": false, "bossId": "BOSS-001", "scrollSpeed": 4.5,
+      "sections": [
+        { "gates": [{ "op": "Sub", "val": -6 }, { "op": "Add", "val": 4 }], "barrels": ["CRATE-003"], "enemies": [{ "id": "ENEMY-S01", "count": 5 }] },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-005"], "enemies": [{ "id": "ENEMY-S01", "count": 5 }, { "id": "ENEMY-S02", "count": 2 }] },
+        { "gates": [{ "op": "Sub", "val": -8 }, { "op": "Add", "val": 5 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 5 }, { "id": "ENEMY-S03", "count": 2 }] },
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Sub", "val": -5 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 5 }, { "id": "ENEMY-S02", "count": 1 }, { "id": "ENEMY-S03", "count": 1 }] }
+      ]
+    },
+    {
+      "id": "LVL-005", "zone": 1, "stageInZone": 5, "stageNumber": 5, "isOverlord": true, "bossId": "BOSS-001", "scrollSpeed": 4.6,
+      "sections": [
+        { "gates": [{ "op": "Add", "val": 5 }, { "op": "Sub", "val": -5 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 1 }] },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S04", "count": 1 }] },
+        { "gates": [{ "op": "Sub", "val": -7 }, { "op": "Mul", "val": 2 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 5 }, { "id": "ENEMY-S02", "count": 2 }] },
+        { "gates": [{ "op": "Add", "val": 10 }, { "op": "Sub", "val": -4 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 5 }, { "id": "ENEMY-S02", "count": 1 }, { "id": "ENEMY-S04", "count": 1 }] }
+      ]
+    },
+
+    {
+      "id": "LVL-006", "zone": 2, "stageInZone": 1, "stageNumber": 6, "isOverlord": false, "bossId": "BOSS-002", "scrollSpeed": 4.6,
+      "sections": [
+        { "gates": [{ "op": "Sub", "val": -6 }, { "op": "Add", "val": 6 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 7 }, { "id": "ENEMY-S03", "count": 2 }] },
+        { "gates": [{ "op": "Sub", "val": -6 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S01", "count": 8 }] },
+        { "gates": [{ "op": "Add", "val": 7 }, { "op": "Sub", "val": -5 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 7 }, { "id": "ENEMY-S03", "count": 2 }] }
+      ]
+    },
+    {
+      "id": "LVL-007", "zone": 2, "stageInZone": 2, "stageNumber": 7, "isOverlord": false, "bossId": "BOSS-002", "scrollSpeed": 4.7,
+      "sections": [
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-003"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 1 }] },
+        { "gates": [{ "op": "Add", "val": 8 }, { "op": "Sub", "val": -6 }], "barrels": ["CRATE-005"], "enemies": [{ "id": "ENEMY-S02", "count": 2 }, { "id": "ENEMY-S04", "count": 2 }] },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Div", "val": 2 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S04", "count": 1 }] },
+        { "gates": [{ "op": "Add", "val": 9 }, { "op": "Sub", "val": -7 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 1 }] }
+      ]
+    },
+    {
+      "id": "LVL-008", "zone": 2, "stageInZone": 3, "stageNumber": 8, "isOverlord": false, "bossId": "BOSS-002", "scrollSpeed": 4.8,
+      "sections": [
+        { "gates": [{ "op": "Add", "val": 7 }, { "op": "Sub", "val": -5 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 2 }], "movingGates": true },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Sub", "val": -8 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S02", "count": 2 }, { "id": "ENEMY-S03", "count": 2 }], "movingGates": true },
+        { "gates": [{ "op": "Sub", "val": -6 }, { "op": "Mul", "val": 2 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S03", "count": 2 }] },
+        { "gates": [{ "op": "Add", "val": 10 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 1 }] }
+      ]
+    },
+    {
+      "id": "LVL-009", "zone": 2, "stageInZone": 4, "stageNumber": 9, "isOverlord": false, "bossId": "BOSS-002", "scrollSpeed": 4.9,
+      "sections": [
+        { "gates": [{ "op": "Sub", "val": -8 }, { "op": "Sub", "val": -6 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 2 }] },
+        { "gates": [{ "op": "Sub", "val": -10 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-003"], "enemies": [{ "id": "ENEMY-S02", "count": 2 }, { "id": "ENEMY-S04", "count": 2 }] },
+        { "gates": [{ "op": "Add", "val": 11 }, { "op": "Sub", "val": -8 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 7 }, { "id": "ENEMY-S04", "count": 2 }] },
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 2 }] }
+      ]
+    },
+    {
+      "id": "LVL-010", "zone": 2, "stageInZone": 5, "stageNumber": 10, "isOverlord": true, "bossId": "BOSS-002", "scrollSpeed": 5.0,
+      "sections": [
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Sub", "val": -9 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 2 }] },
+        { "gates": [{ "op": "Add", "val": 12 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S03", "count": 3 }, { "id": "ENEMY-S04", "count": 2 }] },
+        { "gates": [{ "op": "Sub", "val": -8 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-005"], "enemies": [{ "id": "ENEMY-S01", "count": 7 }, { "id": "ENEMY-S02", "count": 2 }] },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Add", "val": 14 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S02", "count": 2 }, { "id": "ENEMY-S04", "count": 2 }] }
+      ]
+    },
+
+    {
+      "id": "LVL-011", "zone": 3, "stageInZone": 1, "stageNumber": 11, "isOverlord": false, "bossId": "BOSS-003", "scrollSpeed": 5.0,
+      "sections": [
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Sub", "val": -9 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 7 }, { "id": "ENEMY-S02", "count": 2 }], "movingGates": true },
+        { "gates": [{ "op": "Add", "val": 10 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-003"], "enemies": [{ "id": "ENEMY-S03", "count": 3 }, { "id": "ENEMY-S04", "count": 2 }], "movingGates": true },
+        { "gates": [{ "op": "Sub", "val": -7 }, { "op": "Mul", "val": 2 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 6 }, { "id": "ENEMY-S02", "count": 2 }] },
+        { "gates": [{ "op": "Add", "val": 12 }, { "op": "Sub", "val": -8 }], "barrels": ["CRATE-005"], "enemies": [{ "id": "ENEMY-S04", "count": 3 }] }
+      ]
+    },
+    {
+      "id": "LVL-012", "zone": 3, "stageInZone": 2, "stageNumber": 12, "isOverlord": false, "bossId": "BOSS-003", "scrollSpeed": 5.1,
+      "sections": [
+        { "gates": [{ "op": "Sub", "val": -10 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S01", "count": 7 }, { "id": "ENEMY-S02", "count": 2 }], "movingGates": true },
+        { "gates": [{ "op": "Add", "val": 13 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S03", "count": 3 }, { "id": "ENEMY-S04", "count": 2 }] },
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Sub", "val": -11 }], "barrels": [], "enemies": [{ "id": "ENEMY-S02", "count": 3 }, { "id": "ENEMY-S01", "count": 6 }] },
+        { "gates": [{ "op": "Add", "val": 14 }, { "op": "Sub", "val": -9 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S04", "count": 3 }, { "id": "ENEMY-S03", "count": 2 }] }
+      ]
+    },
+    {
+      "id": "LVL-013", "zone": 3, "stageInZone": 3, "stageNumber": 13, "isOverlord": false, "bossId": "BOSS-003", "scrollSpeed": 5.1,
+      "sections": [
+        { "gates": [{ "op": "Add", "val": 12 }, { "op": "Sub", "val": -9 }], "barrels": ["CRATE-003"], "enemies": [{ "id": "ENEMY-S01", "count": 8 }, { "id": "ENEMY-S02", "count": 2 }], "movingGates": true },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-005"], "enemies": [{ "id": "ENEMY-S04", "count": 3 }, { "id": "ENEMY-S02", "count": 2 }] },
+        { "gates": [{ "op": "Sub", "val": -12 }, { "op": "Mul", "val": 3 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S03", "count": 4 }, { "id": "ENEMY-S01", "count": 6 }] },
+        { "gates": [{ "op": "Add", "val": 15 }, { "op": "Sub", "val": -10 }], "barrels": [], "enemies": [{ "id": "ENEMY-S02", "count": 3 }, { "id": "ENEMY-S04", "count": 2 }] }
+      ]
+    },
+    {
+      "id": "LVL-014", "zone": 3, "stageInZone": 4, "stageNumber": 14, "isOverlord": false, "bossId": "BOSS-003", "scrollSpeed": 5.2,
+      "sections": [
+        { "gates": [{ "op": "Sub", "val": -11 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 8 }, { "id": "ENEMY-S02", "count": 3 }], "movingGates": true },
+        { "gates": [{ "op": "Add", "val": 14 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S04", "count": 3 }, { "id": "ENEMY-S03", "count": 3 }] },
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Sub", "val": -12 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S02", "count": 3 }, { "id": "ENEMY-S04", "count": 2 }] },
+        { "gates": [{ "op": "Add", "val": 16 }, { "op": "Sub", "val": -10 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 8 }, { "id": "ENEMY-S03", "count": 3 }] }
+      ]
+    },
+    {
+      "id": "LVL-015", "zone": 3, "stageInZone": 5, "stageNumber": 15, "isOverlord": true, "bossId": "BOSS-003", "scrollSpeed": 5.2,
+      "sections": [
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Sub", "val": -10 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S01", "count": 8 }, { "id": "ENEMY-S02", "count": 3 }] },
+        { "gates": [{ "op": "Add", "val": 15 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-003"], "enemies": [{ "id": "ENEMY-S03", "count": 3 }, { "id": "ENEMY-S04", "count": 3 }] },
+        { "gates": [{ "op": "Sub", "val": -11 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S02", "count": 3 }, { "id": "ENEMY-S04", "count": 3 }] },
+        { "gates": [{ "op": "Add", "val": 18 }, { "op": "Sub", "val": -9 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 9 }, { "id": "ENEMY-S02", "count": 2 }] }
+      ]
+    },
+
+    {
+      "id": "LVL-016", "zone": 4, "stageInZone": 1, "stageNumber": 16, "isOverlord": false, "bossId": "BOSS-004", "scrollSpeed": 5.2,
+      "sections": [
+        { "gates": [{ "op": "Sub", "val": -12 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-001", "CRATE-005"], "enemies": [{ "id": "ENEMY-S01", "count": 8 }, { "id": "ENEMY-S02", "count": 3 }], "movingGates": true },
+        { "gates": [{ "op": "Add", "val": 15 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S03", "count": 4 }, { "id": "ENEMY-S04", "count": 3 }] },
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Sub", "val": -14 }], "barrels": [], "enemies": [{ "id": "ENEMY-S02", "count": 3 }, { "id": "ENEMY-S04", "count": 3 }] },
+        { "gates": [{ "op": "Add", "val": 16 }, { "op": "Sub", "val": -12 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S01", "count": 8 }, { "id": "ENEMY-S02", "count": 2 }] }
+      ]
+    },
+    {
+      "id": "LVL-017", "zone": 4, "stageInZone": 2, "stageNumber": 17, "isOverlord": false, "bossId": "BOSS-004", "scrollSpeed": 5.3,
+      "sections": [
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Sub", "val": -14 }], "barrels": ["CRATE-003"], "enemies": [{ "id": "ENEMY-S01", "count": 9 }, { "id": "ENEMY-S02", "count": 3 }], "movingGates": true },
+        { "gates": [{ "op": "Sub", "val": -12 }, { "op": "Add", "val": 18 }], "barrels": ["CRATE-002", "CRATE-005"], "enemies": [{ "id": "ENEMY-S04", "count": 4 }, { "id": "ENEMY-S03", "count": 3 }] },
+        { "gates": [{ "op": "Div", "val": 2 }, { "op": "Mul", "val": 3 }], "barrels": [], "enemies": [{ "id": "ENEMY-S02", "count": 4 }, { "id": "ENEMY-S04", "count": 3 }] },
+        { "gates": [{ "op": "Add", "val": 18 }, { "op": "Sub", "val": -13 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 8 }, { "id": "ENEMY-S03", "count": 3 }] }
+      ]
+    },
+    {
+      "id": "LVL-018", "zone": 4, "stageInZone": 3, "stageNumber": 18, "isOverlord": false, "bossId": "BOSS-004", "scrollSpeed": 5.3,
+      "sections": [
+        { "gates": [{ "op": "Sub", "val": -15 }, { "op": "Mul", "val": 3 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S02", "count": 4 }, { "id": "ENEMY-S04", "count": 3 }], "movingGates": true },
+        { "gates": [{ "op": "Add", "val": 18 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-002", "CRATE-003"], "enemies": [{ "id": "ENEMY-S01", "count": 9 }, { "id": "ENEMY-S03", "count": 4 }] },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Sub", "val": -14 }], "barrels": [], "enemies": [{ "id": "ENEMY-S02", "count": 4 }, { "id": "ENEMY-S04", "count": 4 }] },
+        { "gates": [{ "op": "Add", "val": 20 }, { "op": "Sub", "val": -14 }], "barrels": ["CRATE-005"], "enemies": [{ "id": "ENEMY-S01", "count": 10 }, { "id": "ENEMY-S02", "count": 2 }] }
+      ]
+    },
+    {
+      "id": "LVL-019", "zone": 4, "stageInZone": 4, "stageNumber": 19, "isOverlord": false, "bossId": "BOSS-004", "scrollSpeed": 5.4,
+      "sections": [
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-001", "CRATE-002"], "enemies": [{ "id": "ENEMY-S01", "count": 10 }, { "id": "ENEMY-S02", "count": 4 }], "movingGates": true },
+        { "gates": [{ "op": "Sub", "val": -16 }, { "op": "Add", "val": 20 }], "barrels": ["CRATE-003"], "enemies": [{ "id": "ENEMY-S04", "count": 4 }, { "id": "ENEMY-S03", "count": 4 }] },
+        { "gates": [{ "op": "Mul", "val": 2 }, { "op": "Sub", "val": -15 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S02", "count": 4 }, { "id": "ENEMY-S04", "count": 4 }] },
+        { "gates": [{ "op": "Add", "val": 22 }, { "op": "Sub", "val": -15 }], "barrels": [], "enemies": [{ "id": "ENEMY-S01", "count": 10 }, { "id": "ENEMY-S02", "count": 3 }] }
+      ]
+    },
+    {
+      "id": "LVL-020", "zone": 4, "stageInZone": 5, "stageNumber": 20, "isOverlord": true, "bossId": "BOSS-004", "scrollSpeed": 5.4,
+      "sections": [
+        { "gates": [{ "op": "Add", "val": 18 }, { "op": "Sub", "val": -14 }], "barrels": ["CRATE-001"], "enemies": [{ "id": "ENEMY-S01", "count": 10 }, { "id": "ENEMY-S02", "count": 3 }] },
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Div", "val": 2 }], "barrels": ["CRATE-002"], "enemies": [{ "id": "ENEMY-S03", "count": 4 }, { "id": "ENEMY-S04", "count": 4 }], "movingGates": true },
+        { "gates": [{ "op": "Sub", "val": -16 }, { "op": "Mul", "val": 2 }], "barrels": ["CRATE-003"], "enemies": [{ "id": "ENEMY-S02", "count": 4 }, { "id": "ENEMY-S04", "count": 4 }] },
+        { "gates": [{ "op": "Add", "val": 22 }, { "op": "Sub", "val": -15 }], "barrels": ["CRATE-004"], "enemies": [{ "id": "ENEMY-S01", "count": 10 }, { "id": "ENEMY-S03", "count": 4 }] },
+        { "gates": [{ "op": "Mul", "val": 3 }, { "op": "Add", "val": 24 }], "barrels": ["CRATE-005"], "enemies": [{ "id": "ENEMY-S02", "count": 4 }, { "id": "ENEMY-S04", "count": 4 }] }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,21 @@
 [
   {
+    "slug": "legion-gate-shooter",
+    "title": "Legion Gate: Titan Siege",
+    "description": "Slide your firing squad across siege sky-bridges, shoot & flip math gates, crack weapon barrels, and defeat Giant Titans.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/legion-gate-shooter/thumb.svg",
+    "entryUrl": "/games/legion-gate-shooter/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag left/right (or A/D Arrows) to steer & multiply your legion",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "ancient-blade-slinger",
     "title": "Iron & Ember: Blade Slinger",
     "description": "Sling ancient curved & straight blades, shatter rotating war shields, and defeat 5 sword-parrying Champions.",

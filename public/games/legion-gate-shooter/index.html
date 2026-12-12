@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Legion Gate: Titan Siege</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three-0.159/three.module.min.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --cobalt: #2d8cff;
+      --crimson: #ff384c;
+      --gold: #ffc83d;
+      --slate: #1e2430;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #0b0e16; color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
+    }
+    #portrait-stage {
+      position: relative;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: min(100dvh, calc(100vw * 16 / 9));
+      background: var(--slate); overflow: hidden;
+      box-shadow: 0 0 40px rgba(0,0,0,0.8);
+      border-left: 1px solid rgba(45, 140, 255, 0.25);
+      border-right: 1px solid rgba(45, 140, 255, 0.25);
+    }
+    @media (max-aspect-ratio: 9/16) {
+      #portrait-stage { width: 100vw; height: 100dvh; border: none; }
+    }
+    #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .overlay {
+      position: absolute; inset: 0; display: none; flex-direction: column;
+      padding: 14px; z-index: 20; pointer-events: none;
+    }
+    .overlay.active { display: flex; }
+    .pointer-auto { pointer-events: auto; }
+    .screen-dim { background: linear-gradient(180deg, rgba(16,22,34,0.72) 0%, rgba(16,22,34,0.22) 45%, rgba(16,22,34,0.92) 100%); }
+    .modal-dim { background: rgba(11,14,22,0.84); backdrop-filter: blur(8px); justify-content: center; align-items: center; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: auto; }
+    .currency-row { display: flex; gap: 6px; align-items: center; }
+    .badge-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+      border-radius: 999px; background: rgba(24,30,44,0.92);
+      border: 1.5px solid rgba(255,255,255,0.16); font-size: 13px; font-weight: 800; color: #fff;
+    }
+    .badge-gold { border-color: rgba(255,200,61,0.55); color: var(--gold); }
+    .badge-core { border-color: rgba(45,140,255,0.55); color: #7dd3fc; }
+    .coin-dot {
+      display: inline-block; width: 13px; height: 13px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a 0%, #ffc83d 60%, #b45309 100%);
+      border: 1.5px solid #fde047; flex-shrink: 0;
+    }
+    .core-dot {
+      display: inline-block; width: 12px; height: 12px; transform: rotate(45deg);
+      background: linear-gradient(135deg, #67e8f9, #2d8cff);
+      border: 1px solid #fff; flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.18); background: rgba(24,30,44,0.92);
+      color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .menu-logo { text-align: center; margin-top: 14px; }
+    .menu-logo .subtitle { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--cobalt); font-weight: 800; }
+    .menu-logo h1 { margin: 4px 0 0; font-size: 28px; color: var(--gold); text-shadow: 0 3px 14px rgba(0,0,0,0.9); }
+    .menu-spacer { flex: 1; }
+    .cta-primary {
+      width: 100%; padding: 14px 16px; border-radius: 14px; border: 2px solid #93c5fd;
+      background: linear-gradient(135deg, #2d8cff 0%, #1d4ed8 100%);
+      color: #fff; font-size: 17px; font-weight: 900; letter-spacing: 0.5px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(45,140,255,0.45); pointer-events: auto;
+    }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; pointer-events: auto; }
+    .quick-btn {
+      padding: 9px 6px; border-radius: 11px; border: 1.5px solid rgba(255,200,61,0.42);
+      background: rgba(24,30,44,0.94); color: #fff; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .quick-btn:disabled { opacity: 0.48; cursor: not-allowed; border-color: rgba(255,255,255,0.14); }
+    .quick-btn b { font-size: 11px; color: var(--gold); }
+    .quick-btn span { font-size: 10px; color: #93c5fd; font-weight: 800; }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 8px; pointer-events: auto; }
+    .btn-sec {
+      position: relative; padding: 11px 8px; border-radius: 11px;
+      border: 1.5px solid rgba(255,255,255,0.16); background: rgba(24,30,44,0.92);
+      color: #fff; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-sec:disabled { opacity: 0.5; cursor: not-allowed; }
+    .dot-badge {
+      position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold); display: none;
+    }
+    .dot-badge.visible { display: block; }
+
+    /* HUD */
+    .hud-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hud-progress-wrap { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .hud-stage-label { font-size: 11px; font-weight: 900; color: #93c5fd; letter-spacing: 0.6px; }
+    .wave-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(15,23,42,0.88); border: 1px solid rgba(45,140,255,0.45); overflow: hidden; }
+    .wave-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2d8cff, #ffc83d); transition: width 0.15s; }
+    .boss-bar-wrap { margin: 10px auto 0; width: 88%; display: none; flex-direction: column; align-items: center; gap: 4px; }
+    .boss-bar-wrap.visible { display: flex; }
+    .boss-name { font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
+    .hp-track { width: 100%; height: 12px; border-radius: 999px; background: rgba(15,17,23,0.9); border: 1.5px solid rgba(255,56,76,0.55); overflow: hidden; }
+    .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff384c, #f97316); transition: width 0.1s; }
+    .warn-banner { margin-top: 4px; padding: 3px 12px; border-radius: 999px; background: rgba(255,56,76,0.9); font-size: 11px; font-weight: 900; color: #fff; display: none; }
+    .warn-banner.visible { display: inline-block; }
+    .buff-rail { position: absolute; left: 10px; top: 24%; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    .buff-pill { padding: 5px 9px; border-radius: 999px; background: rgba(24,30,44,0.9); border: 1.5px solid var(--gold); font-size: 11px; font-weight: 800; color: #fff; display: none; }
+    .buff-pill.visible { display: inline-block; }
+    .hud-tip { margin-top: auto; margin-bottom: 10px; align-self: center; padding: 5px 12px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1px solid rgba(45,140,255,0.45); font-size: 11px; font-weight: 700; color: #bae6fd; }
+
+    /* Modals */
+    .panel-card {
+      width: 100%; max-height: 92%; background: var(--slate);
+      border: 2px solid rgba(45,140,255,0.45); border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; overflow: hidden; pointer-events: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { margin: 0; font-size: 18px; color: var(--gold); }
+    .scroll-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .list-item { padding: 10px 12px; border-radius: 11px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .list-item h3 { margin: 0; font-size: 13px; color: #fff; }
+    .list-item p { margin: 2px 0 0; font-size: 11px; color: #94a3b8; }
+    .btn-sm { padding: 7px 11px; border-radius: 9px; border: none; font-size: 11px; font-weight: 800; cursor: pointer; background: var(--gold); color: #181a20; white-space: nowrap; flex-shrink: 0; }
+    .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm.sec { background: rgba(255,255,255,0.14); color: #fff; }
+    .zone-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .zone-tab { padding: 7px 4px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .zone-tab.active { background: var(--cobalt); color: #fff; border-color: #93c5fd; }
+
+    #ui-armory { justify-content: flex-end; padding: 12px; background: linear-gradient(180deg, rgba(16,22,34,0.2) 0%, rgba(16,22,34,0.15) 38%, rgba(16,22,34,0.95) 45%); }
+    .armory-sheet { background: rgba(24,30,44,0.94); border: 1.5px solid rgba(45,140,255,0.45); border-radius: 14px; padding: 12px; pointer-events: auto; display: flex; flex-direction: column; gap: 7px; }
+    .stat-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #cbd5e1; }
+    .stat-row span:first-child { width: 52px; font-weight: 700; }
+    .stat-track { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .stat-fill { height: 100%; background: var(--cobalt); }
+    .wpn-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .wpn-strip::-webkit-scrollbar { display: none; }
+    .wpn-chip { padding: 7px 9px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .wpn-chip.selected { border-color: var(--gold); background: rgba(255,200,61,0.18); }
+
+    .ach-toast {
+      position: absolute; top: -70px; left: 14px; right: 14px; padding: 10px 12px;
+      border-radius: 11px; background: rgba(24,30,44,0.96); border: 2px solid var(--gold);
+      color: #fff; font-size: 12px; font-weight: 800; z-index: 40; pointer-events: none; transition: top 0.3s;
+    }
+    .ach-toast.show { top: 14px; }
+  </style>
+</head>
+<body>
+  <div id="portrait-stage">
+    <canvas id="game-canvas"></canvas>
+    <div id="ach-toast" class="ach-toast"></div>
+
+    <!-- UI-001 Home & Quick Upgrade Hub -->
+    <div id="ui-home" class="overlay screen-dim active">
+      <div class="top-bar">
+        <div class="currency-row">
+          <div class="badge-pill badge-gold"><span class="coin-dot"></span><span id="hm-credits">0</span></div>
+          <div class="badge-pill badge-core"><span class="core-dot"></span><span id="hm-cores">0</span></div>
+        </div>
+        <div class="currency-row">
+          <button id="btn-hm-settings" class="icon-btn" title="Settings">&#9881;</button>
+          <button id="btn-hm-fullscreen" class="icon-btn" title="Fullscreen">&#x26F6;</button>
+        </div>
+      </div>
+      <div class="menu-logo">
+        <div class="subtitle">Titan Siege</div>
+        <h1>LEGION GATE</h1>
+      </div>
+      <div class="menu-spacer"></div>
+      <button id="btn-hm-play" class="cta-primary">PLAY STAGE 1</button>
+      <div class="quick-grid">
+        <button id="btn-q-squad" class="quick-btn"><b>+SQUAD L1</b><span>75</span></button>
+        <button id="btn-q-dmg" class="quick-btn"><b>DAMAGE L1</b><span>50</span></button>
+        <button id="btn-q-rate" class="quick-btn"><b>RATE L1</b><span>60</span></button>
+      </div>
+      <div class="menu-grid">
+        <button id="btn-hm-stages" class="btn-sec">STAGES</button>
+        <button id="btn-hm-armory" class="btn-sec">ARMORY<span id="dot-armory" class="dot-badge"></span></button>
+        <button id="btn-hm-endless" class="btn-sec">ENDLESS</button>
+        <button id="btn-hm-ach" class="btn-sec">ACHIEVEMENTS<span id="dot-ach" class="dot-badge"></span></button>
+      </div>
+    </div>
+
+    <!-- UI-003 Gameplay HUD -->
+    <div id="ui-hud" class="overlay">
+      <div class="hud-header">
+        <div class="hud-progress-wrap">
+          <div id="hud-stage-label" class="hud-stage-label">STAGE 1 • WAVE 1/3</div>
+          <div class="wave-track"><div id="hud-wave-fill" class="wave-fill"></div></div>
+        </div>
+        <div class="currency-row pointer-auto">
+          <div class="badge-pill badge-gold"><span class="coin-dot"></span><span id="hud-credits">0</span></div>
+          <button id="btn-hud-mute" class="icon-btn">&#x1F50A;</button>
+          <button id="btn-hud-pause" class="icon-btn">&#10074;&#10074;</button>
+        </div>
+      </div>
+      <div id="hud-boss-wrap" class="boss-bar-wrap">
+        <div id="hud-boss-name" class="boss-name">Ironclad Colossus</div>
+        <div class="hp-track"><div id="hud-boss-fill" class="hp-fill"></div></div>
+        <div id="hud-warn-banner" class="warn-banner">GIANT TITAN APPROACHING!</div>
+      </div>
+      <div class="buff-rail">
+        <div id="buff-gatling" class="buff-pill">GATLING 8.0s</div>
+        <div id="buff-spread" class="buff-pill">SPREAD 8.0s</div>
+        <div id="buff-shield" class="buff-pill">SHIELD (5)</div>
+      </div>
+      <div class="hud-tip">Drag left/right to aim &amp; multiply your legion!</div>
+    </div>
+
+    <!-- UI-002 Stage Select -->
+    <div id="ui-stages" class="overlay modal-dim">
+      <div class="panel-card">
+        <div class="modal-header"><h2>Stage Select (20)</h2><button id="btn-stg-close" class="icon-btn">&times;</button></div>
+        <div id="zone-tabs" class="zone-tabs"></div>
+        <div id="stages-list" class="scroll-list"></div>
+      </div>
+    </div>
+
+    <!-- UI-004 War Armory -->
+    <div id="ui-armory" class="overlay">
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="top-bar">
+          <div class="currency-row">
+            <div class="badge-pill badge-gold"><span class="coin-dot"></span><span id="arm-credits">0</span></div>
+            <div class="badge-pill badge-core"><span class="core-dot"></span><span id="arm-cores">0</span></div>
+          </div>
+          <button id="btn-arm-close" class="icon-btn">&times;</button>
+        </div>
+      </div>
+      <div class="armory-sheet">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="min-width:0; flex:1;">
+            <h3 id="arm-wpn-name" style="margin:0; font-size:15px; color:var(--gold);">Vanguard Rifleman</h3>
+            <p id="arm-wpn-trait" style="margin:2px 0 0; font-size:11px; color:#93c5fd;"></p>
+          </div>
+          <button id="btn-arm-action" class="btn-sm">EQUIPPED</button>
+        </div>
+        <div class="stat-row"><span>Damage</span><div class="stat-track"><div id="arm-bar-dmg" class="stat-fill"></div></div></div>
+        <div class="stat-row"><span>Rate</span><div class="stat-track"><div id="arm-bar-rate" class="stat-fill"></div></div></div>
+        <div id="arm-wpn-strip" class="wpn-strip"></div>
+      </div>
+    </div>
+
+    <!-- UI-005 Achievements -->
+    <div id="ui-achievements" class="overlay modal-dim">
+      <div class="panel-card">
+        <div class="modal-header"><h2>Achievements (12)</h2><button id="btn-ach-close" class="icon-btn">&times;</button></div>
+        <div id="ach-list" class="scroll-list"></div>
+      </div>
+    </div>
+
+    <!-- UI-006 Settings -->
+    <div id="ui-settings" class="overlay modal-dim">
+      <div class="panel-card">
+        <div class="modal-header"><h2>Settings</h2><button id="btn-set-close" class="icon-btn">&times;</button></div>
+        <div class="list-item"><div><h3>SFX Volume</h3></div><input id="set-sfx" type="range" min="0" max="1" step="0.05" /></div>
+        <div class="list-item"><div><h3>Music Volume</h3></div><input id="set-music" type="range" min="0" max="1" step="0.05" /></div>
+        <div class="list-item"><div><h3>Drag Sensitivity</h3></div><input id="set-sens" type="range" min="0.5" max="1.6" step="0.1" /></div>
+        <div class="list-item"><div><h3>Screen Shake</h3></div><button id="set-shake" class="btn-sm">ON</button></div>
+        <div class="list-item"><div><h3>Quality</h3></div><button id="set-quality" class="btn-sm">HIGH</button></div>
+      </div>
+    </div>
+
+    <!-- UI-007 Pause -->
+    <div id="ui-pause" class="overlay modal-dim">
+      <div class="panel-card">
+        <div class="modal-header"><h2>Paused</h2></div>
+        <button id="btn-pause-resume" class="cta-primary">RESUME</button>
+        <button id="btn-pause-restart" class="btn-sec">RESTART STAGE</button>
+        <button id="btn-pause-settings" class="btn-sec">SETTINGS</button>
+        <button id="btn-pause-home" class="btn-sec">EXIT TO HOME</button>
+      </div>
+    </div>
+
+    <!-- UI-008 Victory -->
+    <div id="ui-victory" class="overlay modal-dim">
+      <div class="panel-card" style="text-align:center;">
+        <h2 id="vic-title" style="margin:0; color:var(--gold); font-size:22px;">TITAN VANQUISHED!</h2>
+        <p id="vic-rewards" style="margin:0; font-size:15px; font-weight:800;">+42 Credits</p>
+        <button id="btn-vic-double" class="btn-sec" style="border-color:var(--gold); color:var(--gold);">2x CREDITS</button>
+        <button id="btn-vic-next" class="cta-primary">NEXT STAGE</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-vic-armory" class="btn-sec" style="flex:1;">ARMORY</button>
+          <button id="btn-vic-home" class="btn-sec" style="flex:1;">HOME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UI-009 Defeat & Revive -->
+    <div id="ui-defeat" class="overlay modal-dim">
+      <div class="panel-card" style="text-align:center;">
+        <h2 style="margin:0; color:var(--crimson); font-size:22px;">SQUAD WIPED</h2>
+        <p id="def-summary" style="margin:0; font-size:13px; color:#cbd5e1;">Credits kept: 0</p>
+        <button id="btn-def-revive" class="cta-primary">REVIVE SQUAD</button>
+        <button id="btn-def-retry" class="btn-sec">RETRY</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-def-armory" class="btn-sec" style="flex:1;">ARMORY</button>
+          <button id="btn-def-home" class="btn-sec" style="flex:1;">HOME</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/presentation/main.js"></script>
+</body>
+</html>

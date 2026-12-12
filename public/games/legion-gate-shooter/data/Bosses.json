@@ -1,0 +1,118 @@
+{
+  "enemies": [
+    {
+      "id": "ENEMY-S01",
+      "name": "Swarm Runner",
+      "baseHp": 22,
+      "speed": 2.6,
+      "creditDrop": 3,
+      "zigzagAmp": 0,
+      "aoeOnDeath": false,
+      "color": "#EF4444"
+    },
+    {
+      "id": "ENEMY-S02",
+      "name": "Riot Brute",
+      "baseHp": 95,
+      "speed": 1.5,
+      "creditDrop": 10,
+      "zigzagAmp": 0,
+      "aoeOnDeath": false,
+      "hasFrontShield": true,
+      "color": "#64748B"
+    },
+    {
+      "id": "ENEMY-S03",
+      "name": "Splitter Drone",
+      "baseHp": 45,
+      "speed": 2.2,
+      "creditDrop": 14,
+      "zigzagAmp": 0.9,
+      "aoeOnDeath": false,
+      "hoverHeight": 1.1,
+      "color": "#A855F7"
+    },
+    {
+      "id": "ENEMY-S04",
+      "name": "Volt Hound",
+      "baseHp": 38,
+      "speed": 3.6,
+      "creditDrop": 7,
+      "zigzagAmp": 0,
+      "aoeOnDeath": true,
+      "color": "#F97316"
+    }
+  ],
+  "bosses": [
+    {
+      "id": "BOSS-001",
+      "name": "Ironclad Colossus",
+      "zone": 1,
+      "overlordHp": 1600,
+      "speed": 0.55,
+      "hazardIntervalSec": 4.2,
+      "telegraphDurationSec": 1.1,
+      "hazardHalfWidth": 1.1,
+      "hazardPattern": "hammer_slam",
+      "minionIntervalSec": 0,
+      "shieldCycleSec": 0,
+      "overlordCredits": 180,
+      "overlordCores": 1,
+      "accentHex": "#DC2626"
+    },
+    {
+      "id": "BOSS-002",
+      "name": "Cyber-Hydra",
+      "zone": 2,
+      "overlordHp": 4200,
+      "speed": 0.60,
+      "hazardIntervalSec": 3.8,
+      "telegraphDurationSec": 1.1,
+      "hazardHalfWidth": 1.6,
+      "hazardPattern": "half_bridge_acid",
+      "minionIntervalSec": 6.0,
+      "minionCount": 3,
+      "shieldCycleSec": 0,
+      "overlordCredits": 320,
+      "overlordCores": 2,
+      "accentHex": "#10B981"
+    },
+    {
+      "id": "BOSS-003",
+      "name": "Dreadnought Mech",
+      "zone": 3,
+      "overlordHp": 9500,
+      "speed": 0.62,
+      "hazardIntervalSec": 3.8,
+      "telegraphDurationSec": 1.2,
+      "hazardHalfWidth": 1.25,
+      "hazardPattern": "dual_mortar",
+      "minionIntervalSec": 0,
+      "shieldCycleSec": 7.0,
+      "shieldActiveSec": 2.0,
+      "shieldFrontDmgMult": 0.5,
+      "overlordCredits": 520,
+      "overlordCores": 2,
+      "accentHex": "#3B82F6"
+    },
+    {
+      "id": "BOSS-004",
+      "name": "Omega Siege Titan",
+      "zone": 4,
+      "overlordHp": 18500,
+      "speed": 0.68,
+      "hazardIntervalSec": 3.4,
+      "telegraphDurationSec": 1.0,
+      "hazardHalfWidth": 1.35,
+      "hazardPattern": "siege_laser",
+      "minionIntervalSec": 6.5,
+      "minionType": "ENEMY-S04",
+      "minionCount": 2,
+      "armorPhaseHpRatio": 0.40,
+      "armorPhaseDmgMult": 0.65,
+      "overlordCredits": 900,
+      "overlordCores": 3,
+      "accentHex": "#9333EA"
+    }
+  ]
+}

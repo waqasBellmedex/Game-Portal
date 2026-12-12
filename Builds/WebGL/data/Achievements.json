@@ -1,0 +1,14 @@
+[
+  { "id": "ACH-001", "title": "First Gate Breached", "description": "Clear Stage 1", "metric": "cleared_lvl_001", "target": 1, "rewardCredits": 100, "rewardCores": 0 },
+  { "id": "ACH-002", "title": "Gate Alchemist", "description": "Flip 15 Red Gates into Blue Positive Gates", "metric": "gates_flipped", "target": 15, "rewardCredits": 200, "rewardCores": 0 },
+  { "id": "ACH-003", "title": "Legion 50", "description": "Reach 50+ Squad Power in a single run", "metric": "max_squad_reached", "target": 50, "rewardCredits": 250, "rewardCores": 0 },
+  { "id": "ACH-004", "title": "Barrel Buster", "description": "Shatter 30 Reward Barrels", "metric": "barrels_shattered", "target": 30, "rewardCredits": 250, "rewardCores": 0 },
+  { "id": "ACH-005", "title": "Colossus Toppler", "description": "Defeat Ironclad Colossus", "metric": "defeated_BOSS-001", "target": 1, "rewardCredits": 300, "rewardCores": 0 },
+  { "id": "ACH-006", "title": "Hydra Slayer", "description": "Defeat Cyber-Hydra", "metric": "defeated_BOSS-002", "target": 1, "rewardCredits": 450, "rewardCores": 0 },
+  { "id": "ACH-007", "title": "Mech Wrecker", "description": "Defeat Dreadnought Mech", "metric": "defeated_BOSS-003", "target": 1, "rewardCredits": 700, "rewardCores": 1 },
+  { "id": "ACH-008", "title": "Omega Conqueror", "description": "Defeat Omega Siege Titan", "metric": "defeated_BOSS-004", "target": 1, "rewardCredits": 1200, "rewardCores": 2 },
+  { "id": "ACH-009", "title": "Full Armory", "description": "Unlock 4 Squad Weapon Classes", "metric": "weapons_unlocked", "target": 4, "rewardCredits": 600, "rewardCores": 0 },
+  { "id": "ACH-010", "title": "Heavy Platoon", "description": "Upgrade Starting Squad to Level 5", "metric": "starting_squad_level", "target": 5, "rewardCredits": 500, "rewardCores": 0 },
+  { "id": "ACH-011", "title": "Century Squad", "description": "Reach 100+ Squad Power in a single run", "metric": "max_squad_reached", "target": 100, "rewardCredits": 0, "rewardCores": 1 },
+  { "id": "ACH-012", "title": "Endless Vanguard", "description": "Reach Wave 10 in Endless Siege", "metric": "endless_best_wave", "target": 10, "rewardCredits": 800, "rewardCores": 1 }
+]
