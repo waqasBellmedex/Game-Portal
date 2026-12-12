@@ -1,12 +1,12 @@
 /**
  * Central configuration for Egg Farm Mart 3D.
- * Story progression:
- *  1) Collect Eggs from Coop -> Sell at Counter
- *  2) Hire Seller ($100) to sell stacked eggs automatically
- *  3) Unlock Corn Field ($120) -> Cut Corn & Feed Hens
- *  4) Hire Farm Helper ($200) to cut Corn & feed Hens automatically
- *  5) Unlock Auto Egg Belt ($320) to carry Eggs from Coop to Counter automatically
- *  6) Upgrade Carry Capacity & Golden Eggs ($450)
+ * Story flow:
+ *  1) Pick Eggs from Coop -> Sell ONLY Eggs at Sell Counter ($20 each)
+ *  2) Hire Egg Seller ($100) right beside Sell Counter to auto-sell counter eggs
+ *  3) Unlock Corn Land ($120) in bottom-left corner -> Cut Corn & drop on Feed Hens pad
+ *  4) Hire Corn Worker ($150) right next to Corn Land to auto-cut Corn & feed Hens
+ *  5) Unlock Auto Egg Belt ($300) to carry Eggs from Coop to Sell Counter automatically
+ *  6) Upgrade Carry +2 ($80+) and Golden Eggs ($450, 2x value)
  */
 export const GAME_CONFIG = {
   slug: "meat-mart-3d",
@@ -14,40 +14,40 @@ export const GAME_CONFIG = {
   startingCash: 0,
   worldBounds: { minX: -14.0, maxX: 14.0, minZ: -11.5, maxZ: 11.5 },
   camera: {
-    fov: 44,
-    offset: { x: 0, y: 13.4, z: 12.2 },
-    lookOffset: { x: 0, y: 0.5, z: -0.5 },
+    fov: 45,
+    offset: { x: 0, y: 14.2, z: 12.8 },
+    lookOffset: { x: 0, y: 0.4, z: 0.2 },
     followLerp: 7.0,
   },
   player: {
-    baseSpeed: 7.0,
+    baseSpeed: 7.2,
     baseCapacity: 4,
-    spawn: { x: -0.2, z: 0.6 },
+    spawn: { x: 0, z: 0.5 },
   },
   egg: {
     basePrice: 20,
     goldenPrice: 40,
-    layIntervalSec: 1.8,
-    maxCoopStock: 6,
-    maxCounterStock: 8,
+    layIntervalSec: 1.7,
+    maxCoopStock: 8,
+    maxCounterStock: 10,
     starterFeed: 10,
-    maxFeed: 12,
-    feedPerCorn: 4,
+    maxFeed: 30,
+    feedPerCorn: 3,
   },
   coop: {
-    pos: { x: -7.5, z: -4.2 },
-    rotationY: 0.25,
-    eggPad: { x: -2.8, z: -2.2 },
-    eggStackPos: { x: -4.4, z: -3.2 },
-    feedPad: { x: -7.5, z: 0.4 },
+    pos: { x: -7.8, z: -5.0 },
+    rotationY: 0.2,
+    eggPad: { x: -2.2, z: -3.8 },
+    eggStackPos: { x: -4.1, z: -4.2 },
+    feedPad: { x: -7.8, z: -0.4 },
     chickenCount: 4,
   },
   cornField: {
     cost: 120,
-    pos: { x: -7.5, z: 5.5 },
-    unlockPad: { x: -3.8, z: 4.5 },
-    regrowSec: 2.2,
-    harvestRadius: 1.4,
+    pos: { x: -9.8, z: 7.2 },
+    unlockPad: { x: -5.4, z: 6.2 },
+    regrowSec: 2.0,
+    harvestRadius: 1.35,
     plotOffsets: [
       { x: -1.8, z: -1.8 },
       { x: 0, z: -1.8 },
@@ -61,35 +61,35 @@ export const GAME_CONFIG = {
     ],
   },
   sellCounter: {
-    pos: { x: 6.4, z: -1.4 },
+    pos: { x: 7.2, z: -2.2 },
     rotationY: -Math.PI / 2,
-    counterPad: { x: 2.7, z: -1.4 },
-    sellerPos: { x: 5.0, z: -1.4 },
+    counterPad: { x: 3.4, z: -2.2 },
+    sellerPos: { x: 5.7, z: -2.2 },
     queueSlots: [
-      { x: 6.4, z: 2.0 },
-      { x: 6.4, z: 3.8 },
-      { x: 6.4, z: 5.6 },
+      { x: 7.2, z: 1.2 },
+      { x: 7.2, z: 3.0 },
+      { x: 7.2, z: 4.8 },
     ],
   },
   upgrades: {
     seller: {
       id: "seller",
-      title: "SELLER",
+      title: "EGG SELLER",
       cost: 100,
-      pad: { x: 2.7, z: 2.3 },
+      pad: { x: 4.2, z: 1.8 },
     },
     farmHelper: {
       id: "farmHelper",
-      title: "CROP HELPER",
-      cost: 200,
-      pad: { x: -1.2, z: 2.3 },
+      title: "CORN WORKER",
+      cost: 150,
+      pad: { x: -4.2, z: 8.6 },
     },
     autoBelt: {
       id: "autoBelt",
-      title: "EGG BELT",
-      cost: 320,
-      pad: { x: 0.0, z: -2.2 },
-      transferSec: 1.15,
+      title: "AUTO BELT",
+      cost: 300,
+      pad: { x: 0.6, z: -3.0 },
+      transferSec: 1.1,
     },
     carry: {
       id: "carry",
@@ -97,13 +97,13 @@ export const GAME_CONFIG = {
       baseCost: 80,
       costStep: 80,
       maxLevel: 4,
-      pad: { x: -0.2, z: 5.2 },
+      pad: { x: 0.4, z: 6.2 },
     },
     goldenEggs: {
       id: "goldenEggs",
       title: "GOLD EGGS",
       cost: 450,
-      pad: { x: 3.4, z: -6.8 },
+      pad: { x: 3.4, z: -7.2 },
     },
   },
   models: {

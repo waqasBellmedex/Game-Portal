@@ -54,37 +54,51 @@ export class PlayerActor extends AnimatedActor {
       0,
       GAME_CONFIG.player.spawn.z
     );
-    this.stackGroup = new THREE.Group();
-    this.stackGroup.position.set(0, 1.05, 0.55);
-    this.root.add(this.stackGroup);
 
-    this.carrying = [];
+    // Front stack for Eggs, Back stack for Corn (carry both simultaneously)
+    this.eggStackGroup = new THREE.Group();
+    this.eggStackGroup.position.set(0, 1.05, 0.56);
+    this.root.add(this.eggStackGroup);
+
+    this.cornStackGroup = new THREE.Group();
+    this.cornStackGroup.position.set(0, 1.05, -0.52);
+    this.root.add(this.cornStackGroup);
+
+    this.eggs = [];
+    this.corn = [];
     this.capacity = GAME_CONFIG.player.baseCapacity;
     this.speed = GAME_CONFIG.player.baseSpeed;
   }
 
-  getCarryType() {
-    return this.carrying[0]?.type || null;
-  }
-
-  addItem(itemType, golden = false) {
-    if (this.carrying.length >= this.capacity) return false;
-    const currentType = this.getCarryType();
-    if (currentType && currentType !== itemType) return false;
-
-    const mesh =
-      itemType === "corn" ? createCornMesh() : createEggMesh(golden);
-    mesh.position.y = this.carrying.length * 0.24;
-    this.stackGroup.add(mesh);
-    this.carrying.push({ type: itemType, mesh });
+  addEgg(golden = false) {
+    if (this.eggs.length >= this.capacity) return false;
+    const mesh = createEggMesh(golden);
+    mesh.position.y = this.eggs.length * 0.24;
+    this.eggStackGroup.add(mesh);
+    this.eggs.push(mesh);
     return true;
   }
 
-  popType(itemType) {
-    if (this.getCarryType() !== itemType) return false;
-    const removed = this.carrying.pop();
-    if (!removed) return false;
-    this.stackGroup.remove(removed.mesh);
+  popEgg() {
+    const mesh = this.eggs.pop();
+    if (!mesh) return false;
+    this.eggStackGroup.remove(mesh);
+    return true;
+  }
+
+  addCorn() {
+    if (this.corn.length >= this.capacity) return false;
+    const mesh = createCornMesh();
+    mesh.position.y = this.corn.length * 0.24;
+    this.cornStackGroup.add(mesh);
+    this.corn.push(mesh);
+    return true;
+  }
+
+  popCorn() {
+    const mesh = this.corn.pop();
+    if (!mesh) return false;
+    this.cornStackGroup.remove(mesh);
     return true;
   }
 

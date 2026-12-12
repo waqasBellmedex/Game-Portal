@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { GameRunner } from "@/components/GameRunner";
@@ -31,7 +32,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function PlayPage({ params }: PlayPageProps) {
+async function PlayContent({ params }: PlayPageProps) {
   const { slug } = await params;
   const catalog = getGameCatalogProvider();
   const [game, allGames] = await Promise.all([
@@ -53,4 +54,18 @@ export default async function PlayPage({ params }: PlayPageProps) {
     });
 
   return <GameRunner game={game} relatedGames={relatedGames} />;
+}
+
+export default function PlayPage({ params }: PlayPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-dvh w-dvw items-center justify-center bg-[#07090f] text-xs font-semibold text-amber-300">
+          Loading game...
+        </div>
+      }
+    >
+      <PlayContent params={params} />
+    </Suspense>
+  );
 }

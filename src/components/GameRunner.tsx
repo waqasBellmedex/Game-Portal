@@ -24,11 +24,21 @@ interface GameRunnerProps {
 
 export function GameRunner({ game, relatedGames }: GameRunnerProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showMobileDrawer, setShowMobileDrawer] = useState(false);
   const [lastScore, setLastScore] = useState<number | null>(null);
+
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (iframe?.contentDocument?.readyState === "complete") {
+      setIsLoaded(true);
+    }
+    const timer = window.setTimeout(() => setIsLoaded(true), 2000);
+    return () => window.clearTimeout(timer);
+  }, [reloadKey, game.entryUrl]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -50,6 +60,10 @@ export function GameRunner({ game, relatedGames }: GameRunnerProps) {
 
       if (portalConfig.features.enableGameBridgeLogs) {
         console.info("[GameBridge]", game.slug, parsed.data);
+      }
+
+      if (parsed.data.type === "GAME_READY") {
+        setIsLoaded(true);
       }
 
       if (
@@ -162,6 +176,7 @@ export function GameRunner({ game, relatedGames }: GameRunnerProps) {
           )}
           <iframe
             key={reloadKey}
+            ref={iframeRef}
             src={game.entryUrl}
             title={game.title}
             onLoad={() => setIsLoaded(true)}

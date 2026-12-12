@@ -284,16 +284,17 @@ function createDirtPathTexture() {
     ctx.lineWidth = width;
     ctx.beginPath();
     // Coop -> Center -> Counter
-    ctx.moveTo(130, 185);
-    ctx.quadraticCurveTo(220, 195, 365, 225);
-    // Corn Field -> Center -> Coop Feed
-    ctx.moveTo(130, 355);
-    ctx.quadraticCurveTo(140, 275, 130, 210);
-    ctx.moveTo(130, 355);
-    ctx.quadraticCurveTo(245, 325, 365, 240);
+    ctx.moveTo(125, 165);
+    ctx.quadraticCurveTo(235, 175, 380, 210);
+    // Corn Field (bottom-left corner) -> Coop Feed
+    ctx.moveTo(95, 380);
+    ctx.quadraticCurveTo(100, 290, 125, 225);
+    // Corn Field -> Center upgrades
+    ctx.moveTo(115, 385);
+    ctx.quadraticCurveTo(230, 360, 325, 285);
     // Customer queue path
-    ctx.moveTo(395, 225);
-    ctx.lineTo(395, 485);
+    ctx.moveTo(410, 210);
+    ctx.lineTo(410, 485);
     ctx.stroke();
   };
 

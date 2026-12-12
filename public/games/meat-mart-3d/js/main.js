@@ -19,13 +19,14 @@ import {
   SellerActor,
 } from "./entities.js";
 
-const SAVE_KEY = "egg-farm-mart-3d-v2";
+const SAVE_KEY = "egg-farm-mart-3d-v3";
 
 class EggFarmGame {
   constructor() {
     this.canvas = document.getElementById("game-canvas");
     this.cashEl = document.getElementById("hud-cash");
-    this.carryEl = document.getElementById("hud-carry");
+    this.eggsEl = document.getElementById("hud-eggs");
+    this.cornEl = document.getElementById("hud-corn");
     this.goalEl = document.getElementById("hud-goal");
     this.popupsEl = document.getElementById("floating-popups");
     this.loadingEl = document.getElementById("loading-screen");
@@ -47,10 +48,12 @@ class EggFarmGame {
     this.layTimer = 0;
     this.emergencyFeedTimer = 0;
     this.pickupTimer = 0;
+    this.cornTimer = 0;
     this.dropTimer = 0;
     this.sellTimer = 0;
     this.beltTimer = 0;
     this.padTimers = new Map();
+    this.needWarnTimers = new Map();
     this.totalEarned = 0;
   }
 
@@ -204,7 +207,7 @@ class EggFarmGame {
       title: "PICK EGGS",
       subtitle: "",
       accent: "#38bdf8",
-      radius: 1.3,
+      radius: 1.35,
     });
     this.scene.add(this.eggPad.group);
 
@@ -220,9 +223,9 @@ class EggFarmGame {
       x: cfg.feedPad.x,
       z: cfg.feedPad.z,
       title: "FEED HENS",
-      subtitle: "CORN",
+      subtitle: "DROP CORN",
       accent: "#4ade80",
-      radius: 1.25,
+      radius: 1.35,
     });
     this.scene.add(this.feedPad.group);
   }
@@ -306,10 +309,10 @@ class EggFarmGame {
     this.cornUnlockPad = createGroundPad({
       x: cf.unlockPad.x,
       z: cf.unlockPad.z,
-      title: "CORN CROP",
+      title: "CORN LAND",
       subtitle: `$${cf.cost}`,
       accent: "#f59e0b",
-      radius: 1.35,
+      radius: 1.4,
     });
     this.cornUnlockPad.group.visible = !this.state.cornUnlocked;
     this.scene.add(this.cornUnlockPad.group);
@@ -324,7 +327,7 @@ class EggFarmGame {
       title: u.seller.title,
       subtitle: `$${u.seller.cost}`,
       accent: "#a855f7",
-      radius: 1.3,
+      radius: 1.35,
     });
     this.sellerPad.group.visible = !this.state.sellerHired;
     this.scene.add(this.sellerPad.group);
@@ -335,7 +338,7 @@ class EggFarmGame {
       title: u.farmHelper.title,
       subtitle: `$${u.farmHelper.cost}`,
       accent: "#a855f7",
-      radius: 1.3,
+      radius: 1.35,
     });
     this.farmHelperPad.group.visible =
       this.state.cornUnlocked && !this.state.farmHelperHired;
@@ -347,7 +350,7 @@ class EggFarmGame {
       title: u.autoBelt.title,
       subtitle: `$${u.autoBelt.cost}`,
       accent: "#f59e0b",
-      radius: 1.3,
+      radius: 1.35,
     });
     this.autoBeltPad.group.visible =
       this.state.sellerHired && !this.state.autoBeltUnlocked;
@@ -360,7 +363,7 @@ class EggFarmGame {
       title: u.carry.title,
       subtitle: `$${capCost}`,
       accent: "#38bdf8",
-      radius: 1.25,
+      radius: 1.3,
     });
     this.carryPad.group.visible = this.state.carryLevel < u.carry.maxLevel;
     this.scene.add(this.carryPad.group);
@@ -371,7 +374,7 @@ class EggFarmGame {
       title: u.goldenEggs.title,
       subtitle: `$${u.goldenEggs.cost}`,
       accent: "#facc15",
-      radius: 1.3,
+      radius: 1.35,
     });
     this.goldenPad.group.visible =
       this.state.autoBeltUnlocked && !this.state.goldenEggs;
@@ -408,7 +411,11 @@ class EggFarmGame {
     while (this.counterEggMeshes.length < this.state.counterEggs) {
       const idx = this.counterEggMeshes.length;
       const m = createEggMesh(this.state.goldenEggs);
-      m.position.set(0, Math.floor(idx / 2) * 0.24, (idx % 2 === 0 ? -0.35 : 0.35));
+      m.position.set(
+        0,
+        Math.floor(idx / 2) * 0.24,
+        idx % 2 === 0 ? -0.35 : 0.35
+      );
       this.counterEggStackGroup.add(m);
       this.counterEggMeshes.push(m);
     }
@@ -440,14 +447,33 @@ class EggFarmGame {
     return Math.hypot(dx, dz) <= radius;
   }
 
-  _processTimedPad(key, active, cost, padObj, dt, onComplete) {
-    if (!active || this.state.cash < cost) {
+  _processTimedPad(key, active, cost, padObj, title, dt, onComplete) {
+    const canAfford = this.state.cash >= cost;
+    const warnTimer = Math.max(0, (this.needWarnTimers.get(key) || 0) - dt);
+    this.needWarnTimers.set(key, warnTimer);
+
+    if (!active) {
       this.padTimers.set(key, 0);
       padObj.setProgress(0);
       return;
     }
+
+    if (!canAfford) {
+      this.padTimers.set(key, 0);
+      padObj.setProgress(0);
+      if (warnTimer <= 0) {
+        this.needWarnTimers.set(key, 1.5);
+        this._spawnPopup(
+          this.player.root.position,
+          `Need $${cost} (${title})`,
+          "#fca5a5"
+        );
+      }
+      return;
+    }
+
     const next = (this.padTimers.get(key) || 0) + dt;
-    const duration = 0.45;
+    const duration = 0.4;
     padObj.setProgress(next / duration);
     if (next >= duration) {
       this.padTimers.set(key, 0);
@@ -463,16 +489,7 @@ class EggFarmGame {
   }
 
   _computeGuideTarget() {
-    const carryType = this.player.getCarryType();
-
-    if (carryType === "corn") {
-      return {
-        pos: GAME_CONFIG.coop.feedPad,
-        text: "Drop Corn at Coop Feed Pad",
-      };
-    }
-
-    if (carryType === "egg") {
+    if (this.player.eggs.length > 0) {
       return {
         pos: GAME_CONFIG.sellCounter.counterPad,
         text: this.state.sellerHired
@@ -482,13 +499,12 @@ class EggFarmGame {
     }
 
     if (
-      this.state.coopFeed === 0 &&
-      this.state.cornUnlocked &&
-      !this.state.farmHelperHired
+      this.player.corn.length > 0 &&
+      this.state.coopFeed < GAME_CONFIG.egg.maxFeed
     ) {
       return {
-        pos: GAME_CONFIG.cornField.pos,
-        text: "Cut Corn to Feed Hungry Hens!",
+        pos: GAME_CONFIG.coop.feedPad,
+        text: "Drop Corn at Coop Feed Pad",
       };
     }
 
@@ -498,7 +514,7 @@ class EggFarmGame {
     ) {
       return {
         pos: GAME_CONFIG.upgrades.seller.pad,
-        text: `Hire Seller ($${GAME_CONFIG.upgrades.seller.cost})`,
+        text: `Hire Egg Seller ($${GAME_CONFIG.upgrades.seller.cost})`,
       };
     }
 
@@ -508,7 +524,7 @@ class EggFarmGame {
     ) {
       return {
         pos: GAME_CONFIG.cornField.unlockPad,
-        text: `Unlock Corn Field ($${GAME_CONFIG.cornField.cost})`,
+        text: `Buy Corn Land ($${GAME_CONFIG.cornField.cost})`,
       };
     }
 
@@ -519,7 +535,7 @@ class EggFarmGame {
     ) {
       return {
         pos: GAME_CONFIG.upgrades.farmHelper.pad,
-        text: `Hire Crop Helper ($${GAME_CONFIG.upgrades.farmHelper.cost})`,
+        text: `Hire Corn Worker ($${GAME_CONFIG.upgrades.farmHelper.cost})`,
       };
     }
 
@@ -530,7 +546,7 @@ class EggFarmGame {
     ) {
       return {
         pos: GAME_CONFIG.upgrades.autoBelt.pad,
-        text: `Unlock Egg Belt ($${GAME_CONFIG.upgrades.autoBelt.cost})`,
+        text: `Unlock Auto Belt ($${GAME_CONFIG.upgrades.autoBelt.cost})`,
       };
     }
 
@@ -541,18 +557,22 @@ class EggFarmGame {
     ) {
       return {
         pos: GAME_CONFIG.upgrades.goldenEggs.pad,
-        text: `Unlock Golden Eggs ($${GAME_CONFIG.upgrades.goldenEggs.cost})`,
+        text: `Unlock Gold Eggs ($${GAME_CONFIG.upgrades.goldenEggs.cost})`,
       };
     }
 
     if (this.state.coopEggs > 0 && !this.state.autoBeltUnlocked) {
       return {
         pos: GAME_CONFIG.coop.eggPad,
-        text: "Pick Eggs from Coop",
+        text: "Pick Eggs at Coop",
       };
     }
 
-    if (this.state.coopFeed <= 2 && this.state.cornUnlocked) {
+    if (
+      this.state.coopFeed <= 4 &&
+      this.state.cornUnlocked &&
+      !this.state.farmHelperHired
+    ) {
       return {
         pos: GAME_CONFIG.cornField.pos,
         text: "Cut Corn & Feed Hens",
@@ -563,15 +583,15 @@ class EggFarmGame {
       pos: null,
       text: this.state.autoBeltUnlocked
         ? "Farm Automated! Collect Cash & Upgrade"
-        : "Collect Eggs -> Earn Cash -> Expand!",
+        : "Pick Eggs -> Sell -> Grow Farm!",
     };
   }
 
   _syncHud() {
     this.cashEl.textContent = `$${this.state.cash}`;
-    const type = this.player.getCarryType();
-    const label = type === "corn" ? "Corn" : "Eggs";
-    this.carryEl.textContent = `${label}: ${this.player.carrying.length}/${this.player.capacity}`;
+    this.eggsEl.textContent = `Eggs: ${this.player.eggs.length}/${this.player.capacity}`;
+    this.cornEl.style.display = this.state.cornUnlocked ? "inline-flex" : "none";
+    this.cornEl.textContent = `Corn: ${this.player.corn.length}/${this.player.capacity}`;
 
     const guide = this._computeGuideTarget();
     this.goalEl.textContent = guide.text;
@@ -596,6 +616,38 @@ class EggFarmGame {
       `$${this._eggPrice()}`,
       "#22c55e"
     );
+
+    // Highlight affordable upgrade pads in green, locked/insufficient in muted slate
+    const padColor = (cost, base) =>
+      this.state.cash >= cost ? "#22c55e" : base;
+    if (!this.state.sellerHired) {
+      this.sellerPad.updateText(
+        GAME_CONFIG.upgrades.seller.title,
+        `$${GAME_CONFIG.upgrades.seller.cost}`,
+        padColor(GAME_CONFIG.upgrades.seller.cost, "#a855f7")
+      );
+    }
+    if (!this.state.cornUnlocked) {
+      this.cornUnlockPad.updateText(
+        "CORN LAND",
+        `$${GAME_CONFIG.cornField.cost}`,
+        padColor(GAME_CONFIG.cornField.cost, "#f59e0b")
+      );
+    }
+    if (this.state.cornUnlocked && !this.state.farmHelperHired) {
+      this.farmHelperPad.updateText(
+        GAME_CONFIG.upgrades.farmHelper.title,
+        `$${GAME_CONFIG.upgrades.farmHelper.cost}`,
+        padColor(GAME_CONFIG.upgrades.farmHelper.cost, "#a855f7")
+      );
+    }
+    if (this.state.sellerHired && !this.state.autoBeltUnlocked) {
+      this.autoBeltPad.updateText(
+        GAME_CONFIG.upgrades.autoBelt.title,
+        `$${GAME_CONFIG.upgrades.autoBelt.cost}`,
+        padColor(GAME_CONFIG.upgrades.autoBelt.cost, "#f59e0b")
+      );
+    }
   }
 
   _reportScore(delta) {
@@ -663,12 +715,12 @@ class EggFarmGame {
       }
     }
 
-    // Soft-lock protection: if out of feed/eggs/cash before Corn Field is unlocked
+    // Soft-lock protection if Feed hits 0 before Corn Land is purchased
     if (
       this.state.coopFeed === 0 &&
       this.state.coopEggs === 0 &&
       this.state.counterEggs === 0 &&
-      this.player.carrying.length === 0 &&
+      this.player.eggs.length === 0 &&
       !this.state.cornUnlocked &&
       this.state.cash < GAME_CONFIG.cornField.cost
     ) {
@@ -681,13 +733,13 @@ class EggFarmGame {
       }
     }
 
-    // 2. Player picks Eggs from Coop Egg Pad
+    // 2. Player picks Eggs from Coop Egg Pad (works even while carrying Corn!)
     this.pickupTimer = Math.max(0, this.pickupTimer - dt);
     if (
       this._isNear(GAME_CONFIG.coop.eggPad, 1.45) &&
       this.pickupTimer <= 0 &&
       this.state.coopEggs > 0 &&
-      this.player.addItem("egg", this.state.goldenEggs)
+      this.player.addEgg(this.state.goldenEggs)
     ) {
       this.state.coopEggs -= 1;
       this.pickupTimer = 0.2;
@@ -698,7 +750,7 @@ class EggFarmGame {
       this._syncHud();
     }
 
-    // 3. Player drops Eggs at Sell Counter (and sells manually if no Seller yet)
+    // 3. Player drops ONLY Eggs on Sell Counter (never Corn!)
     this.dropTimer = Math.max(0, this.dropTimer - dt);
     this.sellTimer = Math.max(0, this.sellTimer - dt);
 
@@ -706,7 +758,7 @@ class EggFarmGame {
       if (
         this.dropTimer <= 0 &&
         this.state.counterEggs < GAME_CONFIG.egg.maxCounterStock &&
-        this.player.popType("egg")
+        this.player.popEgg()
       ) {
         this.state.counterEggs += 1;
         this.dropTimer = 0.16;
@@ -723,7 +775,7 @@ class EggFarmGame {
       }
     }
 
-    // 4. Seller AI automatically serves customers from Counter Stock
+    // 4. Seller AI automatically serves customers from Counter Egg Stock
     if (this.sellerActor) {
       this.sellerActor.update(dt);
       if (this.sellTimer <= 0 && this._sellOneEgg()) {
@@ -734,20 +786,26 @@ class EggFarmGame {
     // 5. Customers queue update
     this.customers.update(dt);
 
-    // 6. Corn Field unlock, crop regrowth, player cutting, and feeding Hens
+    // 6. Corn Land unlock, crop regrowth, player cutting, and dropping Corn on Feed Pad
+    this.cornTimer = Math.max(0, this.cornTimer - dt);
     if (!this.state.cornUnlocked) {
       this._processTimedPad(
         "unlock-corn",
         this._isNear(GAME_CONFIG.cornField.unlockPad, 1.45),
         GAME_CONFIG.cornField.cost,
         this.cornUnlockPad,
+        "Corn Land",
         dt,
         () => {
           this.state.cornUnlocked = true;
           this.cornFieldGroup.visible = true;
           this.cornUnlockPad.group.visible = false;
           this.farmHelperPad.group.visible = true;
-          this._spawnPopup(GAME_CONFIG.cornField.pos, "Corn Field Ready!", "#4ade80");
+          this._spawnPopup(
+            GAME_CONFIG.cornField.pos,
+            "Corn Land Ready!",
+            "#4ade80"
+          );
         }
       );
     } else {
@@ -755,30 +813,30 @@ class EggFarmGame {
         plot.tick(dt);
         if (
           plot.ready &&
-          this.pickupTimer <= 0 &&
+          this.cornTimer <= 0 &&
           this._isNear(plot.worldPos, GAME_CONFIG.cornField.harvestRadius) &&
-          this.player.addItem("corn")
+          this.player.addCorn()
         ) {
           plot.harvest();
-          this.pickupTimer = 0.2;
+          this.cornTimer = 0.2;
           sfx.playCook();
           this._spawnPopup(this.player.root.position, "+1 Corn", "#4ade80");
           this._syncHud();
         }
       }
 
-      // Drop Corn at Coop Feed Pad
+      // Drop ONLY Corn on Coop Feed Pad
       if (
-        this._isNear(GAME_CONFIG.coop.feedPad, 1.4) &&
+        this._isNear(GAME_CONFIG.coop.feedPad, 1.45) &&
         this.dropTimer <= 0 &&
         this.state.coopFeed < GAME_CONFIG.egg.maxFeed &&
-        this.player.popType("corn")
+        this.player.popCorn()
       ) {
         this.state.coopFeed = Math.min(
           GAME_CONFIG.egg.maxFeed,
           this.state.coopFeed + GAME_CONFIG.egg.feedPerCorn
         );
-        this.dropTimer = 0.2;
+        this.dropTimer = 0.18;
         sfx.playPickup();
         this._spawnPopup(
           GAME_CONFIG.coop.feedPad,
@@ -790,7 +848,7 @@ class EggFarmGame {
       }
     }
 
-    // 7. Farm Helper AI cuts Corn & feeds Hens automatically
+    // 7. Corn Worker AI cuts Corn & feeds Hens automatically
     if (this.farmHelperActor && this.state.cornUnlocked) {
       this.farmHelperActor.updateBehavior(
         dt,
@@ -837,13 +895,14 @@ class EggFarmGame {
       });
     }
 
-    // 9. Upgrades (Seller, Farm Helper, Auto Egg Belt, Carry +2, Golden Eggs)
+    // 9. Upgrades (Seller, Corn Worker, Auto Belt, Carry +2, Golden Eggs)
     if (!this.state.sellerHired) {
       this._processTimedPad(
         "upgrade-seller",
         this._isNear(GAME_CONFIG.upgrades.seller.pad, 1.4),
         GAME_CONFIG.upgrades.seller.cost,
         this.sellerPad,
+        "Egg Seller",
         dt,
         () => {
           this.state.sellerHired = true;
@@ -865,6 +924,7 @@ class EggFarmGame {
         this._isNear(GAME_CONFIG.upgrades.farmHelper.pad, 1.4),
         GAME_CONFIG.upgrades.farmHelper.cost,
         this.farmHelperPad,
+        "Corn Worker",
         dt,
         () => {
           this.state.farmHelperHired = true;
@@ -872,7 +932,7 @@ class EggFarmGame {
           this.farmHelperActor = new FarmHelperActor(this.scene, this.assets);
           this._spawnPopup(
             GAME_CONFIG.upgrades.farmHelper.pad,
-            "Crop Helper Hired!",
+            "Corn Worker Hired!",
             "#c084fc"
           );
         }
@@ -885,6 +945,7 @@ class EggFarmGame {
         this._isNear(GAME_CONFIG.upgrades.autoBelt.pad, 1.4),
         GAME_CONFIG.upgrades.autoBelt.cost,
         this.autoBeltPad,
+        "Auto Belt",
         dt,
         () => {
           this.state.autoBeltUnlocked = true;
@@ -908,6 +969,7 @@ class EggFarmGame {
         this._isNear(capCfg.pad, 1.35),
         capCost,
         this.carryPad,
+        "Carry +2",
         dt,
         () => {
           this.state.carryLevel += 1;
@@ -931,6 +993,7 @@ class EggFarmGame {
         this._isNear(GAME_CONFIG.upgrades.goldenEggs.pad, 1.4),
         GAME_CONFIG.upgrades.goldenEggs.cost,
         this.goldenPad,
+        "Gold Eggs",
         dt,
         () => {
           this.state.goldenEggs = true;
