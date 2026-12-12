@@ -1,5 +1,10 @@
 import * as THREE from "three";
 import { createBladeMesh } from "./BladeMeshFactory.js";
+import {
+  getGlowHaloTexture,
+  getOakShieldTexture,
+  getRivetedIronTexture,
+} from "../vfx/PaintedTextures.js";
 
 /**
  * 3D War Shield (`radius = 1.55`) with Chapter wood/rims, modular iron plates,
@@ -35,27 +40,38 @@ export class ShieldView {
   }
 
   _buildBaseMaterials() {
+    this.chapterWoodHex = "#6e472b";
+    this.lastCrackStage = -1;
     this.woodMat = new THREE.MeshStandardMaterial({
-      color: 0x6e472b,
-      roughness: 0.78,
+      color: 0xffffff,
+      map: getOakShieldTexture(0, this.chapterWoodHex),
+      roughness: 0.72,
       metalness: 0.08,
     });
     this.rimMat = new THREE.MeshStandardMaterial({
       color: 0xb8863b,
-      metalness: 0.72,
-      roughness: 0.32,
+      metalness: 0.78,
+      roughness: 0.28,
     });
     this.ironPlateMat = new THREE.MeshStandardMaterial({
-      color: 0xb8c7d9,
-      metalness: 0.85,
-      roughness: 0.24,
+      color: 0xffffff,
+      map: getRivetedIronTexture(),
+      metalness: 0.84,
+      roughness: 0.26,
     });
     this.gemMat = new THREE.MeshStandardMaterial({
       color: 0xf2b63d,
       emissive: 0xff8c1a,
-      emissiveIntensity: 0.65,
+      emissiveIntensity: 0.75,
       metalness: 0.35,
-      roughness: 0.18,
+      roughness: 0.16,
+    });
+    this.gemHaloMat = new THREE.SpriteMaterial({
+      map: getGlowHaloTexture("#f2b63d"),
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.75,
+      depthWrite: false,
     });
     this.frostMat = new THREE.MeshBasicMaterial({
       color: 0x7ce0ff,
@@ -126,10 +142,13 @@ export class ShieldView {
   }
 
   _applyChapterLook(chapter) {
-    const woodPalette = [0x6e472b, 0x7c4a26, 0x5d2e35, 0x43352b, 0x1e2029];
+    const woodPalette = ["#6e472b", "#7c4a26", "#5d2e35", "#43352b", "#222530"];
     const rimPalette = [0xc28e3c, 0xd4a348, 0xeab308, 0x64748b, 0x991b1b];
     const idx = Math.max(0, Math.min(4, (chapter || 1) - 1));
-    this.woodMat.color.setHex(woodPalette[idx]);
+    this.chapterWoodHex = woodPalette[idx];
+    this.lastCrackStage = 0;
+    this.woodMat.map = getOakShieldTexture(0, this.chapterWoodHex);
+    this.woodMat.needsUpdate = true;
     this.rimMat.color.setHex(rimPalette[idx]);
   }
 
@@ -171,13 +190,16 @@ export class ShieldView {
       this.plateMeshes.set(plate.id, plateGrp);
     }
 
-    // Build pulsing gold gems
-    const gemGeo = new THREE.OctahedronGeometry(0.18, 0);
+    // Build pulsing gold gems + additive glow halo
+    const gemGeo = new THREE.OctahedronGeometry(0.19, 0);
     for (const gem of shieldState.gems) {
       const m = new THREE.Mesh(gemGeo, this.gemMat);
       const rad = THREE.MathUtils.degToRad(gem.angleDeg);
-      m.position.set(Math.sin(rad) * (this.radius + 0.04), -Math.cos(rad) * (this.radius + 0.04), 0.1);
+      m.position.set(Math.sin(rad) * (this.radius + 0.04), -Math.cos(rad) * (this.radius + 0.04), 0.14);
       m.rotation.z = rad;
+      const halo = new THREE.Sprite(this.gemHaloMat);
+      halo.scale.set(0.75, 0.75, 1);
+      m.add(halo);
       this.gemsGroup.add(m);
       this.gemMeshes.set(gem.id, m);
     }
@@ -266,6 +288,15 @@ export class ShieldView {
     this.spinGroup.rotation.z = THREE.MathUtils.degToRad(shieldState.currentAngleDeg);
     this.punchScale = THREE.MathUtils.lerp(this.punchScale, 1.0, Math.min(1, dt * 20));
     this.spinGroup.scale.setScalar(this.punchScale);
+
+    // Progressive painted battle cracks as shield HP drops
+    const hpRatio = shieldState.maxHp > 0 ? shieldState.targetHp / shieldState.maxHp : 1;
+    const crackStage = hpRatio <= 0.3 ? 2 : hpRatio <= 0.65 ? 1 : 0;
+    if (crackStage !== this.lastCrackStage) {
+      this.lastCrackStage = crackStage;
+      this.woodMat.map = getOakShieldTexture(crackStage, this.chapterWoodHex);
+      this.woodMat.needsUpdate = true;
+    }
 
     this.frostMat.opacity = shieldState.frostSlowTimer > 0
       ? 0.45 + 0.15 * Math.sin(elapsed * 12)

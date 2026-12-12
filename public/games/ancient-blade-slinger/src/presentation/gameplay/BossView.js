@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { BossPhase } from "../../core/simulation/BossController.mjs";
+import { getContactShadowTexture, getGlowHaloTexture } from "../vfx/PaintedTextures.js";
 
 /**
  * 5 Stylized Painted 3D Animated Champion Bosses (`ENEMY-001..005`) positioned behind the War Shield.
@@ -90,13 +91,23 @@ export class BossView {
     this.offhandSlot.position.set(0, -0.74, 0.2);
     this.offhandArmPivot.add(this.offhandSlot);
 
-    // Parry telegraph star glint (`ASSET-VFX-008`)
+    // Parry telegraph star glint (`ASSET-VFX-008`) + additive bloom halo
     this.glintGroup = new THREE.Group();
     const gBar1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), this.glintMat);
-    gBar1.scale.set(2.8, 0.4, 0.4);
+    gBar1.scale.set(3.1, 0.42, 0.42);
     const gBar2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), this.glintMat);
-    gBar2.scale.set(0.4, 2.8, 0.4);
-    this.glintGroup.add(gBar1, gBar2);
+    gBar2.scale.set(0.42, 3.1, 0.42);
+    const glintSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: getGlowHaloTexture("#ff3b30"),
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+      })
+    );
+    glintSprite.scale.set(1.6, 1.6, 1);
+    this.glintGroup.add(gBar1, gBar2, glintSprite);
     this.glintGroup.visible = false;
     this.weaponSlot.add(this.glintGroup);
 
@@ -108,6 +119,37 @@ export class BossView {
     this.parryArc.position.set(0, -0.1, 1.75);
     this.parryArc.visible = false;
     this.root.add(this.parryArc);
+
+    // Crimson floor Parry Danger Zone (`ParryTelegraph` & `ActiveParrySweep`)
+    this.dangerMat = new THREE.MeshBasicMaterial({
+      color: 0xe63946,
+      transparent: true,
+      opacity: 0.0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    this.dangerFloorZone = new THREE.Mesh(
+      new THREE.RingGeometry(0.4, 3.4, 16, 1, -Math.PI * 0.35, Math.PI * 0.7),
+      this.dangerMat
+    );
+    this.dangerFloorZone.rotation.x = -Math.PI / 2;
+    this.dangerFloorZone.position.set(0, -4.55, 2.5);
+    this.dangerFloorZone.visible = false;
+    this.root.add(this.dangerFloorZone);
+
+    // Grounded contact shadow beneath Boss
+    const bossShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.8, 1.6),
+      new THREE.MeshBasicMaterial({
+        map: getContactShadowTexture(),
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+      })
+    );
+    bossShadow.rotation.x = -Math.PI / 2;
+    bossShadow.position.set(0, -4.57, 0);
+    this.root.add(bossShadow);
   }
 
   _clearGroup(g) {
@@ -208,6 +250,7 @@ export class BossView {
     if (phase === BossPhase.Defeated) {
       this.glintGroup.visible = false;
       this.parryArc.visible = false;
+      this.dangerFloorZone.visible = false;
       // DefeatKneel animation
       this.bodyPivot.position.y = THREE.MathUtils.lerp(this.bodyPivot.position.y, -0.75, Math.min(1, dt * 6));
       this.bodyPivot.rotation.x = THREE.MathUtils.lerp(this.bodyPivot.rotation.x, 0.42, Math.min(1, dt * 6));
@@ -221,12 +264,18 @@ export class BossView {
     this.bodyPivot.rotation.x = -flinch * 0.18;
     this.bodyPivot.position.y = Math.sin(elapsed * 2.4) * 0.06;
 
+    const midLaneDeg = (bossController.bossDef.parryMinDeg + bossController.bossDef.parryMaxDeg) * 0.5;
+    const laneShiftX = Math.sin(THREE.MathUtils.degToRad(midLaneDeg)) * 1.4;
+
     if (phase === BossPhase.ParryTelegraph) {
       this.glintGroup.visible = true;
-      this.glintGroup.position.set(0, 0.25, -0.2);
+      this.glintGroup.position.set(0, 0.25, 0.25);
       this.glintGroup.rotation.z += dt * 9;
       this.eyeMat.color.setHex(0xff3b30);
       this.parryArc.visible = false;
+      this.dangerFloorZone.visible = true;
+      this.dangerFloorZone.position.x = laneShiftX;
+      this.dangerMat.opacity = 0.26 + 0.14 * Math.sin(elapsed * 20);
       // RaiseSword pose
       this.weaponArmPivot.rotation.set(-0.6, 0, -0.95);
       this.offhandArmPivot.rotation.set(-0.6, 0, 0.95);
@@ -234,25 +283,27 @@ export class BossView {
       this.glintGroup.visible = false;
       this.eyeMat.color.setHex(0xff3b30);
       this.parryArc.visible = true;
-      this.trailMat.opacity = 0.65;
+      this.trailMat.opacity = 0.68;
+      this.dangerFloorZone.visible = true;
+      this.dangerFloorZone.position.x = laneShiftX;
+      this.dangerMat.opacity = 0.48;
       const p = bossController.sweepProgress;
       const sweepAngle = THREE.MathUtils.lerp(-1.1, 1.35, p);
       this.weaponArmPivot.rotation.set(0.75, 0, sweepAngle);
       this.offhandArmPivot.rotation.set(0.75, 0, -sweepAngle);
       // Orient parry visual indicator toward active lane
-      const midLaneRad = THREE.MathUtils.degToRad(
-        (bossController.bossDef.parryMinDeg + bossController.bossDef.parryMaxDeg) * 0.5
-      );
-      this.parryArc.rotation.z = midLaneRad;
+      this.parryArc.rotation.z = THREE.MathUtils.degToRad(midLaneDeg);
     } else if (phase === BossPhase.Recovery) {
       this.glintGroup.visible = false;
       this.parryArc.visible = false;
+      this.dangerFloorZone.visible = false;
       this.eyeMat.color.setHex(0xffd166);
       this.weaponArmPivot.rotation.set(0.35, 0, 0.7);
       this.offhandArmPivot.rotation.set(0.35, 0, -0.7);
     } else {
       this.glintGroup.visible = false;
       this.parryArc.visible = false;
+      this.dangerFloorZone.visible = false;
       this.eyeMat.color.setHex(0xffd166);
       this.weaponArmPivot.rotation.set(0.15 + Math.sin(elapsed * 2) * 0.08, 0, -0.25);
       this.offhandArmPivot.rotation.set(0.15 - Math.sin(elapsed * 2) * 0.08, 0, 0.25);

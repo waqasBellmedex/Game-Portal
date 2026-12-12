@@ -11,6 +11,7 @@ import { BossPhase } from "../core/simulation/BossController.mjs";
 import { ObjectPool } from "./vfx/ObjectPool.js";
 import { CameraJuice } from "./vfx/CameraJuice.js";
 import { ShatterAndVfx } from "./vfx/ShatterAndVfx.js";
+import { BladeTrailPool } from "./vfx/BladeTrailPool.js";
 import { ArenaBuilder } from "./gameplay/ArenaBuilder.js";
 import { applyBladeSpin, createBladeMesh } from "./gameplay/BladeMeshFactory.js";
 import { HandRigView } from "./gameplay/HandRigView.js";
@@ -97,6 +98,7 @@ async function boot() {
   const handRig = new HandRigView(scene);
   const trajectoryPreview = new TrajectoryPreview(scene, 10);
   const vfx = new ShatterAndVfx(scene);
+  const bladeTrails = new BladeTrailPool(scene);
 
   // 3D Showcase Turntable (Main Menu & Forge)
   const showcaseRoot = new THREE.Group();
@@ -137,6 +139,7 @@ async function boot() {
       projectilePool.release(grp);
     }
     flyingVisuals.clear();
+    bladeTrails.clearAll();
   };
 
   let sim = null;
@@ -180,6 +183,8 @@ async function boot() {
         grp.visible = true;
         grp.position.set(b.pos.x, b.pos.y, 0);
         flyingVisuals.set(b.uid, grp);
+        const bDef = data.bladeMap[b.bladeId];
+        bladeTrails.startTrail(b.uid, b.pos.x, b.pos.y, bDef?.trailColor, b.isEmber);
         ui.renderHud();
         break;
       }
@@ -190,6 +195,7 @@ async function boot() {
           projectilePool.release(grp);
           flyingVisuals.delete(blade.uid);
         }
+        bladeTrails.endTrail(blade.uid);
 
         const newlyLodged = sim.shield.stuckBlades.find((s) => s.id === blade.uid);
         if (newlyLodged) shieldView.addStuckBladeVisual(newlyLodged);
@@ -235,6 +241,7 @@ async function boot() {
           projectilePool.release(grp);
           flyingVisuals.delete(blade.uid);
         }
+        bladeTrails.endTrail(blade.uid);
         vfx.spawnSparks(blade.pos.x, blade.pos.y);
         vfx.spawnRicochetBlade(blade.pos.x, blade.pos.y, blade.pos.x >= 0 ? 1 : -1);
         audio.playIronClang();
@@ -256,6 +263,7 @@ async function boot() {
           projectilePool.release(grp);
           flyingVisuals.delete(blade.uid);
         }
+        bladeTrails.endTrail(blade.uid);
         vfx.spawnSparks(blade.pos.x, blade.pos.y);
         vfx.spawnRicochetBlade(blade.pos.x, blade.pos.y, 1);
         audio.playIronClang();
@@ -483,6 +491,7 @@ async function boot() {
       if (grp) {
         grp.position.set(b.pos.x, b.pos.y, 0);
         applyBladeSpin(grp.userData.mesh, eqBladeDef.spinProfile, scaledDt);
+        bladeTrails.updatePoint(b.uid, b.pos.x, b.pos.y);
       }
     }
 
@@ -497,6 +506,7 @@ async function boot() {
       quiverRemaining: sim.quiverRemaining,
     });
     vfx.update(scaledDt);
+    bladeTrails.update(scaledDt);
 
     if (sim.phase === RunPhase.StageClear && !sim.bossController) {
       lastStageClearAutoTimer += rawDt;

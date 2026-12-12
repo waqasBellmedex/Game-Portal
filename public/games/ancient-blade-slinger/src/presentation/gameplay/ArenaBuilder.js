@@ -1,4 +1,10 @@
 import * as THREE from "three";
+import {
+  getArenaFloorTexture,
+  getContactShadowTexture,
+  getGlowHaloTexture,
+  getStoneWallTexture,
+} from "../vfx/PaintedTextures.js";
 
 /**
  * Stylized Painted 3D Arenas for Chapters 1-5 (`ZONE-001..005`) with shared braziers (`<= 35` draw calls).
@@ -86,11 +92,24 @@ export class ArenaBuilder {
       core.position.y = 0.52;
       stand.add(core);
 
+      const halo = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: getGlowHaloTexture("#ff7b24"),
+          blending: THREE.AdditiveBlending,
+          transparent: true,
+          opacity: 0.78,
+          depthWrite: false,
+        })
+      );
+      halo.position.set(0, 0.72, 0.1);
+      halo.scale.set(2.1, 2.1, 1);
+      stand.add(halo);
+
       const light = new THREE.PointLight(0xff6b1a, 1.8, 12, 1.4);
       light.position.set(0, 0.9, 0.35);
       stand.add(light);
 
-      this.flames.push({ flame, core, seed: pos.x * 1.7 });
+      this.flames.push({ flame, core, halo, seed: pos.x * 1.7 });
       this.brazierLights.push(light);
       this.root.add(stand);
     }
@@ -130,35 +149,75 @@ export class ArenaBuilder {
 
   _buildColosseum() {
     const g = new THREE.Group();
-    const stone = new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.85 });
-    const darkStone = new THREE.MeshStandardMaterial({ color: 0x8f6b3e, roughness: 0.9 });
+    const stone = new THREE.MeshStandardMaterial({
+      map: getStoneWallTexture("#cca66b", "#6f502a"),
+      roughness: 0.85,
+    });
+    const darkStone = new THREE.MeshStandardMaterial({
+      map: getStoneWallTexture("#9a7545", "#523a1d"),
+      roughness: 0.9,
+    });
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: getArenaFloorTexture("#c99d62", "#7a582f"),
+      roughness: 0.92,
+    });
 
-    const floor = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 8.0, 0.5, 20), stone);
-    floor.position.set(0, -2.5, -3.2);
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 8.2, 0.5, 24), floorMat);
+    floor.position.set(0, -2.5, -2.6);
     g.add(floor);
 
+    // Contact shadow beneath floating shield
+    const shieldShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 1.25),
+      new THREE.MeshBasicMaterial({
+        map: getContactShadowTexture(),
+        transparent: true,
+        depthWrite: false,
+      })
+    );
+    shieldShadow.rotation.x = -Math.PI / 2;
+    shieldShadow.position.set(0, -2.24, 0.0);
+    g.add(shieldShadow);
+
+    // Back Colosseum tiered wall + iron gate
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 7.0), darkStone);
+    backWall.position.set(0, 1.2, -6.4);
+    g.add(backWall);
+
     for (const sx of [-3.3, -1.7, 1.7, 3.3]) {
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6.2, 8), stone);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6.2, 10), stone);
       col.position.set(sx, 0.6, -5.4);
       g.add(col);
       const cap = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.35, 0.95), darkStone);
       cap.position.set(sx, 3.8, -5.4);
       g.add(cap);
     }
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.85, 1.1), darkStone);
-    lintel.position.set(0, 4.35, -5.4);
+    for (const ax of [-2.5, 0, 2.5]) {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.24, 6, 14, Math.PI), stone);
+      arch.position.set(ax, 3.35, -5.3);
+      g.add(arch);
+    }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.85, 1.1), darkStone);
+    lintel.position.set(0, 4.45, -5.4);
     g.add(lintel);
     return g;
   }
 
   _buildSpartanGate() {
     const g = new THREE.Group();
-    const bronze = new THREE.MeshStandardMaterial({ color: 0x9c7238, metalness: 0.55, roughness: 0.45 });
-    const slate = new THREE.MeshStandardMaterial({ color: 0x473832, roughness: 0.85 });
+    const bronze = new THREE.MeshStandardMaterial({
+      map: getStoneWallTexture("#b48440", "#5e4118"),
+      metalness: 0.45,
+      roughness: 0.48,
+    });
+    const slate = new THREE.MeshStandardMaterial({
+      map: getArenaFloorTexture("#58463e", "#2b211c"),
+      roughness: 0.88,
+    });
     const bannerMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 });
 
     const floor = new THREE.Mesh(new THREE.BoxGeometry(14, 0.5, 10), slate);
-    floor.position.set(0, -2.5, -3.2);
+    floor.position.set(0, -2.5, -2.6);
     g.add(floor);
 
     for (const sx of [-3.1, 3.1]) {
@@ -179,12 +238,15 @@ export class ArenaBuilder {
 
   _buildPersianCitadel() {
     const g = new THREE.Group();
-    const crimsonSand = new THREE.MeshStandardMaterial({ color: 0x6b2737, roughness: 0.78 });
+    const crimsonSand = new THREE.MeshStandardMaterial({
+      map: getArenaFloorTexture("#752e3f", "#3a121b"),
+      roughness: 0.78,
+    });
     const goldTrim = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.65, roughness: 0.35 });
     const lanternMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
 
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 0.5, 12), crimsonSand);
-    floor.position.set(0, -2.5, -3.2);
+    floor.position.set(0, -2.5, -2.6);
     g.add(floor);
 
     const arch = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.38, 8, 20, Math.PI), goldTrim);
@@ -201,11 +263,14 @@ export class ArenaBuilder {
 
   _buildVikingFjord() {
     const g = new THREE.Group();
-    const deckOak = new THREE.MeshStandardMaterial({ color: 0x3f2d20, roughness: 0.88 });
+    const deckOak = new THREE.MeshStandardMaterial({
+      map: getArenaFloorTexture("#4e3829", "#241911"),
+      roughness: 0.88,
+    });
     const frostIron = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.55, roughness: 0.45 });
 
     const deck = new THREE.Mesh(new THREE.BoxGeometry(12, 0.5, 9), deckOak);
-    deck.position.set(0, -2.5, -3.2);
+    deck.position.set(0, -2.5, -2.6);
     g.add(deck);
 
     for (const sx of [-3.2, -1.6, 1.6, 3.2]) {
@@ -222,12 +287,16 @@ export class ArenaBuilder {
 
   _buildObsidianCourtyard() {
     const g = new THREE.Group();
-    const obsidian = new THREE.MeshStandardMaterial({ color: 0x161822, roughness: 0.42, metalness: 0.35 });
+    const obsidian = new THREE.MeshStandardMaterial({
+      map: getStoneWallTexture("#242838", "#0e1017"),
+      roughness: 0.45,
+      metalness: 0.35,
+    });
     const lacquerRed = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55 });
     const emberMat = new THREE.MeshBasicMaterial({ color: 0xff4d1a });
 
     const floor = new THREE.Mesh(new THREE.BoxGeometry(14, 0.5, 10), obsidian);
-    floor.position.set(0, -2.5, -3.2);
+    floor.position.set(0, -2.5, -2.6);
     g.add(floor);
 
     for (const sx of [-2.8, 2.8]) {
@@ -277,6 +346,11 @@ export class ArenaBuilder {
         1 + 0.14 * Math.sin(elapsed * 13 + f.seed) + 0.08 * Math.cos(elapsed * 21 + f.seed);
       f.flame.scale.set(1, flicker, 1);
       f.core.scale.set(1, 0.9 + 0.2 * flicker, 1);
+      if (f.halo) {
+        f.halo.material.opacity = 0.68 + 0.16 * Math.sin(elapsed * 15 + f.seed);
+        const hs = 2.0 + 0.22 * flicker;
+        f.halo.scale.set(hs, hs, 1);
+      }
     }
     for (let i = 0; i < this.brazierLights.length; i++) {
       this.brazierLights[i].intensity =
