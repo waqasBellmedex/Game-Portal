@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import { ObjectPool } from "../vfx/ObjectPool.js";
-import { getContactShadowTexture, getGlowSpriteTex } from "../vfx/BridgeTextures.js";
+import {
+  drawBossPowerBadge,
+  getContactShadowTexture,
+  getEnemyPowerTexture,
+  getGlowSpriteTex,
+  makeBossPowerCanvas,
+} from "../vfx/BridgeTextures.js";
 
 function makeChevronHazardTexture() {
   const c = document.createElement("canvas");
@@ -139,7 +145,18 @@ export class EnemyAndBossView {
         meshPivot.add(frontShield);
 
         grp.visible = false;
-        grp.userData = { meshPivot, bodyMat, legs, wings, frontShield, lastType: "" };
+        const hpSprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: getEnemyPowerTexture(1),
+            transparent: true,
+            depthTest: false,
+          })
+        );
+        hpSprite.position.set(0, 1.38, 0);
+        hpSprite.scale.set(0.76, 0.38, 1);
+        grp.add(hpSprite);
+
+        grp.userData = { meshPivot, bodyMat, legs, wings, frontShield, hpSprite, lastHp: -1, lastType: "" };
         this.scene.add(grp);
         return grp;
       },
@@ -290,6 +307,19 @@ export class EnemyAndBossView {
     this.bossShield.position.set(0, 2.4, -0.6);
     this.bossShield.visible = false;
     this.bossRoot.add(this.bossShield);
+
+    this.bossPowerBundle = makeBossPowerCanvas();
+    this.bossPowerSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: this.bossPowerBundle.tex,
+        transparent: true,
+        depthTest: false,
+      })
+    );
+    this.bossPowerSprite.position.set(0, 6.0, 0);
+    this.bossPowerSprite.scale.set(2.9, 1.1, 1);
+    this.bossRoot.add(this.bossPowerSprite);
+    this.lastBossHp = -1;
   }
 
   _buildHazardStrip() {
@@ -339,6 +369,13 @@ export class EnemyAndBossView {
       const stride = Math.sin(elapsed * 12 + e.uid) * 0.45;
       grp.userData.legs[0].rotation.x = stride;
       grp.userData.legs[1].rotation.x = -stride;
+
+      const dispHp = Math.max(1, Math.ceil(e.hp));
+      if (grp.userData.lastHp !== dispHp) {
+        grp.userData.lastHp = dispHp;
+        grp.userData.hpSprite.material.map = getEnemyPowerTexture(dispHp);
+        grp.userData.hpSprite.material.needsUpdate = true;
+      }
     }
 
     for (const [uid, grp] of this.activeEnemies.entries()) {
@@ -366,6 +403,12 @@ export class EnemyAndBossView {
     this.bossRoot.position.set(boss.x, 0, boss.z);
     this.bossBody.position.y = Math.abs(Math.sin(elapsed * 4.2)) * 0.18;
     this.bossShield.visible = Boolean(boss.shieldActive);
+
+    const bossDispHp = Math.max(0, Math.ceil(boss.hp));
+    if (this.lastBossHp !== bossDispHp) {
+      this.lastBossHp = bossDispHp;
+      drawBossPowerBadge(this.bossPowerBundle, bossDispHp);
+    }
 
     if (boss.hazardState === "TelegraphHazard") {
       this.hazardStrip.visible = true;

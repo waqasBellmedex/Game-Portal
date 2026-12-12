@@ -248,12 +248,22 @@ export class LaneSimulation {
     // Enemy Swarm Pack strictly on OPPOSITE lane from Benefits
     const enemyColumns = [0.78, 1.48, 2.15, 2.75];
     let enemyOffset = 0;
+    const stageNum = this.stageDef.stageNumber || 1;
     for (const pack of sec.enemies || []) {
       const eDef = this.data.enemyMap[pack.id];
       if (!eDef) continue;
-      const hp = this.stageDef.enemyHpMultOverride
-        ? Math.round(eDef.baseHp * this.stageDef.enemyHpMultOverride)
-        : this.eco.calcEnemyHp(eDef.baseHp, this.stageDef.stageNumber);
+      let hp = 1;
+      if (eDef.id === "ENEMY-S01") {
+        hp = zone >= 3 ? 2 : 1;
+      } else if (eDef.id === "ENEMY-S04") {
+        hp = 2 + Math.floor((stageNum - 1) / 5);
+      } else if (eDef.id === "ENEMY-S03") {
+        hp = 3 + Math.floor((stageNum - 1) / 4);
+      } else if (eDef.id === "ENEMY-S02") {
+        hp = 5 + Math.floor((stageNum - 1) / 3);
+      } else {
+        hp = Math.max(1, Math.round(eDef.baseHp / 20));
+      }
 
       for (let i = 0; i < pack.count; i++) {
         const colIdx = (enemyOffset + i) % enemyColumns.length;
@@ -283,13 +293,18 @@ export class LaneSimulation {
 
   _spawnGiantBoss() {
     const bossDef = this.data.bossMap[this.stageDef.bossId];
+    const zone = this.stageDef.zone || 1;
     const hp =
       this.stageDef.bossHpOverride ||
-      this.eco.calcStageBossHp(
-        bossDef,
-        this.stageDef.stageInZone,
-        this.stageDef.isOverlord
-      );
+      (zone === 1 && !this.stageDef.isOverlord
+        ? 500 + (this.stageDef.stageInZone || 1) * 25
+        : zone === 1 && this.stageDef.isOverlord
+        ? 750
+        : this.eco.calcStageBossHp(
+            bossDef,
+            this.stageDef.stageInZone,
+            this.stageDef.isOverlord
+          ));
     this.boss = {
       def: bossDef,
       x: 0,
@@ -334,13 +349,14 @@ export class LaneSimulation {
       );
     }
 
-    // Spawn representative volumetric volley streams capped cleanly for mobile WebGL
-    const visualSlots = Math.min(visualCount, 8);
+    // Cap visual laser streams cleanly (1..4) so lasers never flood the screen
+    const visualSlots = clamp(Math.ceil(visualCount / 4), 1, 4);
     const dmgScalePerStream = visualCount / visualSlots;
+    const powerDamage = Math.max(1, Math.round(this.squadCount / visualSlots));
 
     for (let s = 0; s < visualSlots; s++) {
       const offsetFrac = visualSlots === 1 ? 0 : (s / (visualSlots - 1)) * 2 - 1;
-      const startX = this.squadAnchorX + offsetFrac * Math.min(1.0, visualCount * 0.08);
+      const startX = this.squadAnchorX + offsetFrac * Math.min(0.85, visualCount * 0.08);
       for (const ang of totalAngles) {
         const rad = (ang.deg * Math.PI) / 180;
         const proj = {
@@ -350,6 +366,7 @@ export class LaneSimulation {
           vx: Math.sin(rad) * this.phys.projectileSpeed,
           vz: Math.cos(rad) * this.phys.projectileSpeed,
           damage: shotDamage * dmgScalePerStream * ang.dmgMult,
+          powerDamage,
           gateBarrelDamage:
             shotDamage * dmgScalePerStream * ang.dmgMult * (wpn.gateBarrelMult || 1.0),
           pierceLeft: wpn.pierceCount || 1,
@@ -776,12 +793,15 @@ export class LaneSimulation {
         continue;
       }
 
-      // Hit Enemies
+      // Hit Enemies (1 power per bullet for Swarm Runners, scaled for elites)
       for (const e of this.enemies) {
         if (!e.alive || p.hitIds.has(e.uid)) continue;
         if (Math.abs(p.x - e.x) <= 0.65 && Math.abs(p.z - e.z) <= 0.85) {
           p.hitIds.add(e.uid);
-          e.hp -= p.damage;
+          const pDmg = e.def.hasFrontShield
+            ? Math.max(1, Math.floor((p.powerDamage || 1) * 0.6))
+            : (p.powerDamage || 1);
+          e.hp -= pDmg;
           if (p.slowPct > 0) e.slowTimer = p.slowDurationSec;
           if (e.hp <= 0) {
             this._killEnemy(e);
@@ -814,7 +834,7 @@ export class LaneSimulation {
       }
       if (!p.alive) continue;
 
-      // Hit Math Gates (`Shoot-to-Charge`)
+      // Hit Math Gates: Fixed-Value Claim (2 hits claims printed bonus & finishes gate)
       for (const pair of this.gatePairs) {
         if (pair.resolved) continue;
         if (Math.abs(p.z - pair.z) <= 0.55) {
@@ -826,30 +846,57 @@ export class LaneSimulation {
               : null;
           if (hitGate) {
             p.alive = false;
-            const chargeRes = applyDamageToGate(
-              hitGate,
-              p.gateBarrelDamage,
-              zone,
-              this.eco
-            );
-            if (chargeRes.flippedToPositive) {
-              this.saveService.data.stats.gatesFlipped =
-                (this.saveService.data.stats.gatesFlipped || 0) + 1;
+            if (hitGate.isPositive) {
+              hitGate.claimHits = (hitGate.claimHits || 0) + 1;
+              this._emit({ type: "GateShot", gate: hitGate, flippedToPositive: false, upgrades: 0 });
+              if (hitGate.claimHits >= 2) {
+                pair.resolved = true;
+                pair.left.resolved = true;
+                if (pair.right) pair.right.resolved = true;
+                const prevCount = this.squadCount;
+                let nextCount = prevCount;
+                if (hitGate.op === "Add" || hitGate.op === "Sub") nextCount = prevCount + hitGate.val;
+                else if (hitGate.op === "Mul") nextCount = prevCount * hitGate.val;
+                else if (hitGate.op === "Div") nextCount = Math.floor(prevCount / Math.max(1, hitGate.val));
+                this.squadCount = clamp(nextCount, 0, this.phys.maxLogicalSquad);
+                this._recordMaxSquad();
+                this.achievements.sync(this.saveService.data);
+                this._emit({
+                  type: "GatePairCrossed",
+                  pair,
+                  chosenGate: hitGate,
+                  prevCount,
+                  nextCount: this.squadCount,
+                  isPositive: true,
+                });
+              }
+            } else {
+              hitGate.claimHits = (hitGate.claimHits || 0) + 1;
+              if (hitGate.claimHits >= 3) {
+                hitGate.op = "Add";
+                hitGate.val = 1;
+                hitGate.isPositive = true;
+                hitGate.claimHits = 0;
+                this.saveService.data.stats.gatesFlipped =
+                  (this.saveService.data.stats.gatesFlipped || 0) + 1;
+                this._emit({ type: "GateShot", gate: hitGate, flippedToPositive: true, upgrades: 1 });
+              } else {
+                this._emit({ type: "GateShot", gate: hitGate, flippedToPositive: false, upgrades: 0 });
+              }
             }
-            this._emit({ type: "GateShot", gate: hitGate, ...chargeRes });
             break;
           }
         }
       }
       if (!p.alive) continue;
 
-      // Hit Giant Boss
+      // Hit Giant Boss (power ticks down by p.powerDamage per bullet)
       if (this.boss && this.boss.alive && this.phase === StagePhase.BossFight) {
         const b = this.boss;
         if (Math.abs(p.x - b.x) <= 2.1 && Math.abs(p.z - b.z) <= 1.25) {
-          let dmg = p.damage;
+          let dmg = p.powerDamage || 1;
           if (b.shieldActive && Math.abs(p.x) < 1.1) {
-            dmg *= b.def.shieldFrontDmgMult || 0.5;
+            dmg = Math.max(1, Math.floor(dmg * (b.def.shieldFrontDmgMult || 0.5)));
           }
           if (
             b.def.armorPhaseHpRatio &&

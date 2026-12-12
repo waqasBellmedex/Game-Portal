@@ -81,6 +81,87 @@ export function getSkyBackdropTexture(theme = "outpost") {
   return tex;
 }
 
+export function getEnemyPowerTexture(hp) {
+  const val = Math.max(1, Math.ceil(hp));
+  const key = `epow_${val}`;
+  if (texCache.has(key)) return texCache.get(key);
+
+  const c = makeCanvas(96, 48);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+  ctx.beginPath();
+  ctx.roundRect(8, 6, 80, 36, 18);
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = val === 1 ? "#f87171" : "#fbbf24";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 26px system-ui, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${val}`, 48, 25);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  texCache.set(key, tex);
+  return tex;
+}
+
+export function makeBossPowerCanvas() {
+  const c = makeCanvas(256, 96);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return { canvas: c, ctx: c.getContext("2d"), tex };
+}
+
+export function drawBossPowerBadge(bundle, hp) {
+  const { ctx, tex } = bundle;
+  const val = Math.max(0, Math.ceil(hp));
+  ctx.clearRect(0, 0, 256, 96);
+
+  const grad = ctx.createLinearGradient(0, 10, 0, 86);
+  grad.addColorStop(0, "#dc2626");
+  grad.addColorStop(1, "#7f1d1d");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(18, 12, 220, 72, 36);
+  ctx.fill();
+
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#fde047";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 46px system-ui, sans-serif";
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
+  ctx.strokeText(`${val}`, 128, 50);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${val}`, 128, 50);
+  tex.needsUpdate = true;
+}
+
+export function getEnvReflectionTexture() {
+  const key = "env_refl";
+  if (texCache.has(key)) return texCache.get(key);
+  const c = makeCanvas(256, 128);
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, "#e0f2fe");
+  g.addColorStop(0.45, "#38bdf8");
+  g.addColorStop(0.65, "#f59e0b");
+  g.addColorStop(1, "#0f172a");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  texCache.set(key, tex);
+  return tex;
+}
+
 export function getBridgeDeckTexture(theme = "outpost") {
   const key = `deck_${theme}`;
   if (texCache.has(key)) return texCache.get(key);
@@ -222,6 +303,87 @@ export function getGateLabelTexture(text, isPositive) {
   return tex;
 }
 
+export function getEnemyPowerTexture(hp) {
+  const val = Math.max(1, Math.ceil(hp));
+  const key = `epow_${val}`;
+  if (texCache.has(key)) return texCache.get(key);
+
+  const c = makeCanvas(96, 48);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+  ctx.beginPath();
+  ctx.roundRect(8, 6, 80, 36, 18);
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = val === 1 ? "#f87171" : "#fbbf24";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 26px system-ui, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${val}`, 48, 25);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  texCache.set(key, tex);
+  return tex;
+}
+
+export function makeBossPowerCanvas() {
+  const c = makeCanvas(256, 96);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return { canvas: c, ctx: c.getContext("2d"), tex };
+}
+
+export function drawBossPowerBadge(bundle, hp) {
+  const { ctx, tex } = bundle;
+  const val = Math.max(0, Math.ceil(hp));
+  ctx.clearRect(0, 0, 256, 96);
+
+  const grad = ctx.createLinearGradient(0, 10, 0, 86);
+  grad.addColorStop(0, "#dc2626");
+  grad.addColorStop(1, "#7f1d1d");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(18, 12, 220, 72, 36);
+  ctx.fill();
+
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#fde047";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 46px system-ui, sans-serif";
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
+  ctx.strokeText(`${val}`, 128, 50);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${val}`, 128, 50);
+  tex.needsUpdate = true;
+}
+
+export function getEnvReflectionTexture() {
+  const key = "env_refl";
+  if (texCache.has(key)) return texCache.get(key);
+  const c = makeCanvas(256, 128);
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, "#e0f2fe");
+  g.addColorStop(0.45, "#38bdf8");
+  g.addColorStop(0.65, "#f59e0b");
+  g.addColorStop(1, "#0f172a");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  texCache.set(key, tex);
+  return tex;
+}
+
 export function getBarrelLabelTexture(label, colorHex) {
   const key = `barrel_v2_${label}_${colorHex}`;
   if (texCache.has(key)) return texCache.get(key);
@@ -253,6 +415,87 @@ export function getBarrelLabelTexture(label, colorHex) {
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  texCache.set(key, tex);
+  return tex;
+}
+
+export function getEnemyPowerTexture(hp) {
+  const val = Math.max(1, Math.ceil(hp));
+  const key = `epow_${val}`;
+  if (texCache.has(key)) return texCache.get(key);
+
+  const c = makeCanvas(96, 48);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+  ctx.beginPath();
+  ctx.roundRect(8, 6, 80, 36, 18);
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = val === 1 ? "#f87171" : "#fbbf24";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 26px system-ui, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${val}`, 48, 25);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  texCache.set(key, tex);
+  return tex;
+}
+
+export function makeBossPowerCanvas() {
+  const c = makeCanvas(256, 96);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return { canvas: c, ctx: c.getContext("2d"), tex };
+}
+
+export function drawBossPowerBadge(bundle, hp) {
+  const { ctx, tex } = bundle;
+  const val = Math.max(0, Math.ceil(hp));
+  ctx.clearRect(0, 0, 256, 96);
+
+  const grad = ctx.createLinearGradient(0, 10, 0, 86);
+  grad.addColorStop(0, "#dc2626");
+  grad.addColorStop(1, "#7f1d1d");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(18, 12, 220, 72, 36);
+  ctx.fill();
+
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#fde047";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 46px system-ui, sans-serif";
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
+  ctx.strokeText(`${val}`, 128, 50);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${val}`, 128, 50);
+  tex.needsUpdate = true;
+}
+
+export function getEnvReflectionTexture() {
+  const key = "env_refl";
+  if (texCache.has(key)) return texCache.get(key);
+  const c = makeCanvas(256, 128);
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, "#e0f2fe");
+  g.addColorStop(0.45, "#38bdf8");
+  g.addColorStop(0.65, "#f59e0b");
+  g.addColorStop(1, "#0f172a");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
   texCache.set(key, tex);
   return tex;
 }
@@ -328,6 +571,87 @@ export function getGlowSpriteTex(colorCss = "#2D8CFF") {
   ctx.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  texCache.set(key, tex);
+  return tex;
+}
+
+export function getEnemyPowerTexture(hp) {
+  const val = Math.max(1, Math.ceil(hp));
+  const key = `epow_${val}`;
+  if (texCache.has(key)) return texCache.get(key);
+
+  const c = makeCanvas(96, 48);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+  ctx.beginPath();
+  ctx.roundRect(8, 6, 80, 36, 18);
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = val === 1 ? "#f87171" : "#fbbf24";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 26px system-ui, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${val}`, 48, 25);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  texCache.set(key, tex);
+  return tex;
+}
+
+export function makeBossPowerCanvas() {
+  const c = makeCanvas(256, 96);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return { canvas: c, ctx: c.getContext("2d"), tex };
+}
+
+export function drawBossPowerBadge(bundle, hp) {
+  const { ctx, tex } = bundle;
+  const val = Math.max(0, Math.ceil(hp));
+  ctx.clearRect(0, 0, 256, 96);
+
+  const grad = ctx.createLinearGradient(0, 10, 0, 86);
+  grad.addColorStop(0, "#dc2626");
+  grad.addColorStop(1, "#7f1d1d");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(18, 12, 220, 72, 36);
+  ctx.fill();
+
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#fde047";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 46px system-ui, sans-serif";
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
+  ctx.strokeText(`${val}`, 128, 50);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${val}`, 128, 50);
+  tex.needsUpdate = true;
+}
+
+export function getEnvReflectionTexture() {
+  const key = "env_refl";
+  if (texCache.has(key)) return texCache.get(key);
+  const c = makeCanvas(256, 128);
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, "#e0f2fe");
+  g.addColorStop(0.45, "#38bdf8");
+  g.addColorStop(0.65, "#f59e0b");
+  g.addColorStop(1, "#0f172a");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
   texCache.set(key, tex);
   return tex;
 }

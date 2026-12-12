@@ -172,4 +172,30 @@ test("Split Two-Lane Combat: Benefit Gate & Barrel on one lane, Enemy Swarm stri
     right: null,
   };
   assert.equal(resolveGatePairCrossing(splitPair2, -1.65, 10, data.balance).nextCount, 20);
+
+  // Fixed-claim Benefit Gate: firing never inflates +5, claims once on 2 hits & finishes
+  const { sim: sim2 } = makeSim();
+  sim2.startCampaignStage(1);
+  sim2.step(0.7);
+  const gPair = sim2.gatePairs[0];
+  const printedVal = gPair.left.val;
+  assert.equal(sim2.enemies[0].hp, 1, "Swarm Runner has 1 power (1 bullet kill)");
+  sim2.projectiles.push({
+    uid: 9001, x: gPair.left.centerX, z: gPair.z - 0.5, vx: 0, vz: 32,
+    damage: 10, powerDamage: 1, gateBarrelDamage: 10, pierceLeft: 1, slowPct: 0, slowDurationSec: 0, hitIds: new Set(), alive: true
+  });
+  sim2.step(1 / 60);
+  assert.equal(gPair.left.val, printedVal, "Gate value must not inflate on fire");
+  assert.equal(gPair.resolved, false);
+  sim2.projectiles.push({
+    uid: 9002, x: gPair.left.centerX, z: gPair.z - 0.5, vx: 0, vz: 32,
+    damage: 10, powerDamage: 1, gateBarrelDamage: 10, pierceLeft: 1, slowPct: 0, slowDurationSec: 0, hitIds: new Set(), alive: true
+  });
+  sim2.step(1 / 60);
+  assert.equal(gPair.resolved, true, "Gate finishes immediately once claimed on fire");
+
+  // Stage 1 Giant Titan Boss power is in 500..600 range (525)
+  sim2.phase = StagePhase.BossFight;
+  sim2._spawnGiantBoss();
+  assert.equal(sim2.boss.hp >= 500 && sim2.boss.hp <= 600, true);
 });

@@ -9,6 +9,7 @@ import {
 import { LaneSimulation, StagePhase } from "../core/simulation/LaneSimulation.mjs";
 
 import { CameraJuice } from "./vfx/CameraJuice.js";
+import { getEnvReflectionTexture } from "./vfx/BridgeTextures.js";
 import { BridgeBuilder } from "./gameplay/BridgeBuilder.js";
 import { SquadFormationView } from "./gameplay/SquadFormationView.js";
 import { BulletAndVfxPool } from "./gameplay/BulletAndVfxPool.js";
@@ -66,6 +67,7 @@ async function boot() {
   applyQuality(saveService.data.settings.highQuality);
 
   const scene = new THREE.Scene();
+  scene.environment = getEnvReflectionTexture();
   const camera = new THREE.PerspectiveCamera(44, 9 / 16, 0.1, 140);
 
   const resize = () => {
