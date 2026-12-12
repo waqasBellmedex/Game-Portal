@@ -1,0 +1,110 @@
+[
+  {
+    "id": "ACH-001",
+    "title": "First Blooded Wood",
+    "description": "Clear Stage 1-1",
+    "metric": "cleared_lvl_001",
+    "target": 1,
+    "rewardDinars": 30,
+    "rewardShards": 0
+  },
+  {
+    "id": "ACH-002",
+    "title": "Curve Apprentice",
+    "description": "Land 15 Curved Throws",
+    "metric": "curved_hits",
+    "target": 15,
+    "rewardDinars": 50,
+    "rewardShards": 0
+  },
+  {
+    "id": "ACH-003",
+    "title": "Gem Hunter",
+    "description": "Shatter 25 Embedded Gold Gems",
+    "metric": "gems_shattered",
+    "target": 25,
+    "rewardDinars": 75,
+    "rewardShards": 0
+  },
+  {
+    "id": "ACH-004",
+    "title": "Blazing Heart",
+    "description": "Trigger 10 Ember Strikes",
+    "metric": "ember_strikes",
+    "target": 10,
+    "rewardDinars": 100,
+    "rewardShards": 0
+  },
+  {
+    "id": "ACH-005",
+    "title": "Colosseum Victor",
+    "description": "Defeat Marcus the Iron Buckler",
+    "metric": "defeated_ENEMY-001",
+    "target": 1,
+    "rewardDinars": 100,
+    "rewardShards": 0
+  },
+  {
+    "id": "ACH-006",
+    "title": "Phalanx Breaker",
+    "description": "Defeat Leonid of the Brass Wall",
+    "metric": "defeated_ENEMY-002",
+    "target": 1,
+    "rewardDinars": 125,
+    "rewardShards": 0
+  },
+  {
+    "id": "ACH-007",
+    "title": "Viper Tamer",
+    "description": "Defeat Darius the Sand Viper",
+    "metric": "defeated_ENEMY-003",
+    "target": 1,
+    "rewardDinars": 150,
+    "rewardShards": 0
+  },
+  {
+    "id": "ACH-008",
+    "title": "Storm Conqueror",
+    "description": "Defeat Bjorn Frost-Cleaver",
+    "metric": "defeated_ENEMY-004",
+    "target": 1,
+    "rewardDinars": 200,
+    "rewardShards": 0
+  },
+  {
+    "id": "ACH-009",
+    "title": "Ash Shogun",
+    "description": "Defeat Kurogane the Blade Shogun",
+    "metric": "defeated_ENEMY-005",
+    "target": 1,
+    "rewardDinars": 300,
+    "rewardShards": 1
+  },
+  {
+    "id": "ACH-010",
+    "title": "Untouched Duelist",
+    "description": "Clear any Boss Stage with 3/3 Warrior Seals",
+    "metric": "boss_perfect_clear",
+    "target": 1,
+    "rewardDinars": 0,
+    "rewardShards": 1
+  },
+  {
+    "id": "ACH-011",
+    "title": "Collector of Steel",
+    "description": "Unlock 5 different Historical Blades",
+    "metric": "blades_unlocked",
+    "target": 5,
+    "rewardDinars": 250,
+    "rewardShards": 0
+  },
+  {
+    "id": "ACH-012",
+    "title": "Endless Legend",
+    "description": "Reach Wave 15 in Endless Arena",
+    "metric": "endless_best_wave",
+    "target": 15,
+    "rewardDinars": 300,
+    "rewardShards": 1
+  }
+]

@@ -110,11 +110,11 @@ export function GameRunner({ game, relatedGames }: GameRunnerProps) {
             Portal
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate text-sm font-bold sm:text-base">
+            <h1 className="truncate text-xs font-bold sm:text-base">
               {game.title}
             </h1>
             {game.controlsHint && (
-              <p className="truncate text-[11px] text-amber-300/80">
+              <p className="hidden truncate text-[11px] text-amber-300/80 sm:block">
                 {game.controlsHint}
               </p>
             )}

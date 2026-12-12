@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Iron &amp; Ember: Ancient Blade Slinger</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three-0.159/three.module.min.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --ember: #ff6b1a;
+      --gold: #f2b63d;
+      --steel: #b8c7d9;
+      --oak: #6e472b;
+      --crimson: #e63946;
+      --obsidian: #181a20;
+      --panel: rgba(24, 26, 32, 0.92);
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0e12;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    #portrait-stage {
+      position: relative;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: min(100dvh, calc(100vw * 16 / 9));
+      background: var(--obsidian);
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+      border-left: 1px solid rgba(242, 182, 61, 0.2);
+      border-right: 1px solid rgba(242, 182, 61, 0.2);
+    }
+    @media (max-aspect-ratio: 9/16) {
+      #portrait-stage {
+        width: 100vw;
+        height: 100dvh;
+        border: none;
+      }
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 16px;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .overlay.active {
+      display: flex;
+    }
+    .pointer-auto { pointer-events: auto; }
+    .screen-dim {
+      background: linear-gradient(180deg, rgba(18, 20, 26, 0.72) 0%, rgba(18, 20, 26, 0.35) 45%, rgba(18, 20, 26, 0.88) 100%);
+    }
+    .modal-dim {
+      background: rgba(10, 12, 16, 0.82);
+      backdrop-filter: blur(8px);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .currency-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .badge-gold { border-color: rgba(242, 182, 61, 0.55); color: var(--gold); }
+    .badge-shard { border-color: rgba(255, 107, 26, 0.6); color: #ff9e66; }
+    .coin-icon {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a 0%, #f2b63d 55%, #b45309 100%);
+      border: 1.5px solid #fde047;
+      box-shadow: 0 0 6px rgba(242, 182, 61, 0.45);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      background: var(--panel);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Main Menu */
+    .menu-logo {
+      text-align: center;
+      margin-top: 22px;
+      pointer-events: none;
+    }
+    .menu-logo .subtitle {
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--ember);
+      font-weight: 800;
+    }
+    .menu-logo h1 {
+      margin: 4px 0 0;
+      font-size: 30px;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      color: var(--gold);
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+    }
+    .grand-crest {
+      display: none;
+      margin: 8px auto 0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(242, 182, 61, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      width: fit-content;
+    }
+    .grand-crest.visible { display: block; }
+    .menu-spacer { flex: 1; }
+    .menu-blade-caption {
+      text-align: center;
+      font-size: 12px;
+      color: var(--steel);
+      margin-bottom: 12px;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+    }
+    .cta-primary {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 2px solid #fde047;
+      background: linear-gradient(135deg, #f2b63d 0%, #ff6b1a 100%);
+      color: #181a20;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 107, 26, 0.4);
+      pointer-events: auto;
+    }
+    .cta-primary:active { transform: scale(0.98); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      pointer-events: auto;
+    }
+    .btn-sec {
+      position: relative;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: var(--panel);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-sec:disabled { opacity: 0.55; cursor: not-allowed; }
+    .dot-badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ember);
+      box-shadow: 0 0 8px var(--ember);
+      display: none;
+    }
+    .dot-badge.visible { display: block; }
+
+    /* HUD */
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .hud-stage-box {
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hud-stage-label {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      color: var(--gold);
+      background: var(--panel);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(242, 182, 61, 0.35);
+      width: fit-content;
+    }
+    .seals-row {
+      display: flex;
+      gap: 5px;
+    }
+    .seal-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle at 35% 35%, #fde047, #d97706);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #181a20;
+      font-weight: 900;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .seal-icon.lost {
+      background: #2b2d36;
+      border-color: #525866;
+      color: #ef4444;
+      opacity: 0.55;
+      transform: scale(0.86);
+    }
+
+    .boss-bar-wrap {
+      margin: 10px auto 0;
+      width: 86%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .boss-bar-wrap.visible { display: flex; }
+    .boss-name {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+    .hp-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(15, 17, 23, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #dc2626, #f59e0b);
+      transition: width 0.14s ease-out;
+    }
+    .parry-banner {
+      display: none;
+      margin-top: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(230, 57, 70, 0.9);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #fff;
+    }
+    .parry-banner.visible { display: inline-block; }
+
+    .left-rail {
+      position: absolute;
+      left: 12px;
+      top: 32%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .ember-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 107, 26, 0.35);
+      background: rgba(24, 26, 32, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #ff9e66;
+    }
+    .ember-ring.armed {
+      border-color: var(--ember);
+      background: radial-gradient(circle, #ff6b1a 0%, #9a3412 100%);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 107, 26, 0.9);
+      transform: scale(1.08);
+    }
+    .quiver-stack {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 3px;
+      max-height: 180px;
+    }
+    .quiver-pip {
+      width: 24px;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #b8c7d9, #f8fafc);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+    .quiver-count {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--steel);
+    }
+
+    .hud-tip {
+      margin-top: auto;
+      margin-bottom: 18px;
+      align-self: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(24, 26, 32, 0.82);
+      border: 1px solid rgba(242, 182, 61, 0.4);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      display: none;
+    }
+    .hud-tip.visible { display: block; }
+
+    .red-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 55px rgba(230, 57, 70, 0);
+      transition: box-shadow 0.2s;
+      z-index: 15;
+    }
+    .red-vignette.flash {
+      box-shadow: inset 0 0 70px rgba(230, 57, 70, 0.85);
+    }
+
+    /* Cards & Modals */
+    .panel-card {
+      width: 100%;
+      max-height: 92%;
+      background: var(--obsidian);
+      border: 2px solid rgba(242, 182, 61, 0.45);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+      pointer-events: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--gold);
+    }
+    .scroll-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .list-item {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .list-item h3 { margin: 0; font-size: 14px; color: #fff; }
+    .list-item p { margin: 3px 0 0; font-size: 11px; color: var(--steel); }
+    .btn-sm {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: none;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--gold);
+      color: #181a20;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm.sec { background: rgba(255,255,255,0.14); color: #fff; }
+
+    /* Forge Overlay (keeps upper 40% 3D turntable visible!) */
+    #ui-forge {
+      justify-content: flex-end;
+      padding: 12px;
+      background: linear-gradient(180deg, rgba(16, 18, 24, 0.25) 0%, rgba(16, 18, 24, 0.15) 40%, rgba(16, 18, 24, 0.94) 46%);
+    }
+    .forge-turntable-zone {
+      flex: 1;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: grab;
+    }
+    .forge-turntable-zone:active { cursor: grabbing; }
+    .forge-hint {
+      align-self: center;
+      font-size: 11px;
+      color: var(--steel);
+      background: rgba(24,26,32,0.7);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .forge-sheet {
+      background: var(--panel);
+      border: 1.5px solid rgba(242, 182, 61, 0.45);
+      border-radius: 16px;
+      padding: 12px;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stat-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--steel);
+    }
+    .stat-bar-row span:first-child { width: 46px; font-weight: 700; }
+    .stat-track { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .stat-fill { height: 100%; background: var(--ember); }
+    .blade-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .blade-strip::-webkit-scrollbar { display: none; }
+    .blade-chip {
+      min-width: 78px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .blade-chip.selected { border-color: var(--gold); background: rgba(242, 182, 61, 0.18); }
+    .blade-chip.equipped { border-color: var(--ember); }
+
+    /* Floating Popups & Achievement Toast */
+    .popup-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .float-popup {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      animation: floatUp 0.9s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(1.1); }
+    }
+    .ach-toast {
+      position: absolute;
+      top: -70px;
+      left: 16px;
+      right: 16px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(24, 26, 32, 0.95);
+      border: 2px solid var(--gold);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 40;
+      pointer-events: none;
+      transition: top 0.3s ease;
+    }
+    .ach-toast.show { top: 14px; }
+  </style>
+</head>
+<body>
+  <div id="portrait-stage">
+    <canvas id="game-canvas"></canvas>
+    <div id="red-vignette" class="red-vignette"></div>
+    <div id="popup-layer" class="popup-layer"></div>
+    <div id="ach-toast" class="ach-toast"></div>
+
+    <!-- UI-001 Main Menu -->
+    <div id="ui-main-menu" class="overlay screen-dim active">
+      <div class="top-bar">
+        <div class="currency-row">
+          <div class="badge-pill badge-gold"><span class="coin-icon"></span><span id="mm-dinars">0</span></div>
+          <div class="badge-pill badge-shard">&#x1F525; <span id="mm-shards">0</span></div>
+        </div>
+        <div class="currency-row">
+          <button id="btn-mm-settings" class="icon-btn" title="Settings">&#9881;</button>
+          <button id="btn-mm-fullscreen" class="icon-btn" title="Fullscreen">&#x26F6;</button>
+        </div>
+      </div>
+      <div class="menu-logo">
+        <div class="subtitle">Tournament of Five Forges</div>
+        <h1>IRON &amp; EMBER</h1>
+        <div id="mm-grand-crest" class="grand-crest">GRAND BLADE SLINGER</div>
+      </div>
+      <div class="menu-spacer"></div>
+      <div id="mm-equipped-label" class="menu-blade-caption">Equipped: Legionary Pugio (L1)</div>
+      <button id="btn-mm-play" class="cta-primary">PLAY CHAPTER 1</button>
+      <div class="menu-grid">
+        <button id="btn-mm-chapters" class="btn-sec">CHAPTERS</button>
+        <button id="btn-mm-forge" class="btn-sec">
+          FORGE
+          <span id="dot-forge" class="dot-badge"></span>
+        </button>
+        <button id="btn-mm-endless" class="btn-sec">ENDLESS</button>
+        <button id="btn-mm-achievements" class="btn-sec">
+          ACHIEVEMENTS
+          <span id="dot-ach" class="dot-badge"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- UI-003 Gameplay HUD -->
+    <div id="ui-hud" class="overlay">
+      <div class="hud-header">
+        <div class="hud-stage-box">
+          <div id="hud-stage-label" class="hud-stage-label">CH 1 • STAGE 1/5</div>
+          <div id="hud-seals" class="seals-row">
+            <div class="seal-icon">S</div>
+            <div class="seal-icon">S</div>
+            <div class="seal-icon">S</div>
+          </div>
+        </div>
+        <div class="currency-row pointer-auto">
+          <div class="badge-pill badge-gold"><span class="coin-icon"></span><span id="hud-dinars">0</span></div>
+          <button id="btn-hud-mute" class="icon-btn" title="Mute">&#x1F50A;</button>
+          <button id="btn-hud-pause" class="icon-btn" title="Pause">&#10074;&#10074;</button>
+        </div>
+      </div>
+
+      <div id="hud-boss-wrap" class="boss-bar-wrap">
+        <div id="hud-boss-name" class="boss-name">Marcus the Iron Buckler</div>
+        <div class="hp-track"><div id="hud-boss-fill" class="hp-fill"></div></div>
+        <div id="hud-parry-banner" class="parry-banner">SWORD PARRY INCOMING!</div>
+      </div>
+
+      <div class="left-rail">
+        <div id="hud-ember-ring" class="ember-ring">0/5</div>
+        <div id="hud-quiver-stack" class="quiver-stack"></div>
+        <div id="hud-quiver-count" class="quiver-count">6</div>
+      </div>
+
+      <div id="hud-tip" class="hud-tip">Tap to throw straight • Drag down &amp; sideways to curve!</div>
+    </div>
+
+    <!-- UI-002 Chapter Select -->
+    <div id="ui-chapters" class="overlay modal-dim">
+      <div class="panel-card">
+        <div class="modal-header">
+          <h2>Select Chapter</h2>
+          <button id="btn-chap-close" class="icon-btn">&times;</button>
+        </div>
+        <div id="chapters-list" class="scroll-list"></div>
+      </div>
+    </div>
+
+    <!-- UI-004 Historical Forge -->
+    <div id="ui-forge" class="overlay">
+      <div id="forge-turntable-zone" class="forge-turntable-zone">
+        <div class="top-bar">
+          <div class="currency-row">
+            <div class="badge-pill badge-gold"><span class="coin-icon"></span><span id="fg-dinars">0</span></div>
+            <div class="badge-pill badge-shard">&#x1F525; <span id="fg-shards">0</span></div>
+          </div>
+          <button id="btn-forge-close" class="icon-btn">&times;</button>
+        </div>
+        <div class="forge-hint">Drag 3D blade above to inspect</div>
+      </div>
+      <div class="forge-sheet">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="min-width:0; flex:1;">
+            <h3 id="fg-blade-name" style="margin:0; font-size:15px; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Legionary Pugio</h3>
+            <p id="fg-blade-meta" style="margin:2px 0 0; font-size:11px; color:var(--steel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Rome • Balanced • Level 1/5</p>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button id="btn-fg-upgrade" class="btn-sm sec" style="padding:7px 9px; font-size:11px;">UPGRADE</button>
+            <button id="btn-fg-action" class="btn-sm" style="padding:7px 9px; font-size:11px;">EQUIPPED</button>
+          </div>
+        </div>
+        <div class="stat-bar-row"><span>Speed</span><div class="stat-track"><div id="fg-bar-speed" class="stat-fill"></div></div></div>
+        <div class="stat-bar-row"><span>Curve</span><div class="stat-track"><div id="fg-bar-curve" class="stat-fill"></div></div></div>
+        <div class="stat-bar-row"><span>Width</span><div class="stat-track"><div id="fg-bar-width" class="stat-fill"></div></div></div>
+        <p id="fg-trait-desc" style="margin:2px 0; font-size:11px; color:#fde68a;"></p>
+        <div id="fg-blade-strip" class="blade-strip"></div>
+      </div>
+    </div>
+
+    <!-- UI-005 Achievements -->
+    <div id="ui-achievements" class="overlay modal-dim">
+      <div class="panel-card">
+        <div class="modal-header">
+          <h2>Achievements (12)</h2>
+          <button id="btn-ach-close" class="icon-btn">&times;</button>
+        </div>
+        <div id="ach-list" class="scroll-list"></div>
+      </div>
+    </div>
+
+    <!-- UI-006 Settings -->
+    <div id="ui-settings" class="overlay modal-dim">
+      <div class="panel-card">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button id="btn-set-close" class="icon-btn">&times;</button>
+        </div>
+        <div class="list-item">
+          <div><h3>Master SFX</h3></div>
+          <input id="set-sfx" type="range" min="0" max="1" step="0.05" />
+        </div>
+        <div class="list-item">
+          <div><h3>Music</h3></div>
+          <input id="set-music" type="range" min="0" max="1" step="0.05" />
+        </div>
+        <div class="list-item">
+          <div><h3>Invert Curve Drag</h3><p>Switch slingshot vs direct steer</p></div>
+          <button id="set-invert" class="btn-sm sec">OFF</button>
+        </div>
+        <div class="list-item">
+          <div><h3>Screen Shake</h3></div>
+          <button id="set-shake" class="btn-sm">ON</button>
+        </div>
+        <div class="list-item">
+          <div><h3>Quality</h3></div>
+          <button id="set-quality" class="btn-sm">HIGH</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UI-007 Pause Modal -->
+    <div id="ui-pause" class="overlay modal-dim">
+      <div class="panel-card">
+        <div class="modal-header">
+          <h2>Paused</h2>
+        </div>
+        <button id="btn-pause-resume" class="cta-primary">RESUME</button>
+        <button id="btn-pause-restart" class="btn-sec">RESTART CHAPTER</button>
+        <button id="btn-pause-settings" class="btn-sec">SETTINGS</button>
+        <button id="btn-pause-menu" class="btn-sec">EXIT TO MENU</button>
+      </div>
+    </div>
+
+    <!-- UI-008 Stage / Boss Clear Overlay -->
+    <div id="ui-clear" class="overlay modal-dim">
+      <div class="panel-card" style="text-align:center;">
+        <h2 id="clr-title" style="margin:0; color:var(--gold); font-size:22px;">SHIELD SHATTERED!</h2>
+        <div id="clr-stars" style="font-size:24px; color:var(--gold); display:none;">&#9733;&#9733;&#9733;</div>
+        <p id="clr-rewards" style="margin:0; font-size:15px; font-weight:800; color:#fff;">+24 Gold Dinars</p>
+        <button id="btn-clr-double" class="btn-sec" style="display:none; border-color:var(--gold); color:var(--gold);">2x BOSS BOUNTY</button>
+        <button id="btn-clr-next" class="cta-primary">NEXT STAGE</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-clr-forge" class="btn-sec" style="flex:1;">FORGE</button>
+          <button id="btn-clr-menu" class="btn-sec" style="flex:1;">MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UI-009 Defeat & Second Wind Modal -->
+    <div id="ui-defeat" class="overlay modal-dim">
+      <div class="panel-card" style="text-align:center;">
+        <h2 style="margin:0; color:var(--crimson); font-size:22px;">SEALS SHATTERED</h2>
+        <p id="def-summary" style="margin:0; font-size:13px; color:var(--steel);">Dinars kept: 0</p>
+        <button id="btn-def-revive" class="cta-primary">SECOND WIND (+1 SEAL)</button>
+        <button id="btn-def-retry" class="btn-sec">RETRY</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-def-forge" class="btn-sec" style="flex:1;">FORGE</button>
+          <button id="btn-def-menu" class="btn-sec" style="flex:1;">MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/presentation/main.js"></script>
+</body>
+</html>

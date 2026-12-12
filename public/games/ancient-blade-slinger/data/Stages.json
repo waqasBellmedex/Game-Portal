@@ -1,0 +1,190 @@
+{
+  "chapters": [
+    { "chapter": 1, "zoneId": "ZONE-001", "name": "Roman Colosseum", "bossId": "ENEMY-001", "theme": "sandstone" },
+    { "chapter": 2, "zoneId": "ZONE-002", "name": "Spartan Bronze Gate", "bossId": "ENEMY-002", "theme": "spartan" },
+    { "chapter": 3, "zoneId": "ZONE-003", "name": "Persian Crimson Citadel", "bossId": "ENEMY-003", "theme": "persian" },
+    { "chapter": 4, "zoneId": "ZONE-004", "name": "Storm Fjord Longship", "bossId": "ENEMY-004", "theme": "viking" },
+    { "chapter": 5, "zoneId": "ZONE-005", "name": "Obsidian Courtyard", "bossId": "ENEMY-005", "theme": "obsidian" }
+  ],
+  "stages": [
+    {
+      "id": "LVL-001", "chapter": 1, "stageInChapter": 1, "stageNumber": 1,
+      "targetType": "Oak Buckler", "targetHp": 6, "bossId": null,
+      "preStuckAngles": [], "plates": [], "gemAngles": [90],
+      "rotation": { "pattern": "constant", "speedDeg": 55, "dir": 1 },
+      "clearDinars": 24, "clearShards": 0
+    },
+    {
+      "id": "LVL-002", "chapter": 1, "stageInChapter": 2, "stageNumber": 2,
+      "targetType": "Oak Buckler", "targetHp": 7, "bossId": null,
+      "preStuckAngles": [45, 225], "plates": [], "gemAngles": [135],
+      "rotation": { "pattern": "constant", "speedDeg": 65, "dir": -1 },
+      "clearDinars": 28, "clearShards": 0
+    },
+    {
+      "id": "LVL-003", "chapter": 1, "stageInChapter": 3, "stageNumber": 3,
+      "targetType": "Banded Legion Shield", "targetHp": 8, "bossId": null,
+      "preStuckAngles": [95, 250], "plates": [{ "startDeg": 0, "endDeg": 35 }], "gemAngles": [155, 305],
+      "rotation": { "pattern": "reverse", "speedDeg": 70, "intervalSec": 3.5 },
+      "clearDinars": 32, "clearShards": 0
+    },
+    {
+      "id": "LVL-004", "chapter": 1, "stageInChapter": 4, "stageNumber": 4,
+      "targetType": "Banded Legion Shield", "targetHp": 9, "bossId": null,
+      "preStuckAngles": [85, 195, 290], "plates": [{ "startDeg": 10, "endDeg": 55 }], "gemAngles": [140, 240],
+      "rotation": { "pattern": "pause_spin", "speedDeg": 80, "spinSec": 2.4, "pauseSec": 0.55 },
+      "clearDinars": 36, "clearShards": 0
+    },
+    {
+      "id": "LVL-005", "chapter": 1, "stageInChapter": 5, "stageNumber": 5,
+      "targetType": "BOSS: Marcus the Iron Buckler", "targetHp": 10, "bossId": "ENEMY-001",
+      "preStuckAngles": [190], "plates": [{ "startDeg": 0, "endDeg": 60 }], "gemAngles": [125, 275],
+      "rotation": { "pattern": "constant", "speedDeg": 75, "dir": 1 },
+      "clearDinars": 120, "clearShards": 1
+    },
+
+    {
+      "id": "LVL-006", "chapter": 2, "stageInChapter": 1, "stageNumber": 6,
+      "targetType": "Hoplite Aspis", "targetHp": 9, "bossId": null,
+      "preStuckAngles": [100, 260], "plates": [{ "startDeg": 15, "endDeg": 60 }], "gemAngles": [175, 320],
+      "rotation": { "pattern": "constant", "speedDeg": 85, "dir": 1 },
+      "clearDinars": 44, "clearShards": 0
+    },
+    {
+      "id": "LVL-007", "chapter": 2, "stageInChapter": 2, "stageNumber": 7,
+      "targetType": "Hoplite Aspis", "targetHp": 10, "bossId": null,
+      "preStuckAngles": [75, 150, 285], "plates": [{ "startDeg": 0, "endDeg": 35 }, { "startDeg": 180, "endDeg": 215 }], "gemAngles": [115, 245],
+      "rotation": { "pattern": "reverse", "speedDeg": 85, "intervalSec": 2.8 },
+      "clearDinars": 48, "clearShards": 0
+    },
+    {
+      "id": "LVL-008", "chapter": 2, "stageInChapter": 3, "stageNumber": 8,
+      "targetType": "Brass Wall Shield", "targetHp": 11, "bossId": null,
+      "preStuckAngles": [95, 295], "plates": [{ "startDeg": 0, "endDeg": 40 }, { "startDeg": 170, "endDeg": 210 }], "gemAngles": [135, 330],
+      "rotation": { "pattern": "pulse", "minSpeedDeg": 50, "maxSpeedDeg": 110, "periodSec": 2.6 },
+      "clearDinars": 52, "clearShards": 0
+    },
+    {
+      "id": "LVL-009", "chapter": 2, "stageInChapter": 4, "stageNumber": 9,
+      "targetType": "Brass Wall Shield", "targetHp": 12, "bossId": null,
+      "preStuckAngles": [90, 250, 325], "plates": [{ "startDeg": 10, "endDeg": 55 }, { "startDeg": 165, "endDeg": 210 }], "gemAngles": [130, 285, 350],
+      "rotation": { "pattern": "stutter_reverse", "speedDeg": 95, "intervalSec": 2.2, "pauseSec": 0.45 },
+      "clearDinars": 56, "clearShards": 0
+    },
+    {
+      "id": "LVL-010", "chapter": 2, "stageInChapter": 5, "stageNumber": 10,
+      "targetType": "BOSS: Leonid of the Brass Wall", "targetHp": 13, "bossId": "ENEMY-002",
+      "preStuckAngles": [105, 285], "plates": [{ "startDeg": 0, "endDeg": 45 }, { "startDeg": 180, "endDeg": 225 }], "gemAngles": [145, 325],
+      "rotation": { "pattern": "reverse", "speedDeg": 95, "intervalSec": 3.0 },
+      "clearDinars": 180, "clearShards": 1
+    },
+
+    {
+      "id": "LVL-011", "chapter": 3, "stageInChapter": 1, "stageNumber": 11,
+      "targetType": "Filigree Shield", "targetHp": 12, "bossId": null,
+      "preStuckAngles": [110, 275], "plates": [{ "startDeg": 20, "endDeg": 60 }, { "startDeg": 180, "endDeg": 220 }], "gemAngles": [145, 325],
+      "rotation": { "pattern": "pulse", "minSpeedDeg": 60, "maxSpeedDeg": 115, "periodSec": 2.4 },
+      "clearDinars": 64, "clearShards": 0
+    },
+    {
+      "id": "LVL-012", "chapter": 3, "stageInChapter": 2, "stageNumber": 12,
+      "targetType": "Filigree Shield", "targetHp": 13, "bossId": null,
+      "preStuckAngles": [85, 160, 290], "plates": [{ "startDeg": 0, "endDeg": 45 }, { "startDeg": 195, "endDeg": 240 }], "gemAngles": [125, 330],
+      "rotation": { "pattern": "reverse", "speedDeg": 105, "intervalSec": 2.4 },
+      "clearDinars": 68, "clearShards": 0
+    },
+    {
+      "id": "LVL-013", "chapter": 3, "stageInChapter": 3, "stageNumber": 13,
+      "targetType": "Immortal Crescent Shield", "targetHp": 14, "bossId": null,
+      "preStuckAngles": [75, 195, 315], "plates": [{ "startDeg": 0, "endDeg": 32 }, { "startDeg": 120, "endDeg": 152 }, { "startDeg": 240, "endDeg": 272 }], "gemAngles": [95, 220, 340],
+      "rotation": { "pattern": "pause_jerk", "speedDeg": 115, "spinSec": 1.8, "pauseSec": 0.45 },
+      "clearDinars": 72, "clearShards": 0
+    },
+    {
+      "id": "LVL-014", "chapter": 3, "stageInChapter": 4, "stageNumber": 14,
+      "targetType": "Immortal Crescent Shield", "targetHp": 15, "bossId": null,
+      "preStuckAngles": [85, 145, 265, 325], "plates": [{ "startDeg": 0, "endDeg": 50 }, { "startDeg": 180, "endDeg": 230 }], "gemAngles": [115, 295, 350],
+      "rotation": { "pattern": "pulse", "minSpeedDeg": 65, "maxSpeedDeg": 135, "periodSec": 2.1 },
+      "clearDinars": 76, "clearShards": 0
+    },
+    {
+      "id": "LVL-015", "chapter": 3, "stageInChapter": 5, "stageNumber": 15,
+      "targetType": "BOSS: Darius the Sand Viper", "targetHp": 16, "bossId": "ENEMY-003",
+      "preStuckAngles": [95, 275], "plates": [{ "startDeg": 0, "endDeg": 45 }, { "startDeg": 180, "endDeg": 225 }], "gemAngles": [135, 315],
+      "rotation": { "pattern": "pulse", "minSpeedDeg": 60, "maxSpeedDeg": 135, "periodSec": 2.2 },
+      "clearDinars": 250, "clearShards": 1
+    },
+
+    {
+      "id": "LVL-016", "chapter": 4, "stageInChapter": 1, "stageNumber": 16,
+      "targetType": "Rune Roundshield", "targetHp": 14, "bossId": null,
+      "preStuckAngles": [90, 155, 295], "plates": [{ "startDeg": 0, "endDeg": 45 }, { "startDeg": 190, "endDeg": 235 }], "gemAngles": [125, 330],
+      "rotation": { "pattern": "stutter_stop", "speedDeg": 110, "spinSec": 1.6, "pauseSec": 0.45 },
+      "clearDinars": 84, "clearShards": 0
+    },
+    {
+      "id": "LVL-017", "chapter": 4, "stageInChapter": 2, "stageNumber": 17,
+      "targetType": "Rune Roundshield", "targetHp": 15, "bossId": null,
+      "preStuckAngles": [70, 175, 295, 340], "plates": [{ "startDeg": 0, "endDeg": 35 }, { "startDeg": 115, "endDeg": 150 }, { "startDeg": 230, "endDeg": 265 }], "gemAngles": [95, 210],
+      "rotation": { "pattern": "reverse", "speedDeg": 120, "intervalSec": 2.0 },
+      "clearDinars": 88, "clearShards": 0
+    },
+    {
+      "id": "LVL-018", "chapter": 4, "stageInChapter": 3, "stageNumber": 18,
+      "targetType": "Ironclad Drakkar Shield", "targetHp": 16, "bossId": null,
+      "preStuckAngles": [80, 195, 310], "plates": [{ "startDeg": 0, "endDeg": 40 }, { "startDeg": 120, "endDeg": 160 }, { "startDeg": 240, "endDeg": 280 }], "gemAngles": [100, 220, 340],
+      "rotation": { "pattern": "pulse", "minSpeedDeg": 70, "maxSpeedDeg": 145, "periodSec": 2.0 },
+      "clearDinars": 92, "clearShards": 0
+    },
+    {
+      "id": "LVL-019", "chapter": 4, "stageInChapter": 4, "stageNumber": 19,
+      "targetType": "Ironclad Drakkar Shield", "targetHp": 17, "bossId": null,
+      "preStuckAngles": [75, 180, 295, 335], "plates": [{ "startDeg": 0, "endDeg": 42 }, { "startDeg": 115, "endDeg": 157 }, { "startDeg": 230, "endDeg": 272 }], "gemAngles": [98, 205, 315],
+      "rotation": { "pattern": "stutter_reverse", "speedDeg": 125, "intervalSec": 1.85, "pauseSec": 0.45 },
+      "clearDinars": 96, "clearShards": 0
+    },
+    {
+      "id": "LVL-020", "chapter": 4, "stageInChapter": 5, "stageNumber": 20,
+      "targetType": "BOSS: Bjorn Frost-Cleaver", "targetHp": 19, "bossId": "ENEMY-004",
+      "preStuckAngles": [85, 295], "plates": [{ "startDeg": 0, "endDeg": 40 }, { "startDeg": 120, "endDeg": 160 }, { "startDeg": 235, "endDeg": 275 }], "gemAngles": [102, 212],
+      "rotation": { "pattern": "stutter_stop", "speedDeg": 120, "spinSec": 1.6, "pauseSec": 0.50 },
+      "clearDinars": 340, "clearShards": 1
+    },
+
+    {
+      "id": "LVL-021", "chapter": 5, "stageInChapter": 1, "stageNumber": 21,
+      "targetType": "Lacquer War Shield", "targetHp": 17, "bossId": null,
+      "preStuckAngles": [80, 195, 310], "plates": [{ "startDeg": 0, "endDeg": 40 }, { "startDeg": 120, "endDeg": 160 }, { "startDeg": 240, "endDeg": 280 }], "gemAngles": [100, 220],
+      "rotation": { "pattern": "reverse", "speedDeg": 130, "intervalSec": 1.75 },
+      "clearDinars": 104, "clearShards": 0
+    },
+    {
+      "id": "LVL-022", "chapter": 5, "stageInChapter": 2, "stageNumber": 22,
+      "targetType": "Lacquer War Shield", "targetHp": 18, "bossId": null,
+      "preStuckAngles": [75, 185, 295, 335], "plates": [{ "startDeg": 0, "endDeg": 42 }, { "startDeg": 115, "endDeg": 157 }, { "startDeg": 230, "endDeg": 272 }], "gemAngles": [98, 208, 318],
+      "rotation": { "pattern": "pulse", "minSpeedDeg": 80, "maxSpeedDeg": 155, "periodSec": 1.85 },
+      "clearDinars": 108, "clearShards": 0
+    },
+    {
+      "id": "LVL-023", "chapter": 5, "stageInChapter": 3, "stageNumber": 23,
+      "targetType": "Shogun Crest Shield", "targetHp": 20, "bossId": null,
+      "preStuckAngles": [72, 185, 298, 338], "plates": [{ "startDeg": 0, "endDeg": 45 }, { "startDeg": 115, "endDeg": 160 }, { "startDeg": 230, "endDeg": 275 }], "gemAngles": [95, 210, 320],
+      "rotation": { "pattern": "stutter_stop", "speedDeg": 140, "spinSec": 1.4, "pauseSec": 0.42 },
+      "clearDinars": 112, "clearShards": 0
+    },
+    {
+      "id": "LVL-024", "chapter": 5, "stageInChapter": 4, "stageNumber": 24,
+      "targetType": "Shogun Crest Shield", "targetHp": 21, "bossId": null,
+      "preStuckAngles": [60, 150, 240, 330], "plates": [{ "startDeg": 0, "endDeg": 35 }, { "startDeg": 90, "endDeg": 125 }, { "startDeg": 180, "endDeg": 215 }, { "startDeg": 270, "endDeg": 305 }], "gemAngles": [75, 165, 255],
+      "rotation": { "pattern": "reverse", "speedDeg": 145, "intervalSec": 1.55 },
+      "clearDinars": 116, "clearShards": 0
+    },
+    {
+      "id": "LVL-025", "chapter": 5, "stageInChapter": 5, "stageNumber": 25,
+      "targetType": "BOSS: Kurogane the Blade Shogun", "targetHp": 24, "bossId": "ENEMY-005",
+      "preStuckAngles": [78, 195, 312], "plates": [{ "startDeg": 0, "endDeg": 40 }, { "startDeg": 120, "endDeg": 160 }, { "startDeg": 240, "endDeg": 280 }], "gemAngles": [98, 218, 335],
+      "rotation": { "pattern": "stutter_reverse", "speedDeg": 145, "intervalSec": 1.5, "pauseSec": 0.38 },
+      "clearDinars": 500, "clearShards": 2
+    }
+  ]
+}
