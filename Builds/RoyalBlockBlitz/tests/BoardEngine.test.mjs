@@ -78,4 +78,25 @@ test("Game Over detected when no tray piece fits and 0 bombs remain", () => {
   eng.tray = [createPieceFromShape(SHAPES[1], { rng: () => 0 }), null, null];
   eng._updateStatus();
   assert.equal(eng.status, "gameover");
+
+  // Regression: after clearing 3+ lines, remaining 3x3 piece with no 3x3 board space MUST trigger gameover
+  const eng2 = new BoardEngine({ rng: () => 0.4 });
+  eng2.startLevel(2);
+  eng2.grid = Array.from({ length: BOARD_SIZE }, (_, r) =>
+    Array.from({ length: BOARD_SIZE }, (__, c) =>
+      (r % 2 === 0 && c % 2 === 0) ? { color: "gold", symbol: null, isBombTile: false } : null
+    )
+  );
+  // Leave row 7 col 0..7 filled except (7,7) so placing 1x1 clears row 7, leaving only 3x3 in tray
+  for (let c = 0; c < 7; c++) eng2.grid[7][c] = { color: "gold", symbol: null, isBombTile: false };
+  eng2.grid[7][7] = null;
+  eng2.bombChargeProgress = 2; // Previously triggered hidden bombCharges = 1!
+  eng2.tray = [
+    createPieceFromShape(SHAPES[0], { rng: () => 0 }),
+    createPieceFromShape(SHAPES.find((s) => s.id === "sq3"), { rng: () => 0 }),
+    null,
+  ];
+  const r2 = eng2.placePiece(0, 7, 7);
+  assert.equal(r2.ok, true);
+  assert.equal(eng2.status, "gameover");
 });

@@ -51,6 +51,31 @@ export class BoardEngine {
         embedBomb: i === bombSlot,
       });
     }
+
+    // Best-practice Block Puzzle fairness: if none of the 3 freshly spawned pieces fit,
+    // swap slot 0 to a smaller shape that fits on the current board (if any space exists).
+    if (!this.hasAnyValidMove()) {
+      for (const fallback of [
+        { id: "h2", cells: [[0, 0], [0, 1]] },
+        { id: "v2", cells: [[0, 0], [1, 0]] },
+        { id: "dot1", cells: [[0, 0]] },
+      ]) {
+        const candidate = createPieceFromShape(fallback, {
+          goalsLeft: this.goals,
+          rng: this.rng,
+        });
+        let fits = false;
+        for (let r = 0; r < BOARD_SIZE && !fits; r++) {
+          for (let c = 0; c < BOARD_SIZE && !fits; c++) {
+            if (this.canPlacePiece(candidate, r, c)) fits = true;
+          }
+        }
+        if (fits) {
+          this.tray[0] = candidate;
+          break;
+        }
+      }
+    }
   }
 
   canPlacePiece(piece, baseR, baseC) {
@@ -178,11 +203,6 @@ export class BoardEngine {
       this.combo++;
       const mult = Math.min(4, this.combo);
       this.score += (totalLines * 100 + clearedCells.length * 15) * mult;
-      this.bombChargeProgress += totalLines + (blastOrigins.length > 0 ? 1 : 0);
-      while (this.bombChargeProgress >= 3) {
-        this.bombChargeProgress -= 3;
-        this.bombCharges = Math.min(5, this.bombCharges + 1);
-      }
     } else {
       this.combo = 0;
     }
@@ -241,7 +261,6 @@ export class BoardEngine {
   }
 
   hasAnyValidMove() {
-    if (this.bombCharges > 0) return true;
     for (const piece of this.tray) {
       if (!piece) continue;
       for (let r = 0; r < BOARD_SIZE; r++) {
