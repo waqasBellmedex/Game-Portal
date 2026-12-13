@@ -1,5 +1,21 @@
 [
   {
+    "slug": "royal-block-blitz",
+    "title": "Royal Block Blitz",
+    "description": "Drag glossy 3D blocks onto the 8x8 board, clear rows & columns to collect Ace, King & Queen emblems, and blast tight spots with 3x3 Bombs.",
+    "category": "Puzzle",
+    "thumbnail": "/games/royal-block-blitz/thumb.svg",
+    "entryUrl": "/games/royal-block-blitz/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag 3D blocks or the Bomb power-up onto the 8x8 board",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "legion-gate-shooter",
     "title": "Legion Gate: Titan Siege",
     "description": "Slide your firing squad across siege sky-bridges, shoot & flip math gates, crack weapon barrels, and defeat Giant Titans.",
