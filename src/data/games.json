@@ -1,5 +1,21 @@
 [
   {
+    "slug": "carousel-car-jam",
+    "title": "Carousel Car Jam",
+    "description": "Tap unblocked 3D cars into boarding bays as colored passengers enter from both sides onto a rotating carousel!",
+    "category": "Puzzle",
+    "thumbnail": "/games/carousel-car-jam/thumb.svg",
+    "entryUrl": "/games/carousel-car-jam/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Tap unblocked cars to send them to the boarding bays",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "royal-block-blitz",
     "title": "Royal Block Blitz",
     "description": "Drag glossy 3D blocks onto the 8x8 board, clear rows & columns to collect Ace, King & Queen emblems, and blast tight spots with 3x3 Bombs.",

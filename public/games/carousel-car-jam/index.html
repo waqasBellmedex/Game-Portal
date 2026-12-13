@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Carousel Car Jam</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three-0.159/three.module.min.js",
+        "three/addons/": "/vendor/three-0.159/"
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #0f172a; color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
+    }
+    #portrait-stage {
+      position: relative;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: min(100dvh, calc(100vw * 16 / 9));
+      background: #cbd5e1;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 0 42px rgba(0,0,0,0.75);
+    }
+    @media (max-aspect-ratio: 9/16) {
+      #portrait-stage { width: 100vw; height: 100dvh; }
+    }
+
+    .top-bar {
+      position: absolute; top: 10px; left: 12px; right: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 5; pointer-events: none;
+    }
+    .top-bar > * { pointer-events: auto; }
+    .coin-pill {
+      background: rgba(15, 23, 42, 0.88); border: 2px solid #facc15;
+      color: #fef08a; border-radius: 999px; padding: 5px 12px;
+      font-size: 13px; font-weight: 900;
+    }
+    .level-pill {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border: 2px solid #facc15; color: #fff; border-radius: 999px;
+      padding: 5px 16px; font-size: 13px; font-weight: 900;
+    }
+    .top-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid #facc15; background: rgba(15, 23, 42, 0.88);
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+
+    #vip-banner {
+      display: none; position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+      background: #9333ea; color: #fff; padding: 5px 14px; border-radius: 999px;
+      font-size: 11px; font-weight: 900; z-index: 6; border: 1.5px solid #fde047;
+    }
+
+    .canvas-wrap { position: relative; flex: 1; min-height: 0; width: 100%; }
+    #gl-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .power-bar {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; z-index: 5;
+    }
+    .pwr-btn {
+      border: 2px solid rgba(255,255,255,0.4); border-radius: 12px;
+      padding: 7px 6px; color: #fff; font-weight: 900; font-size: 11px;
+      cursor: pointer; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .pwr-shuffle { background: linear-gradient(180deg, #f59e0b, #b45309); }
+    .pwr-bay { background: linear-gradient(180deg, #10b981, #047857); }
+    .pwr-vip { background: linear-gradient(180deg, #a855f7, #6b21a8); }
+    .pwr-cost { display: block; font-size: 10px; color: #fef08a; margin-top: 2px; }
+
+    #end-overlay {
+      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(5px); display: none;
+      align-items: center; justify-content: center; padding: 24px; z-index: 20;
+    }
+    #end-overlay.open { display: flex; }
+    .ov-card {
+      background: #1e293b; border: 2px solid #facc15; border-radius: 20px;
+      padding: 22px 18px; width: 100%; max-width: 290px; text-align: center;
+    }
+    .ov-card h2 { margin: 0 0 8px; color: #fef08a; font-size: 22px; }
+    .ov-card p { margin: 0 0 18px; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
+    .ov-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(180deg, #facc15, #ca8a04);
+      color: #0f172a; font-size: 15px; font-weight: 900; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="portrait-stage">
+    <div class="top-bar">
+      <div class="coin-pill">🪙 <span id="hud-coins">150</span></div>
+      <div class="level-pill" id="hud-level">LEVEL 1</div>
+      <div class="top-actions">
+        <button id="btn-mute" class="icon-btn" title="Sound">🔊</button>
+        <button id="btn-restart" class="icon-btn" title="Restart">↺</button>
+      </div>
+    </div>
+
+    <div id="vip-banner">VIP ACTIVE: Tap ANY blocked car!</div>
+
+    <div class="canvas-wrap">
+      <canvas id="gl-canvas"></canvas>
+    </div>
+
+    <div class="power-bar">
+      <button class="pwr-btn pwr-shuffle" id="btn-shuffle">SHUFFLE<span class="pwr-cost">30 🪙</span></button>
+      <button class="pwr-btn pwr-bay" id="btn-extrabay">EXTRA BAY<span class="pwr-cost">50 🪙</span></button>
+      <button class="pwr-btn pwr-vip" id="btn-vip">VIP PULL<span class="pwr-cost">40 🪙</span></button>
+    </div>
+
+    <div id="end-overlay">
+      <div class="ov-card">
+        <h2 id="ov-title">MISSION FAILED</h2>
+        <p id="ov-sub">No spare bays left!</p>
+        <button class="ov-btn" id="ov-btn">Retry Level</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/presentation/main.js"></script>
+</body>
+</html>
