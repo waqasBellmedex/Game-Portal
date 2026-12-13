@@ -49,7 +49,6 @@ function boot() {
   };
   const levelEl = document.getElementById("hud-level");
   const scoreEl = document.getElementById("hud-score");
-  const bombCountEl = document.getElementById("bomb-count");
   const muteBtn = document.getElementById("btn-mute");
   const restartBtn = document.getElementById("btn-restart");
   const overlay = document.getElementById("end-overlay");
@@ -65,7 +64,6 @@ function boot() {
     goalEls.Q.textContent = `${engine.goals.Q}`;
     levelEl.textContent = `LEVEL ${engine.level}`;
     scoreEl.textContent = `${engine.score}`;
-    bombCountEl.textContent = `BOMB ×${engine.bombCharges}`;
     muteBtn.textContent = sfx.muted ? "🔇" : "🔊";
 
     save.level = engine.level;

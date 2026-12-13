@@ -33,14 +33,14 @@ export const BOMB_SHAPE = {
   cells: [[0, 0]],
 };
 
-export function createPieceFromShape(shape, { goalsLeft, rng = Math.random, forceBomb = false } = {}) {
+export function createPieceFromShape(shape, { goalsLeft, rng = Math.random, forceBomb = false, embedBomb = false } = {}) {
   if (forceBomb || shape.isBomb) {
     return {
       uid: `p_${Math.floor(rng() * 1e9)}`,
       shapeId: BOMB_SHAPE.id,
       isBomb: true,
       cells: [[0, 0]],
-      tiles: [{ r: 0, c: 0, color: "obsidian", symbol: "BOMB" }],
+      tiles: [{ r: 0, c: 0, color: "obsidian", symbol: "BOMB", isBombTile: true }],
       width: 1,
       height: 1,
     };
@@ -51,17 +51,24 @@ export function createPieceFromShape(shape, { goalsLeft, rng = Math.random, forc
   const color = TILE_COLORS[Math.floor(rng() * TILE_COLORS.length)];
   const symIdx = Math.floor(rng() * shape.cells.length);
   const hasSymbol = rng() < 0.85;
+  const bombIdx =
+    embedBomb && shape.cells.length >= 2
+      ? (symIdx + 1) % shape.cells.length
+      : -1;
 
   let maxR = 0;
   let maxC = 0;
   const tiles = shape.cells.map(([r, c], i) => {
     if (r > maxR) maxR = r;
     if (c > maxC) maxC = c;
+    if (i === bombIdx) {
+      return { r, c, color: "obsidian", symbol: "BOMB", isBombTile: true };
+    }
     const sym =
       hasSymbol && i === symIdx
         ? symbolPool[Math.floor(rng() * symbolPool.length)]
         : null;
-    return { r, c, color, symbol: sym };
+    return { r, c, color, symbol: sym, isBombTile: false };
   });
 
   return {

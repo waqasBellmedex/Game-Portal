@@ -9,8 +9,7 @@ import {
 const CELL_STEP = 1.0;
 const HALF_BOARD = (BOARD_SIZE - 1) * 0.5; // 3.5
 const TRAY_Z = 5.45;
-const TRAY_XS = [-2.95, -0.95, 1.05];
-const BOMB_X = 3.05;
+const TRAY_XS = [-2.55, 0.0, 2.55];
 
 function makeBeveledCubeGeometry(size = 0.76, depth = 0.36, bevel = 0.08, radius = 0.1) {
   const half = size * 0.5 - bevel;
@@ -159,30 +158,17 @@ export class RoyalScene3D {
       }
     }
 
-    // Bottom 3-Slot Tray Dock + Bomb Rescue Pedestal
+    // Bottom 3-Slot Tray Dock (centered, no permanent bomb corner slot)
     const dockMat = new THREE.MeshStandardMaterial({ color: 0x091620, roughness: 0.55, metalness: 0.3 });
     const dockTrimMat = new THREE.MeshStandardMaterial({ color: 0xb48a28, roughness: 0.3, metalness: 0.75 });
     for (const tx of TRAY_XS) {
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.14, 1.85), dockMat);
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 1.9), dockMat);
       pad.position.set(tx, -0.22, TRAY_Z);
       this.scene.add(pad);
-      const rim = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.08, 1.93), dockTrimMat);
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.08, 1.98), dockTrimMat);
       rim.position.set(tx, -0.26, TRAY_Z);
       this.scene.add(rim);
     }
-
-    const bombPad = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.16, 1.85), dockMat);
-    bombPad.position.set(BOMB_X, -0.22, TRAY_Z);
-    this.scene.add(bombPad);
-    const bombRim = new THREE.Mesh(new THREE.BoxGeometry(1.63, 0.08, 1.93), new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      emissive: 0x78350f,
-      emissiveIntensity: 0.5,
-      metalness: 0.65,
-      roughness: 0.3,
-    }));
-    bombRim.position.set(BOMB_X, -0.26, TRAY_Z);
-    this.scene.add(bombRim);
   }
 
   _createBlockMesh(colorKey, symbol, scale = 1.0, opacity = 1.0) {
@@ -257,9 +243,8 @@ export class RoyalScene3D {
     if (hit.z < TRAY_Z - 1.25 || hit.z > TRAY_Z + 1.25) return null;
 
     for (let i = 0; i < 3; i++) {
-      if (Math.abs(hit.x - TRAY_XS[i]) <= 0.96) return i;
+      if (Math.abs(hit.x - TRAY_XS[i]) <= 1.12) return i;
     }
-    if (Math.abs(hit.x - BOMB_X) <= 0.92) return -1;
     return null;
   }
 
@@ -314,10 +299,10 @@ export class RoyalScene3D {
     }
   }
 
-  syncTray(tray, bombCharges, hiddenIndex = null) {
+  syncTray(tray, _bombCharges, hiddenIndex = null) {
     const sig = tray
       .map((p, i) => (p && i !== hiddenIndex ? `${p.uid}` : "x"))
-      .join("|") + `|B:${bombCharges}|H:${hiddenIndex}`;
+      .join("|") + `|H:${hiddenIndex}`;
     if (sig === this.lastTraySig) return;
     this.lastTraySig = sig;
 
@@ -327,7 +312,7 @@ export class RoyalScene3D {
       const piece = tray[i];
       if (!piece || hiddenIndex === i) continue;
       const pGrp = new THREE.Group();
-      const s = Math.min(0.48, 1.52 / Math.max(piece.width, piece.height));
+      const s = Math.min(0.52, 1.65 / Math.max(piece.width, piece.height));
       for (const t of piece.tiles) {
         const bm = this._createBlockMesh(t.color, t.symbol, s);
         bm.position.set(
@@ -339,17 +324,6 @@ export class RoyalScene3D {
       }
       pGrp.position.set(TRAY_XS[i], 0.08, TRAY_Z);
       this.trayGroup.add(pGrp);
-    }
-
-    if (hiddenIndex !== -1) {
-      const bombMesh = this._createBlockMesh(
-        "obsidian",
-        "BOMB",
-        0.82,
-        bombCharges > 0 ? 1.0 : 0.35
-      );
-      bombMesh.position.set(BOMB_X, 0.08, TRAY_Z);
-      this.trayGroup.add(bombMesh);
     }
   }
 

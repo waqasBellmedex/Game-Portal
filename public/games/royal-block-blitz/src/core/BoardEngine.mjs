@@ -26,7 +26,7 @@ export class BoardEngine {
     this.level = def.level;
     if (!keepScore) this.score = 0;
     this.combo = 0;
-    this.bombCharges = def.starterBombs;
+    this.bombCharges = 0;
     this.bombChargeProgress = 0;
     this.goals = { ...def.goals };
     this.initialGoals = { ...def.goals };
@@ -38,13 +38,17 @@ export class BoardEngine {
   }
 
   refillTray() {
+    // Rarely (15% of tray refills), embed ONE Bomb tile inside one multi-cell tray piece
+    const bombSlot = this.rng() < 0.15 ? Math.floor(this.rng() * 3) : -1;
     for (let i = 0; i < 3; i++) {
-      const makeBomb = i === 1 && this.rng() < 0.14;
-      const shape = makeBomb ? BOMB_SHAPE : pickWeightedShape(this.rng);
+      let shape = pickWeightedShape(this.rng);
+      if (i === bombSlot && shape.cells.length < 2) {
+        shape = pickWeightedShape(this.rng);
+      }
       this.tray[i] = createPieceFromShape(shape, {
         goalsLeft: this.goals,
         rng: this.rng,
-        forceBomb: makeBomb,
+        embedBomb: i === bombSlot,
       });
     }
   }
@@ -128,7 +132,7 @@ export class BoardEngine {
         this.grid[baseR + t.r][baseC + t.c] = {
           color: t.color,
           symbol: t.symbol,
-          isBombTile: false,
+          isBombTile: Boolean(t.isBombTile),
         };
       }
       this.score += piece.tiles.length * 10;

@@ -60,8 +60,11 @@ test("3x3 Candy-Crush Bomb clears occupied blocks & collects trapped A/K/Q symbo
   assert.equal(res.collected.K, 8);
   assert.equal(eng.goals.Q, 4);
   assert.equal(eng.goals.K, 0);
-  assert.equal(eng.bombCharges, 0);
-  assert.equal(eng.bombChargeProgress, 1);
+
+  // Embedded Bomb inside a normal bar piece detonates 3x3 when its line clears
+  const bar = createPieceFromShape(SHAPES[1], { rng: () => 0.1, embedBomb: true });
+  assert.equal(bar.tiles.some((t) => t.isBombTile), true);
+  assert.equal(bar.tiles.some((t) => t.symbol === "A" || t.symbol === "K" || t.symbol === "Q"), true);
 });
 
 test("Game Over detected when no tray piece fits and 0 bombs remain", () => {
