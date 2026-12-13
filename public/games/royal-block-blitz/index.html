@@ -4,11 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Royal Block Blitz</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three-0.159/three.module.min.js"
+      }
+    }
+  </script>
   <style>
     :root {
       --emerald-bg: #072c24;
-      --emerald-dark: #041b16;
-      --obsidian: #09121a;
+      --emerald-dark: #031510;
       --gold: #e4ba52;
       --gold-dim: rgba(228, 186, 82, 0.35);
     }
@@ -23,27 +29,26 @@
       position: relative;
       width: min(100vw, calc(100dvh * 9 / 16));
       height: min(100dvh, calc(100vw * 16 / 9));
-      background: radial-gradient(circle at 50% 15%, #0c4437 0%, var(--emerald-bg) 52%, var(--emerald-dark) 100%);
+      background: radial-gradient(circle at 50% 15%, #0e4e40 0%, var(--emerald-bg) 52%, var(--emerald-dark) 100%);
       border-left: 1px solid var(--gold-dim);
       border-right: 1px solid var(--gold-dim);
       box-shadow: 0 0 42px rgba(0,0,0,0.85);
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 10px 12px 12px;
+      display: flex; flex-direction: column;
+      padding: 10px 12px 8px;
       overflow: hidden;
     }
     @media (max-aspect-ratio: 9/16) {
       #portrait-stage { width: 100vw; height: 100dvh; border: none; }
     }
 
-    /* Top Header */
     .top-bar {
       display: flex; align-items: center; justify-content: space-between;
-      z-index: 2;
+      z-index: 2; flex-shrink: 0;
     }
     .icon-btn {
-      width: 38px; height: 38px; border-radius: 50%;
+      width: 36px; height: 36px; border-radius: 50%;
       border: 2px solid var(--gold); background: rgba(9, 18, 26, 0.85);
-      color: var(--gold); font-size: 16px; font-weight: 800;
+      color: var(--gold); font-size: 15px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .level-pill {
@@ -57,81 +62,45 @@
       background: rgba(9, 18, 26, 0.78); border: 1px solid rgba(255,255,255,0.16);
     }
 
-    /* Royal A / K / Q Collectible Goal Counters */
     .goals-row {
-      display: flex; align-items: center; justify-content: center; gap: 16px;
-      margin-top: 2px; z-index: 2;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      margin-top: 6px; z-index: 2; flex-shrink: 0;
     }
     .goal-card {
       display: flex; flex-direction: column; align-items: center;
       background: rgba(9, 18, 26, 0.88);
       border: 1.5px solid var(--gold); border-radius: 14px;
-      padding: 5px 12px 6px; min-width: 68px;
+      padding: 5px 12px 5px; min-width: 66px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.45);
     }
     .emblem {
-      width: 34px; height: 34px; border-radius: 50%;
+      width: 32px; height: 32px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-family: Georgia, serif; font-size: 18px; font-weight: 900;
+      font-family: Georgia, serif; font-size: 17px; font-weight: 900;
       border: 2px solid #fef08a; color: #fff; margin-bottom: 2px;
     }
     .emblem.ace { background: radial-gradient(circle at 30% 30%, #f43f5e, #881337); }
     .emblem.king { background: radial-gradient(circle at 30% 30%, #facc15, #92400e); color: #451a03; }
     .emblem.queen { background: radial-gradient(circle at 30% 30%, #38bdf8, #1e3a8a); }
-    .goal-num { font-size: 17px; font-weight: 900; color: #fff; }
+    .goal-num { font-size: 16px; font-weight: 900; color: #fff; }
 
-    /* Center 8x8 Obsidian & Gold Frame */
-    .board-shell {
-      flex: 1; min-height: 0;
-      display: flex; align-items: center; justify-content: center;
-      margin: 6px 0;
+    .stage-3d-wrap {
+      position: relative; flex: 1; min-height: 0; width: 100%;
     }
-    .board-frame {
-      width: 100%; max-width: 100%; aspect-ratio: 1 / 1;
-      max-height: 100%;
-      padding: 7px; border-radius: 14px;
-      background: linear-gradient(145deg, #f3d478, #8e6b23);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.65), inset 0 1px 2px #fff;
-      display: flex; align-items: center; justify-content: center;
-    }
-    #board-canvas {
-      display: block; border-radius: 8px; background: var(--obsidian);
-      touch-action: none;
+    #gl-canvas {
+      display: block; width: 100%; height: 100%; touch-action: none;
     }
 
-    /* Bottom 3-Slot Tray + Bomb Rescue Powerup */
-    .bottom-dock {
-      display: grid; grid-template-columns: 1fr 1fr 1fr 74px; gap: 8px;
-      height: 100px; z-index: 2;
+    .bottom-hint-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 6px 2px; font-size: 11px; font-weight: 800; color: #cbd5e1;
+      flex-shrink: 0;
     }
-    .tray-slot, .bomb-slot {
-      background: rgba(9, 18, 26, 0.88);
-      border: 1.5px solid var(--gold-dim); border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      position: relative; cursor: grab; touch-action: none;
-    }
-    .bomb-slot {
-      flex-direction: column; border-color: #f59e0b; padding: 4px;
-    }
-    .bomb-slot.is-empty { opacity: 0.45; cursor: not-allowed; }
-    .bomb-label {
-      font-size: 10px; font-weight: 900; color: #fde047; letter-spacing: 0.04em;
-    }
-    .bomb-charge-bar {
-      width: 82%; height: 4px; background: rgba(255,255,255,0.12);
-      border-radius: 99px; overflow: hidden; margin-top: 2px;
-    }
-    .bomb-charge-fill {
-      height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047);
-      transition: width 0.2s ease;
+    .bomb-badge {
+      color: #fde047; background: rgba(9, 18, 26, 0.85);
+      border: 1px solid #f59e0b; border-radius: 999px; padding: 3px 10px;
     }
 
-    #drag-canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 15;
-    }
-
-    /* Overlay */
     #end-overlay {
       position: absolute; inset: 0; background: rgba(4, 17, 14, 0.88);
       backdrop-filter: blur(6px); display: none;
@@ -177,24 +146,14 @@
       </div>
     </div>
 
-    <div class="board-shell">
-      <div class="board-frame">
-        <canvas id="board-canvas"></canvas>
-      </div>
+    <div class="stage-3d-wrap">
+      <canvas id="gl-canvas"></canvas>
     </div>
 
-    <div class="bottom-dock">
-      <div class="tray-slot"><canvas id="tray-0"></canvas></div>
-      <div class="tray-slot"><canvas id="tray-1"></canvas></div>
-      <div class="tray-slot"><canvas id="tray-2"></canvas></div>
-      <div class="bomb-slot" id="btn-bomb-power" title="Drag Bomb to blast 3x3 blocks">
-        <canvas id="bomb-canvas"></canvas>
-        <div class="bomb-label">BOMB ×<span id="bomb-count">1</span></div>
-        <div class="bomb-charge-bar"><div class="bomb-charge-fill" id="bomb-charge-fill"></div></div>
-      </div>
+    <div class="bottom-hint-bar">
+      <span>Drag blocks onto the 8×8 board</span>
+      <span class="bomb-badge" id="bomb-count">BOMB ×1</span>
     </div>
-
-    <canvas id="drag-canvas"></canvas>
 
     <div id="end-overlay">
       <div class="ov-card">

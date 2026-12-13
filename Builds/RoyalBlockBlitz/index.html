@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Royal Block Blitz</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three-0.159/three.module.min.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --emerald-bg: #072c24;
+      --emerald-dark: #031510;
+      --gold: #e4ba52;
+      --gold-dim: rgba(228, 186, 82, 0.35);
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #03110e; color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
+    }
+    #portrait-stage {
+      position: relative;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: min(100dvh, calc(100vw * 16 / 9));
+      background: radial-gradient(circle at 50% 15%, #0e4e40 0%, var(--emerald-bg) 52%, var(--emerald-dark) 100%);
+      border-left: 1px solid var(--gold-dim);
+      border-right: 1px solid var(--gold-dim);
+      box-shadow: 0 0 42px rgba(0,0,0,0.85);
+      display: flex; flex-direction: column;
+      padding: 10px 12px 8px;
+      overflow: hidden;
+    }
+    @media (max-aspect-ratio: 9/16) {
+      #portrait-stage { width: 100vw; height: 100dvh; border: none; }
+    }
+
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 2; flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid var(--gold); background: rgba(9, 18, 26, 0.85);
+      color: var(--gold); font-size: 15px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .level-pill {
+      padding: 5px 14px; border-radius: 999px;
+      background: rgba(9, 18, 26, 0.88); border: 1.5px solid var(--gold);
+      font-size: 12px; font-weight: 900; letter-spacing: 0.08em; color: #fef08a;
+    }
+    .score-pill {
+      font-size: 13px; font-weight: 900; color: #e2e8f0;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(9, 18, 26, 0.78); border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .goals-row {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      margin-top: 6px; z-index: 2; flex-shrink: 0;
+    }
+    .goal-card {
+      display: flex; flex-direction: column; align-items: center;
+      background: rgba(9, 18, 26, 0.88);
+      border: 1.5px solid var(--gold); border-radius: 14px;
+      padding: 5px 12px 5px; min-width: 66px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    }
+    .emblem {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-size: 17px; font-weight: 900;
+      border: 2px solid #fef08a; color: #fff; margin-bottom: 2px;
+    }
+    .emblem.ace { background: radial-gradient(circle at 30% 30%, #f43f5e, #881337); }
+    .emblem.king { background: radial-gradient(circle at 30% 30%, #facc15, #92400e); color: #451a03; }
+    .emblem.queen { background: radial-gradient(circle at 30% 30%, #38bdf8, #1e3a8a); }
+    .goal-num { font-size: 16px; font-weight: 900; color: #fff; }
+
+    .stage-3d-wrap {
+      position: relative; flex: 1; min-height: 0; width: 100%;
+    }
+    #gl-canvas {
+      display: block; width: 100%; height: 100%; touch-action: none;
+    }
+
+    .bottom-hint-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 6px 2px; font-size: 11px; font-weight: 800; color: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .bomb-badge {
+      color: #fde047; background: rgba(9, 18, 26, 0.85);
+      border: 1px solid #f59e0b; border-radius: 999px; padding: 3px 10px;
+    }
+
+    #end-overlay {
+      position: absolute; inset: 0; background: rgba(4, 17, 14, 0.88);
+      backdrop-filter: blur(6px); display: none;
+      flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; z-index: 30;
+    }
+    #end-overlay.open { display: flex; }
+    .ov-card {
+      background: #09121a; border: 2px solid var(--gold); border-radius: 20px;
+      padding: 24px 20px; width: 100%; max-width: 300px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+    .ov-card h2 { margin: 0 0 8px; color: #fef08a; font-size: 22px; }
+    .ov-card p { margin: 0 0 18px; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
+    .ov-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(180deg, #facc15, #ca8a04);
+      color: #1e1b4b; font-size: 15px; font-weight: 900; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="portrait-stage">
+    <div class="top-bar">
+      <button id="btn-restart" class="icon-btn" title="Restart Level">↺</button>
+      <div class="level-pill" id="hud-level">LEVEL 1</div>
+      <div class="score-pill" id="hud-score">0</div>
+      <button id="btn-mute" class="icon-btn" title="Mute">🔊</button>
+    </div>
+
+    <div class="goals-row">
+      <div class="goal-card">
+        <div class="emblem ace">A</div>
+        <div class="goal-num" id="goal-A">8</div>
+      </div>
+      <div class="goal-card">
+        <div class="emblem king">K</div>
+        <div class="goal-num" id="goal-K">8</div>
+      </div>
+      <div class="goal-card">
+        <div class="emblem queen">Q</div>
+        <div class="goal-num" id="goal-Q">8</div>
+      </div>
+    </div>
+
+    <div class="stage-3d-wrap">
+      <canvas id="gl-canvas"></canvas>
+    </div>
+
+    <div class="bottom-hint-bar">
+      <span>Drag blocks onto the 8×8 board</span>
+      <span class="bomb-badge" id="bomb-count">BOMB ×1</span>
+    </div>
+
+    <div id="end-overlay">
+      <div class="ov-card">
+        <h2 id="ov-title">LEVEL CLEAR!</h2>
+        <p id="ov-sub">Score: 0</p>
+        <button class="ov-btn" id="ov-btn">Next Level</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/presentation/main.js"></script>
+</body>
+</html>
