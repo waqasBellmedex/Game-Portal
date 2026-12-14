@@ -1,5 +1,21 @@
 [
   {
+    "slug": "jazz-prism-breaker",
+    "title": "Jazz Prism Breaker",
+    "description": "Shatter cut-crystal glass prisms with a plasma comet ball across 40 neon arcade stages!",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/jazz-prism-breaker/thumb.svg",
+    "entryUrl": "/games/jazz-prism-breaker/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag left/right (or A/D Arrows) to slide the paddle and break every glass prism",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "one-line-draw",
     "title": "One-Line Draw",
     "description": "Trace every glowing geometric shape in one continuous stroke without lifting or retracing any line across 50 puzzles!",

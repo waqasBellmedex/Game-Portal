@@ -1,0 +1,7373 @@
+{
+  "version": 1,
+  "stages": [
+    {
+      "id": 1,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 350,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 354,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 358,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 362,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 366,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 370,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 374,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 378,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 382,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 386,
+      "paddleWidthRatio": 0.27,
+      "bricks": [
+        {
+          "row": 1,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "G",
+          "hp": 2
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 378,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 382,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 386,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 390,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 394,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 398,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 402,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 406,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 410,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 414,
+      "paddleWidthRatio": 0.255,
+      "bricks": [
+        {
+          "row": 1,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "V",
+          "hp": 2
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 406,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "C",
+          "hp": 2
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 410,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 414,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 418,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 422,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 426,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 430,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 6,
+          "col": 3,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 6,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 434,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 438,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 442,
+      "paddleWidthRatio": 0.24,
+      "bricks": [
+        {
+          "row": 1,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "G",
+          "hp": 2
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 434,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "R",
+          "hp": 2
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 438,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 442,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "V",
+          "hp": 3
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "C",
+          "hp": 3
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 446,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "R",
+          "hp": 3
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "V",
+          "hp": 3
+        },
+        {
+          "row": 6,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 6,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 450,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 454,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "C",
+          "hp": 3
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "G",
+          "hp": 3
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 458,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 6,
+          "col": 3,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 6,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 462,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "R",
+          "hp": 3
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "V",
+          "hp": 3
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 466,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 0,
+          "col": 0,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "cols": 8,
+      "rows": 7,
+      "ballSpeed": 470,
+      "paddleWidthRatio": 0.225,
+      "bricks": [
+        {
+          "row": 1,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "color": "C",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "color": "V",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "color": "R",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 6,
+          "color": "G",
+          "hp": 1
+        },
+        {
+          "row": 4,
+          "col": 7,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "color": "G",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "color": "C",
+          "hp": 3
+        },
+        {
+          "row": 5,
+          "col": 3,
+          "color": "V",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "color": "R",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "color": "G",
+          "hp": 3
+        },
+        {
+          "row": 5,
+          "col": 6,
+          "color": "C",
+          "hp": 2
+        },
+        {
+          "row": 5,
+          "col": 7,
+          "color": "V",
+          "hp": 2
+        }
+      ]
+    }
+  ]
+}

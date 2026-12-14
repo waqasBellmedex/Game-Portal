@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Jazz Prism Breaker</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #161E31 0%, #090D16 70%, #05070C 100%);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #F8FAFC;
+    }
+    [hidden] { display: none !important; }
+    #app {
+      width: 100%; max-width: 460px; height: 100dvh; margin: 0 auto;
+      display: flex; flex-direction: column;
+      padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    }
+    .hud-bar {
+      display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px;
+      padding-bottom: 8px;
+    }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(15, 23, 42, 0.85); color: #FDE68A; font-size: 18px; font-weight: 800;
+      cursor: pointer; display: grid; place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .stage-badge {
+      justify-self: center;
+      background: linear-gradient(180deg, #9F1239 0%, #4C0519 100%);
+      border: 2px solid #F59E0B;
+      border-radius: 12px; padding: 6px 22px; text-align: center;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.28);
+    }
+    #stage-label { font-size: 16px; font-weight: 900; letter-spacing: 0.03em; color: #FFFFFF; }
+    #score-label { font-size: 11px; font-weight: 700; color: #FDE68A; }
+    #stage-screen {
+      flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 6px 4px 12px;
+    }
+    .brand-title { text-align: center; margin: 6px 0 4px; }
+    .brand-title h1 {
+      margin: 0; font-size: 26px; font-weight: 900; letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #FDE047, #FB7185, #38BDF8);
+      -webkit-background-clip: text; color: transparent;
+    }
+    .brand-title p { margin: 2px 0 0; font-size: 12px; color: #94A3B8; font-weight: 600; }
+    #stage-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      width: 100%; max-width: 300px; margin: 0 auto;
+      padding: 6px 4px; align-content: center; flex: 1;
+    }
+    .stage-btn {
+      aspect-ratio: 1; border-radius: 50%; border: 2.5px solid #334155;
+      background: #0F172A; color: #64748B; font-size: 16px; font-weight: 900;
+      cursor: pointer; display: grid; place-items: center;
+      transition: transform 90ms ease;
+    }
+    .stage-btn.unlocked {
+      border-color: #F59E0B; color: #FFFFFF;
+      background: radial-gradient(circle at 35% 30%, #E11D48, #4C0519);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+    }
+    .stage-btn.cleared {
+      border-color: #22C55E;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+    }
+    .stage-btn:active:not(:disabled) { transform: scale(0.93); }
+    .stage-btn.locked { cursor: not-allowed; opacity: 0.65; }
+    .pager {
+      display: flex; align-items: center; justify-content: center; gap: 18px; padding-top: 8px;
+    }
+    .pager-btn {
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.4);
+      background: #1E293B; color: #FDE68A; font-size: 16px; font-weight: 900; cursor: pointer;
+    }
+    .pager-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    #page-dots { display: flex; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+    .dot.active { background: #F59E0B; box-shadow: 0 0 8px #F59E0B; }
+
+    #play-screen { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+    .canvas-wrap {
+      flex: 1; min-height: 0; display: grid; place-items: center; position: relative;
+    }
+    #game-canvas { display: block; touch-action: none; border-radius: 12px; }
+
+    #end-overlay {
+      position: absolute; inset: 0; background: rgba(5, 7, 12, 0.78); backdrop-filter: blur(4px);
+      display: grid; place-items: center; z-index: 20; padding: 16px;
+    }
+    .overlay-card {
+      width: 100%; max-width: 300px; background: #0F172A;
+      border: 2px solid #F59E0B; border-radius: 20px; padding: 22px 18px;
+      text-align: center; box-shadow: 0 0 32px rgba(245, 158, 11, 0.3);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    #overlay-title { margin: 0; font-size: 26px; font-weight: 900; }
+    #overlay-title[data-state="win"] { color: #4ADE80; }
+    #overlay-title[data-state="lose"] { color: #FB7185; }
+    #overlay-score { font-size: 16px; font-weight: 700; color: #FDE68A; }
+    .overlay-actions { display: flex; gap: 10px; margin-top: 4px; }
+    .ov-btn {
+      flex: 1; padding: 12px 10px; border-radius: 12px; border: 0; font-weight: 800;
+      font-size: 14px; cursor: pointer; color: #FFFFFF;
+    }
+    .ov-menu { background: #334155; }
+    .ov-primary { background: linear-gradient(135deg, #E11D48, #F59E0B); }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <section id="stage-screen">
+      <header class="hud-bar">
+        <div></div>
+        <div class="stage-badge"><div style="font-size:15px;font-weight:900">Select Stage</div></div>
+        <button id="btn-sound-menu" class="icon-btn" type="button" aria-label="Toggle Sound">🔊</button>
+      </header>
+      <div class="brand-title">
+        <h1>JAZZ PRISM BREAKER</h1>
+        <p>Shatter every crystal prism • 40 Stages</p>
+      </div>
+      <div id="stage-grid"></div>
+      <footer class="pager">
+        <button id="btn-prev-page" class="pager-btn" type="button">◀</button>
+        <div id="page-dots"></div>
+        <button id="btn-next-page" class="pager-btn" type="button">▶</button>
+      </footer>
+    </section>
+
+    <section id="play-screen" hidden>
+      <header class="hud-bar">
+        <button id="btn-back-stages" class="icon-btn" type="button" aria-label="Stages">≡</button>
+        <div class="stage-badge">
+          <div id="stage-label">Stage 1</div>
+          <div id="score-label">Score: 0</div>
+        </div>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle Sound">🔊</button>
+      </header>
+      <div class="canvas-wrap">
+        <canvas id="game-canvas"></canvas>
+      </div>
+      <div id="end-overlay" hidden>
+        <div class="overlay-card">
+          <h2 id="overlay-title">GAME OVER</h2>
+          <div id="overlay-score">Score: 0</div>
+          <div class="overlay-actions">
+            <button id="btn-overlay-menu" class="ov-btn ov-menu" type="button">Stages</button>
+            <button id="btn-overlay-action" class="ov-btn ov-primary" type="button">Retry ↻</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
