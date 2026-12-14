@@ -1,3 +1,12 @@
 {
-  "models": []
+  "models": [
+    "suv",
+    "van",
+    "Bus",
+    "character-male-a",
+    "character-female-a",
+    "tree-large",
+    "tree-small",
+    "fence"
+  ]
 }

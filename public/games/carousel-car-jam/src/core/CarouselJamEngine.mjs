@@ -6,7 +6,7 @@
  * - Front Boarding Zone matching parked bay vehicles
  * - Strict Mission Failed deadlock detection + SHUFFLE / EXTRA BAY / VIP power-ups
  */
-import { COLORS, LOT_SIZE, getLevelConfig } from "./Levels.mjs";
+import { COLORS, LOT_COLS, LOT_ROWS, getLevelConfig } from "./Levels.mjs";
 
 export const CAROUSEL_SLOTS = 12;
 // Slot angles in radians: 0 is bottom-front (+Z facing bays), PI is top, -PI/2 is Left Gate, +PI/2 is Right Gate
@@ -33,7 +33,7 @@ export class CarouselJamEngine {
     this.rightQueue = [];
     this.carousel = []; // { id, color, angle }
     this.nextPid = 1;
-    this.rotationSpeed = 0.78; // rad/s
+    this.rotationSpeed = 0.42; // Calm natural walking pace (rad/s)
     this.feedTimer = 0;
     this.status = "playing"; // "playing" | "victory" | "failed"
     this.failReason = "";
@@ -49,28 +49,10 @@ export class CarouselJamEngine {
     this.leftQueue = cfg.leftQueue;
     this.rightQueue = cfg.rightQueue;
     this.carousel = [];
-    this.feedTimer = 0;
+    this.feedTimer = 0.45; // Start empty; first passengers walk in right away one by one
     this.status = "playing";
     this.failReason = "";
     this.vipMode = false;
-
-    // Seed initial 6 passengers on the circle from both Left & Right gates
-    for (let i = 0; i < 3; i++) {
-      if (this.leftQueue.length) {
-        this.carousel.push({
-          id: this.nextPid++,
-          color: this.leftQueue.shift(),
-          angle: -Math.PI * 0.5 + i * 0.45,
-        });
-      }
-      if (this.rightQueue.length) {
-        this.carousel.push({
-          id: this.nextPid++,
-          color: this.rightQueue.shift(),
-          angle: Math.PI * 0.5 + i * 0.45,
-        });
-      }
-    }
 
     this._evaluateStatus();
     return cfg;
@@ -95,7 +77,7 @@ export class CarouselJamEngine {
     while (true) {
       stepR += dr;
       stepC += dc;
-      if (stepR < 0 || stepR >= LOT_SIZE || stepC < 0 || stepC >= LOT_SIZE) {
+      if (stepR < 0 || stepR >= LOT_ROWS || stepC < 0 || stepC >= LOT_COLS) {
         return true; // Clear path out of the lot!
       }
       if (occupied.has(`${stepR},${stepC}`)) {
@@ -148,9 +130,9 @@ export class CarouselJamEngine {
       p.angle = normalizeAngle(p.angle + this.rotationSpeed * dt);
     }
 
-    // Feed new passengers from Left (-PI/2) and Right (+PI/2) gates
+    // Feed new passengers one-by-one from Left (-PI/2) and Right (+PI/2) Metro Gates
     this.feedTimer += dt;
-    if (this.feedTimer >= 0.65 && this.carousel.length < CAROUSEL_SLOTS) {
+    if (this.feedTimer >= 0.72 && this.carousel.length < CAROUSEL_SLOTS) {
       this.feedTimer = 0;
       const canSpawnNear = (targetAngle) =>
         this.carousel.every((p) => Math.abs(normalizeAngle(p.angle - targetAngle)) > 0.42);
@@ -202,7 +184,7 @@ export class CarouselJamEngine {
 
       if (v.seatsFilled >= v.capacity) {
         this.bayVehicles[targetBay] = null;
-        this.coins += v.type === "van" ? 60 : 40;
+        this.coins += v.type === "bus" ? 80 : v.type === "van" ? 60 : 40;
         departed.push({ vehicle: v, bayIdx: targetBay });
       }
     }

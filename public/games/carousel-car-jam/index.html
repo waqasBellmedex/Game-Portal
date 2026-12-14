@@ -41,7 +41,12 @@
     .coin-pill {
       background: rgba(15, 23, 42, 0.88); border: 2px solid #facc15;
       color: #fef08a; border-radius: 999px; padding: 5px 12px;
-      font-size: 13px; font-weight: 900;
+      font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .coin-dot {
+      width: 14px; height: 14px; border-radius: 50%; display: inline-block;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #ca8a04);
+      border: 1.5px solid #fffbeb;
     }
     .level-pill {
       background: linear-gradient(180deg, #38bdf8, #0284c7);
@@ -100,7 +105,7 @@
 <body>
   <div id="portrait-stage">
     <div class="top-bar">
-      <div class="coin-pill">🪙 <span id="hud-coins">150</span></div>
+      <div class="coin-pill"><span class="coin-dot"></span><span id="hud-coins">150</span></div>
       <div class="level-pill" id="hud-level">LEVEL 1</div>
       <div class="top-actions">
         <button id="btn-mute" class="icon-btn" title="Sound">🔊</button>
@@ -115,9 +120,9 @@
     </div>
 
     <div class="power-bar">
-      <button class="pwr-btn pwr-shuffle" id="btn-shuffle">SHUFFLE<span class="pwr-cost">30 🪙</span></button>
-      <button class="pwr-btn pwr-bay" id="btn-extrabay">EXTRA BAY<span class="pwr-cost">50 🪙</span></button>
-      <button class="pwr-btn pwr-vip" id="btn-vip">VIP PULL<span class="pwr-cost">40 🪙</span></button>
+      <button class="pwr-btn pwr-shuffle" id="btn-shuffle">SHUFFLE<span class="pwr-cost">30 COINS</span></button>
+      <button class="pwr-btn pwr-bay" id="btn-extrabay">EXTRA BAY<span class="pwr-cost">50 COINS</span></button>
+      <button class="pwr-btn pwr-vip" id="btn-vip">VIP PULL<span class="pwr-cost">40 COINS</span></button>
     </div>
 
     <div id="end-overlay">

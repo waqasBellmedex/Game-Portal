@@ -16,41 +16,43 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-# Jazz GamePortal — Agent & Engineering Rules
+# Jazz GamePortal — Senior Engineering & 6-Phase Agent Rules
 
 ## 1. Communication Rules (Strict)
 - **Be brief and to the point.** Use short bullet points. No walls of text or filler.
-- Only explain what was asked or what directly blocks the current step.
-- Link referenced files with `file:///` markdown links.
+- Link every referenced file with clickable `file:///` markdown links.
+- Never claim a test, screenshot, or visual fix passed unless directly observed after the final edit.
 
-## 2. Phased Workflow
-- **Work strictly one phase at a time.** Never build or modify code for future phases unless explicitly instructed.
-- Confirm scope before starting a phase; keep every phase testable on mobile and desktop browsers.
-- Reference [SPEC.md](file:///e:/Projects/Jazz-GamePortal/SPEC.md) for schemas, contracts, and phase deliverables.
+## 2. Hard-Stop 6-Phase Workflow (Zero Skipping, Zero Placeholders)
+Work **strictly one phase at a time**. Never start a phase until the previous phase's **Blocking Gate** is satisfied.
 
-## 3. Agent Roles
-- **Architect:** Enforces folder structure, `SPEC.md` contracts, zero hardcoding, and swappable provider interfaces.
-- **Frontend Engineer:** Builds mobile-first dark/gold arcade UI, responsive stage + sidebar player, and fullscreen `<iframe>` game runner.
-- **Backend / Integration Engineer:** Implements auth/billing adapters (Mock -> Jazz DCB/OTP) behind unified interfaces.
-- **Game Curator / QA:** Verifies every game is MIT/Apache/CC0 or commercially licensed, ad-free, visually polished, touch-ready, mobile-scaled, and self-hosted.
+- **Phase 1 — Concept, GDD & Edge Cases (`e:\GameDocs\games\<slug>\GDD.md`)**
+  - Define core loop, progression, win/fail conditions, and **all edge cases** (deadlocks, empty states, bounds, corrupt saves).
+  - **GATE 1:** STOP and get explicit user **"Approved"** on the Phase 1 summary.
+- **Phase 2 — Visual Quality Target (`imagen` / Reference)**
+  - Generate 9:16 mobile concept art matching the exact target look (camera, lighting, palette, HUD, zero ads).
+  - **GATE 2:** STOP and get explicit user **"Approved"** on the visual concept.
+- **Phase 3 — 3D Asset Creation (`Meshy / Tripo3D / Fab / Mixamo / Blender`)**
+  - Give the user the exact `.glb` asset list, prompts, and target folder (`public/games/<slug>/assets/models/`).
+  - If Blender CLI is available, run Python scripts to normalize scale, pivot, orientation, and Draco compression.
+  - **GATE 3 (HARD STOP):** Verify actual `.glb` files exist on disk in `public/games/<slug>/assets/models/`. **NEVER build box/cylinder placeholder fallbacks or skip to Phase 4 without user-approved assets.**
+- **Phase 4 — Game Development (`src/core/` + `src/presentation/`)**
+  - Build pure decoupled Core (`src/core/`, zero DOM/Three imports) + `node --test` unit suite covering all Phase 1 edge cases.
+  - Build 3D presentation (`GLTFLoader` + PBR lighting/shadows + `AnimationMixer` + procedural WebAudio + `PortalBridge`).
+  - **GATE 4:** All `node --test`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` checks exit `0`.
+- **Phase 5 — Graphics, Performance & Live QA**
+  - Run live browser QA at `360×640` (mobile portrait) and `1280×800` (desktop portal iframe) with `0` console/HTTP errors.
+  - Inspect screenshots directly and **show live screenshots to the user**.
+  - **GATE 5:** STOP and get user approval on the live visual/playable build before pushing.
+- **Phase 6 — Portal Integration & Release**
+  - Register in `src/data/games.json`, build standalone `Builds/<Slug>_Release.zip` (with bundled vendor libs), commit, and push to `origin/main`.
 
-## 4. Senior Engineering Standards (Mandatory)
-- **Zero Hardcoding (Dynamic & Config-Driven):**
-  - Never hardcode game lists, categories, pricing, telco copy, brand colors/strings, or API URLs in components.
-  - Drive catalog & categories dynamically from `src/data/games.json` behind `GameCatalogProvider` (ready to swap/merge B2B feeds later).
-  - Drive branding, currency, plan price, and feature flags from `src/config/portal.config.ts` and `.env.local`.
-- **Extensible Architecture (Interfaces & Adapters):**
-  - **Billing/Auth Adapter (`SubscriptionProvider`):** UI calls one unified service (`requestOtp`, `verifyOtp`, `getStatus`, `unsubscribe`). Phase 2 uses `MockJazzAdapter`; Phase 3 swaps in `JazzDcbAdapter` via config without touching UI.
-  - **Catalog Adapter (`GameCatalogProvider`):** Phase 1 reads local `games.json`; future phases can plug in remote CDN or B2B feeds (e.g., GamePix/Playgama/MarketJS) with zero UI changes.
-  - **Game Bridge (`postMessage`):** Standardized origin-verified events (`GAME_READY`, `GAME_SCORE`, `GAME_OVER`).
-- **Code Quality & Maintainability:**
-  - Single-responsibility modules and small, pure components; extract shared helpers instead of duplicating logic.
-  - Strict TypeScript (`strict: true`, no `any`, shared domain types in `src/types/`).
-  - Validate external/config inputs at boundaries with Zod (`games.json`, bridge payloads, API inputs).
-  - Keep all secrets and carrier credentials in `.env.local` (never committed).
+## 3. Senior Engineering & Product Technical Manager Standards
+- **Zero Hardcoding:** Drive catalog from `src/data/games.json`, portal settings from `src/config/portal.config.ts`, and game levels/balance from `data/*.json` validated with Zod or strict schema loaders.
+- **Clean Architecture & Storage:**
+  - `public/games/<slug>/`: 100% self-contained playable game (runtime `.glb`, textures, audio, `src/`, `tests/`, `thumb.svg`).
+  - `public/vendor/`: shared engine libraries (Three.js / GLTFLoader / PlayCanvas).
+  - `e:\GameDocs\games\<slug>\`: GDDs, approved concept art, and raw `.blend` working files (never shipped in `public/`).
+- **Code Quality:** Strict TypeScript (`strict: true`, no `any`), single-responsibility modules, no duplicated logic, origin-verified `PortalBridge` (`GAME_READY`, `GAME_SCORE`, `GAME_OVER`).
+- **Mobile & Telco Compliance:** Touch-first controls, `100dvh` responsive `9:16` or `auto-fit` stage, ad-free, fast 4G load budgets.
 
-## 5. Game Bundle & Telco Compliance Rules
-- **Self-Hosted & Clean:** Games live in `public/games/<slug>/index.html` with zero external ads, trackers, or outbound links.
-- **Visual & Playability Quality:** Reject barebones rectangle-only starter scripts. Every game must have real sprite assets, 3D WebGL, or stylized UI, proper responsive scaling (no clipped canvas), and mobile touch support.
-- **Mobile-First:** Must support touch events, `100dvh` viewport scaling, and declare `portrait` / `landscape` / `any` orientation in `games.json`.
-- **PTA / Jazz Compliance:** Always keep transparent tax-inclusive pricing display, Terms, Privacy Policy, and 1-click Unsubscribe flow decoupled in config/UI.

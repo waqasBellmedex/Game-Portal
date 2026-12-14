@@ -112,7 +112,13 @@ function boot() {
     }
 
     sfx.playDrive();
-    if (res.boarded?.departed?.length) sfx.playDepart();
+    scene3d.animateCarToBay(res.vehicle, res.bayIdx, engine.openBays);
+    if (res.boarded?.departed?.length) {
+      sfx.playDepart();
+      for (const dep of res.boarded.departed) {
+        scene3d.animateCarDepart(dep.vehicle, dep.bayIdx, engine.openBays);
+      }
+    }
     syncHud();
     checkEndState();
   });
@@ -185,6 +191,9 @@ function boot() {
       if (tickRes.boarded.length) sfx.playBoard();
       if (tickRes.departed.length) {
         sfx.playDepart();
+        for (const dep of tickRes.departed) {
+          scene3d.animateCarDepart(dep.vehicle, dep.bayIdx, engine.openBays);
+        }
         portal.reportScore(engine.coins);
         syncHud();
       }

@@ -72,3 +72,19 @@ test("Mission Failed triggers ONLY when 0 spare bays remain AND no passenger mat
   assert.equal(eng.tapVehicle("v2").ok, true);
   assert.equal(eng.status, "failed");
 });
+
+test("All levels have zero overlapping lot vehicle cells", () => {
+  for (let lvl = 1; lvl <= 6; lvl++) {
+    const eng = new CarouselJamEngine({ rng: () => 0.3 });
+    eng.startLevel(lvl);
+    const seen = new Set();
+    for (const v of eng.lotVehicles) {
+      for (const [r, c] of v.cells) {
+        assert.equal(r >= 0 && r < 6 && c >= 0 && c < 8, true, `Level ${lvl} OOB at ${r},${c}`);
+        const k = `${r},${c}`;
+        assert.equal(seen.has(k), false, `Level ${lvl} overlap at ${k}`);
+        seen.add(k);
+      }
+    }
+  }
+});
