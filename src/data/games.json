@@ -1,5 +1,21 @@
 [
   {
+    "slug": "helix-drop-3d",
+    "title": "Helix Drop 3D",
+    "description": "Spin the 3D neon-glass helix tower to drop the bouncing ball through gaps and charge Fireball mode to smash danger platforms!",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/helix-drop-3d/thumb.svg",
+    "entryUrl": "/games/helix-drop-3d/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag left/right (or A/D Arrows) to rotate the 3D helix tower",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "jazz-prism-breaker",
     "title": "Jazz Prism Breaker",
     "description": "Shatter cut-crystal glass prisms with a plasma comet ball across 40 neon arcade stages!",
