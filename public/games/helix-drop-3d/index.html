@@ -83,10 +83,40 @@
       background: linear-gradient(135deg, #06B6D4, #3B82F6);
       box-shadow: 0 6px 18px rgba(6, 182, 212, 0.35);
     }
+    #loading-splash {
+      position: absolute; inset: 0; z-index: 40;
+      background: #070B14 url('./assets/loading.jpg') center/cover no-repeat;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding: 0 24px max(38px, env(safe-area-inset-bottom));
+      transition: opacity 320ms ease;
+    }
+    #loading-splash.fade-out { opacity: 0; pointer-events: none; }
+    .splash-bar-wrap {
+      width: 100%; max-width: 260px; height: 10px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.45);
+      overflow: hidden; box-shadow: 0 0 18px rgba(6, 182, 212, 0.35);
+    }
+    .splash-bar-fill {
+      height: 100%; width: 25%; border-radius: 999px;
+      background: linear-gradient(90deg, #06B6D4, #F59E0B, #38BDF8);
+      animation: splashLoad 1.1s ease-in-out infinite alternate;
+    }
+    .splash-label {
+      margin-top: 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em;
+      color: #E2E8F0; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+    @keyframes splashLoad {
+      0% { width: 20%; transform: translateX(0); }
+      100% { width: 75%; transform: translateX(34%); }
+    }
   </style>
 </head>
 <body>
   <main id="app">
+    <div id="loading-splash">
+      <div class="splash-bar-wrap"><div class="splash-bar-fill"></div></div>
+      <div class="splash-label">LOADING 3D TOWER...</div>
+    </div>
     <div id="stage-3d"></div>
     <header class="top-hud">
       <div class="score-box">

@@ -33,6 +33,7 @@ async function boot() {
   const bridge = new PortalBridge();
 
   const els = {
+    splash: document.getElementById('loading-splash'),
     stage: document.getElementById('stage-3d'),
     levelPill: document.getElementById('level-pill'),
     scoreVal: document.getElementById('score-val'),
@@ -109,6 +110,14 @@ async function boot() {
 
   syncHud();
   bridge.ready();
+
+  // Smoothly transition from loading splash to live 3D tower
+  window.setTimeout(() => {
+    if (els.splash) {
+      els.splash.classList.add('fade-out');
+      window.setTimeout(() => els.splash.remove(), 340);
+    }
+  }, 750);
 }
 
 boot().catch((err) => {

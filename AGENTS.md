@@ -29,9 +29,12 @@ Work **strictly one phase at a time**. Never start a phase until the previous ph
 - **Phase 1 — Concept, GDD & Edge Cases (`e:\GameDocs\games\<slug>\GDD.md`)**
   - Define core loop, progression, win/fail conditions, and **all edge cases** (deadlocks, empty states, bounds, corrupt saves).
   - **GATE 1:** STOP and get explicit user **"Approved"** on the Phase 1 summary.
-- **Phase 2 — Visual Quality Target (`imagen` / Reference)**
-  - Generate 9:16 mobile concept art matching the exact target look (camera, lighting, palette, HUD, zero ads).
-  - **GATE 2:** STOP and get explicit user **"Approved"** on the visual concept.
+- **Phase 2 — Visual Quality Target, Card Icon & Loading Splash (`imagen` / Reference)**
+  - Generate and get approval for **3 visuals**:
+    1. **9:16 Gameplay Concept Art** matching the exact target look (camera, lighting, palette, HUD, zero ads).
+    2. **Portal Card Icon / Thumbnail** (`public/games/<slug>/thumb.jpg`) — attractive high-polish game icon for the portal catalog.
+    3. **9:16 Loading Splash Art** (`public/games/<slug>/assets/loading.jpg`) — shown with an animated progress bar while the game loads before jumping into gameplay.
+  - **GATE 2:** STOP and get explicit user **"Approved"** on the concept art, card icon, and loading splash image.
 - **Phase 3 — 3D Asset Creation (`Meshy / Tripo3D / Fab / Mixamo / Blender`)**
   - Give the user the exact `.glb` asset list, prompts, and target folder (`public/games/<slug>/assets/models/`).
   - If Blender CLI is available, run Python scripts to normalize scale, pivot, orientation, and Draco compression.
