@@ -59,3 +59,17 @@ Work **strictly one phase at a time**. Never start a phase until the previous ph
 - **Code Quality:** Strict TypeScript (`strict: true`, no `any`), single-responsibility modules, no duplicated logic, origin-verified `PortalBridge` (`GAME_READY`, `GAME_SCORE`, `GAME_OVER`).
 - **Mobile & Telco Compliance:** Touch-first controls, `100dvh` responsive `9:16` or `auto-fit` stage, ad-free, fast 4G load budgets.
 
+## 4. 3D Web Portal Asset & .GLB Pipeline Rules
+- **Pre-3D Pose & Studio Framing:** Characters must be generated in a clean **T-pose** or **A-pose** (limbs separated) on a solid plain white background with studio lighting and zero ground shadows or debris.
+- **Triangle & Texture Budgets (Web/Portal Target):**
+  - Hero / Player Characters: **5,000 – 12,000 triangles**
+  - Enemies / NPCs: **3,000 – 8,000 triangles**
+  - Props / Vehicles / Environment Pieces: **1,000 – 4,000 triangles**
+  - Max **1024×1024 (`1K`)** texture resolution (never 4K for web portal games); cap small props at `512px`, WebP/KTX2 preferred.
+- **`.GLB` Size & Compression:** Keep individual `.glb` files **under 1 MB** (`200–800 KB` ideal) and total initial game load under **10–15 MB**. Apply retopology + **Meshopt** (preferred for animated/skinned meshes) or **Draco** compression before exporting.
+- **Runtime Loading Hygiene:**
+  - Configure `GLTFLoader` with `MeshoptDecoder` (`public/vendor/three-0.159/libs/meshopt_decoder.module.js`) and/or `DRACOLoader` when loading compressed `.glb`s.
+  - Inspect `gltf.animations` clip names and node names before referencing them in code, with a safe fallback if a clip name is missing.
+  - Normalize imported model scale programmatically via bounding box and center pivot at base (`y = 0`).
+  - Traverse loaded `.glb` meshes (`scene.traverse`) to explicitly enable `castShadow = true` and `receiveShadow = true`.
+

@@ -1,5 +1,21 @@
 [
   {
+    "slug": "bolt-puzzle-3d",
+    "title": "Bolt & Nut Unscrew 3D",
+    "description": "Unscrew colored metallic hex bolts from overlapping 3D frosted-glass plates into matching toolboxes across 25 brain-teasing stages!",
+    "category": "Puzzle",
+    "thumbnail": "/games/bolt-puzzle-3d/thumb.jpg",
+    "entryUrl": "/games/bolt-puzzle-3d/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Tap unblocked colored bolts to unscrew them; drag gently to tilt and inspect layers",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "helix-drop-3d",
     "title": "Helix Drop 3D",
     "description": "Spin the 3D neon-glass helix tower to drop the bouncing ball through gaps and charge Fireball mode to smash danger platforms!",
