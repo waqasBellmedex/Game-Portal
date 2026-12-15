@@ -207,20 +207,36 @@ export class HelixScene3D {
 
   _spawnSplat(ringIndex, relAngle) {
     const rg = this.ringGroups[ringIndex];
-    if (!rg) return;
-    const geo = new THREE.CircleGeometry(0.32, 14);
+    const ring = this.engine.rings[ringIndex];
+    if (!rg || !ring) return;
+
+    const count = ring.sectors.length;
+    const span = TAU / count;
+    const idx = Math.floor((relAngle / TAU) * count) % count;
+    const sectorStart = idx * span;
+    const sectorEnd = (idx + 1) * span;
+    const margin = 0.14;
+
+    let clampedAngle = relAngle;
+    if (ring.sectors[(idx - 1 + count) % count] === 0 && clampedAngle < sectorStart + margin) {
+      clampedAngle = sectorStart + margin;
+    }
+    if (ring.sectors[(idx + 1) % count] === 0 && clampedAngle > sectorEnd - margin) {
+      clampedAngle = sectorEnd - margin;
+    }
+
+    const geo = new THREE.CircleGeometry(0.18, 14);
     geo.rotateX(-Math.PI / 2);
     const mat = new THREE.MeshBasicMaterial({
       color: this.engine.isFireball ? 0xf97316 : 0xfde047,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.9,
     });
     const splat = new THREE.Mesh(geo, mat);
-    // Position on top of ring at BALL_ORBIT_R along relAngle -> (sin(rel), cos(rel))
     splat.position.set(
-      Math.sin(relAngle) * BALL_ORBIT_R,
+      Math.sin(clampedAngle) * BALL_ORBIT_R,
       RING_HALF_THICK + 0.015,
-      Math.cos(relAngle) * BALL_ORBIT_R
+      Math.cos(clampedAngle) * BALL_ORBIT_R
     );
     rg.add(splat);
     this.splats.push(splat);
@@ -351,9 +367,31 @@ export class HelixScene3D {
         this.hooks.audio.playShatter();
       } else if (ev.type === 'lose') {
         hudDirty = true;
-        this.shake = 0.35;
+        this.shake = 0.45;
         this.ballMesh.visible = false;
-        this._spawnShatterShards(this.engine.ballY, '#E11D48', 14);
+        // Dramatic yellow ball crash shards + red impact burst at ball's exact world position
+        const crashGeo = new THREE.DodecahedronGeometry(0.14, 0);
+        const crashMat = new THREE.MeshPhysicalMaterial({
+          color: 0xfde047,
+          emissive: 0xf59e0b,
+          emissiveIntensity: 0.55,
+          roughness: 0.2,
+        });
+        for (let i = 0; i < 18; i++) {
+          const a = (TAU * i) / 18 + Math.random() * 0.3;
+          const m = new THREE.Mesh(crashGeo, crashMat);
+          m.position.set(0, this.engine.ballY, BALL_ORBIT_R);
+          m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+          this.scene.add(m);
+          this.shards.push({
+            mesh: m,
+            vx: Math.cos(a) * (2.5 + Math.random() * 4.5),
+            vy: 2.2 + Math.random() * 4.5,
+            vz: Math.sin(a) * (2.5 + Math.random() * 4.5),
+            vrot: (Math.random() - 0.5) * 16,
+            life: 1.05,
+          });
+        }
         this.hooks.audio.playLose();
         this.hooks.onLose();
       } else if (ev.type === 'win') {

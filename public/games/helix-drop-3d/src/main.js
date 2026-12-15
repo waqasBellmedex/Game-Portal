@@ -55,10 +55,13 @@ async function boot() {
     els.btnSound.textContent = engine.muted ? '🔇' : '🔊';
   };
 
+  let loseTimer = 0;
+
   const scene3D = new HelixScene3D(els.stage, engine, {
     audio,
     onHudUpdate: syncHud,
     onWin: () => {
+      clearTimeout(loseTimer);
       const nextLvl = engine.currentLevel.id < engine.levels.length ? engine.currentLevel.id + 1 : 1;
       writeSave({ ...engine.exportSave(), level: nextLvl });
       bridge.score(engine.score, engine.currentLevel.id);
@@ -69,17 +72,22 @@ async function boot() {
       els.overlay.hidden = false;
     },
     onLose: () => {
+      clearTimeout(loseTimer);
       writeSave(engine.exportSave());
       bridge.over(engine.score, engine.currentLevel.id);
       els.overlayTitle.textContent = 'SHATTERED!';
       els.overlayTitle.dataset.state = 'lose';
       els.overlaySub.textContent = `Score: ${engine.score} • Best: ${engine.bestScore}`;
       els.btnAction.textContent = 'Retry Level ↻';
-      els.overlay.hidden = false;
+      // Let the player clearly see the ball shatter into pieces before showing Game Over
+      loseTimer = window.setTimeout(() => {
+        els.overlay.hidden = false;
+      }, 900);
     },
   });
 
   els.btnAction.addEventListener('click', () => {
+    clearTimeout(loseTimer);
     if (engine.status === 'won') {
       const nextLvl = engine.currentLevel.id < engine.levels.length ? engine.currentLevel.id + 1 : 1;
       engine.loadLevel(nextLvl, nextLvl !== 1);
