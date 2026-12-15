@@ -178,9 +178,8 @@ export class HelixScene3D {
         // Align sector 0 to front (+Z = PI/2 in XY->XZ rotated shape)
         const angle = (s + 0.5) * sectorSpan;
         const mesh = new THREE.Mesh(sectorGeo, type === 2 ? dangerMat : safeMat);
-        // Because Extrude rotatedX(PI/2): local X=cos(a), Z=sin(a). World front is +Z (angle PI/2).
-        // Rotate Y so that local angle 0 maps to +Z when rel=0: rotation.y = -angle + PI/2 - sectorSpan*0.5
-        mesh.rotation.y = Math.PI / 2 - angle;
+        // local +X rotated by (angle - PI/2) around Y maps to (sin(angle), 0, cos(angle))
+        mesh.rotation.y = angle - Math.PI / 2;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         rg.add(mesh);
@@ -217,12 +216,11 @@ export class HelixScene3D {
       opacity: 0.88,
     });
     const splat = new THREE.Mesh(geo, mat);
-    // Position on top of ring at BALL_ORBIT_R along relAngle
-    const worldAngle = Math.PI / 2 - relAngle;
+    // Position on top of ring at BALL_ORBIT_R along relAngle -> (sin(rel), cos(rel))
     splat.position.set(
-      Math.cos(worldAngle) * BALL_ORBIT_R,
+      Math.sin(relAngle) * BALL_ORBIT_R,
       RING_HALF_THICK + 0.015,
-      Math.sin(worldAngle) * BALL_ORBIT_R
+      Math.cos(relAngle) * BALL_ORBIT_R
     );
     rg.add(splat);
     this.splats.push(splat);
@@ -405,8 +403,8 @@ export class HelixScene3D {
     const sx = (Math.random() - 0.5) * this.shake;
     const sy = (Math.random() - 0.5) * this.shake;
 
-    this.camera.position.set(sx, this.cameraY + sy, 8.6);
-    this.camera.lookAt(0, this.cameraY - 2.3, 0);
+    this.camera.position.set(sx, this.cameraY + 4.8 + sy, 11.2);
+    this.camera.lookAt(0, this.cameraY - 3.6, 0);
 
     // Update flying shards
     for (let i = this.shards.length - 1; i >= 0; i--) {
