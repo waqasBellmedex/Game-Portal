@@ -198,14 +198,13 @@ export class RangeScene3D {
     this.raycaster = new THREE.Raycaster();
 
     // Tactical laser beam & target dot (unlocked on 3-hit hat trick)
-    const beamGeo = new THREE.CylinderGeometry(0.005, 0.005, 1, 6);
+    const beamGeo = new THREE.CylinderGeometry(0.0018, 0.0018, 1, 6);
     beamGeo.rotateX(Math.PI / 2);
     beamGeo.translate(0, 0, 0.5);
     this.laserBeamMat = new THREE.MeshBasicMaterial({
       color: 0x22c55e,
       transparent: true,
-      opacity: 0.72,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.88,
       depthWrite: false,
     });
     this.laserBeam = new THREE.Mesh(beamGeo, this.laserBeamMat);
@@ -348,6 +347,15 @@ export class RangeScene3D {
     pistolRoot.rotation.z = 0.05;
     this.gunRig.add(pistolRoot);
     this.gunRig.position.set(0.11, -0.27, -0.56);
+    this.gunRig.updateMatrixWorld(true);
+    const pistolBox = new THREE.Box3().setFromObject(pistolRoot);
+    const invRig = new THREE.Matrix4().copy(this.gunRig.matrixWorld).invert();
+    pistolBox.applyMatrix4(invRig);
+    this.muzzleLocalPos = new THREE.Vector3(
+      (pistolBox.min.x + pistolBox.max.x) * 0.5,
+      pistolBox.min.y + (pistolBox.max.y - pistolBox.min.y) * 0.72,
+      pistolBox.min.z + 0.015
+    );
     this.templates.pistol = pistolRoot;
 
     const wheelRoot = wheelGltf.scene;
@@ -449,6 +457,7 @@ export class RangeScene3D {
     }
     this.targetMeshes.clear();
     this.wheelGroup = null;
+    this.railGroup = null;
     this.shards = [];
 
     const lvl = this.engine.currentLevel;
@@ -474,18 +483,19 @@ export class RangeScene3D {
       crateR.receiveShadow = true;
       this.roundGroup.add(shelf, crateL, crateR);
     } else if (lvl.mode === 'rails' || lvl.mode === 'master') {
+      this.railGroup = new THREE.Group();
       const railMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.72, roughness: 0.32 });
       const bracketMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.4 });
       const addOverheadTrack = (ty, tz) => {
         const track = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.11, 0.16), railMat);
         track.position.set(0, ty, tz);
-        this.roundGroup.add(track);
+        this.railGroup.add(track);
         // Vertical hanger struts up to ceiling rafters
         [-2.8, 2.8].forEach((sx) => {
           const h = Math.max(0.4, 4.9 - ty);
           const strut = new THREE.Mesh(new THREE.BoxGeometry(0.08, h, 0.08), bracketMat);
           strut.position.set(sx, ty + h / 2, tz);
-          this.roundGroup.add(strut);
+          this.railGroup.add(strut);
         });
       };
       if (lvl.mode === 'master') {
@@ -494,6 +504,7 @@ export class RangeScene3D {
         addOverheadTrack(2.65, -8.2);
         addOverheadTrack(3.55, -10.5);
       }
+      this.roundGroup.add(this.railGroup);
     }
 
     if (lvl.wheel && this.templates.wheel) {
@@ -795,6 +806,11 @@ export class RangeScene3D {
       }
     }
 
+    // Auto-hide empty front rail once all hanging rail bottles are broken
+    if (this.railGroup) {
+      this.railGroup.visible = this.engine.targets.some((t) => t.motion === 'rail' && !t.destroyed);
+    }
+
     // Tactical Laser Sight projection
     if (this.engine.laserTimer > 0 && this.engine.status === 'playing') {
       this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
@@ -804,14 +820,16 @@ export class RangeScene3D {
       if (hits.length > 0 && typeof hits[0].object.userData.targetId === 'number') {
         endPt = hits[0].point.clone();
         const t = this.engine.targets.find((item) => item.id === hits[0].object.userData.targetId);
-        colorHex = t && t.kind === 'danger' ? 0xef4444 : 0x4ade80;
+        colorHex = t && t.kind === 'danger' ? 0xef4444 : 0x22c55e;
       } else {
         endPt = this.raycaster.ray.origin
           .clone()
           .add(this.raycaster.ray.direction.clone().multiplyScalar(11.5));
-        colorHex = 0x38bdf8;
+        colorHex = 0x22c55e;
       }
-      const startPt = this.gunRig.localToWorld(new THREE.Vector3(-0.02, 0.04, -0.22));
+      const startPt = this.gunRig.localToWorld(
+        (this.muzzleLocalPos || new THREE.Vector3(0, 0.12, -0.18)).clone()
+      );
       this.laserBeamMat.color.setHex(colorHex);
       this.laserDotMat.color.setHex(colorHex);
       this.laserBeam.position.copy(startPt);
