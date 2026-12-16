@@ -1,0 +1,2176 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": 1,
+      "mode": "shelves",
+      "magSize": 6,
+      "reserveAmmo": 6,
+      "wheel": null,
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": -1.9,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "static",
+          "x": -0.95,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 2,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": 0,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "static",
+          "x": 0.95,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": 1.9,
+          "y": 1.45,
+          "z": -8.5
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "mode": "shelves",
+      "magSize": 6,
+      "reserveAmmo": 6,
+      "wheel": null,
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": -1.9,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "static",
+          "x": -1.14,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 2,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": -0.38,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "static",
+          "x": 0.38,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": 1.14,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "static",
+          "x": 1.9,
+          "y": 1.45,
+          "z": -8.5
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "mode": "shelves",
+      "magSize": 6,
+      "reserveAmmo": 6,
+      "wheel": null,
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": -1.9,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "static",
+          "x": -1.27,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 2,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": -0.63,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "static",
+          "x": 0,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": 0.63,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "static",
+          "x": 1.27,
+          "y": 1.45,
+          "z": -8.5
+        },
+        {
+          "id": 6,
+          "kind": "green",
+          "hp": 1,
+          "motion": "static",
+          "x": 1.9,
+          "y": 1.45,
+          "z": -8.5
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "mode": "rails",
+      "magSize": 7,
+      "reserveAmmo": 7,
+      "wheel": null,
+      "targets": [
+        {
+          "id": 0,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "rail",
+          "x": -2.2,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.1,
+          "rangeX": 2.35
+        },
+        {
+          "id": 1,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.32,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.1,
+          "rangeX": 2.35
+        },
+        {
+          "id": 2,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": -0.44,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.1,
+          "rangeX": 2.35
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0.44,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.1,
+          "rangeX": 2.35
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.32,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.1,
+          "rangeX": 2.35
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": 2.2,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.1,
+          "rangeX": 2.35
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "mode": "rails",
+      "magSize": 7,
+      "reserveAmmo": 7,
+      "wheel": null,
+      "targets": [
+        {
+          "id": 0,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "rail",
+          "x": -2.2,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.35,
+          "rangeX": 2.35
+        },
+        {
+          "id": 1,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.47,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.35,
+          "rangeX": 2.35
+        },
+        {
+          "id": 2,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": -0.73,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.35,
+          "rangeX": 2.35
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.35,
+          "rangeX": 2.35
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0.73,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.35,
+          "rangeX": 2.35
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.47,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.35,
+          "rangeX": 2.35
+        },
+        {
+          "id": 6,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 2.2,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.35,
+          "rangeX": 2.35
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "mode": "rails",
+      "magSize": 7,
+      "reserveAmmo": 7,
+      "wheel": null,
+      "targets": [
+        {
+          "id": 0,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "rail",
+          "x": -2.2,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.6,
+          "rangeX": 2.35
+        },
+        {
+          "id": 1,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.57,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.6,
+          "rangeX": 2.35
+        },
+        {
+          "id": 2,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": -0.94,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.6,
+          "rangeX": 2.35
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": -0.31,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.6,
+          "rangeX": 2.35
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0.31,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.6,
+          "rangeX": 2.35
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0.94,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.6,
+          "rangeX": 2.35
+        },
+        {
+          "id": 6,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.57,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.6,
+          "rangeX": 2.35
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": 2.2,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.6,
+          "rangeX": 2.35
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "mode": "rails",
+      "magSize": 7,
+      "reserveAmmo": 7,
+      "wheel": null,
+      "targets": [
+        {
+          "id": 0,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "rail",
+          "x": -2.2,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.85,
+          "rangeX": 2.35
+        },
+        {
+          "id": 1,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.65,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.85,
+          "rangeX": 2.35
+        },
+        {
+          "id": 2,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.1,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.85,
+          "rangeX": 2.35
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": -0.55,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.85,
+          "rangeX": 2.35
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.85,
+          "rangeX": 2.35
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0.55,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.85,
+          "rangeX": 2.35
+        },
+        {
+          "id": 6,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.1,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.85,
+          "rangeX": 2.35
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.65,
+          "y": 2.35,
+          "z": -10.5,
+          "speed": -1.85,
+          "rangeX": 2.35
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 2.2,
+          "y": 1.25,
+          "z": -8.2,
+          "speed": 1.85,
+          "rangeX": 2.35
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "mode": "wheel",
+      "magSize": 8,
+      "reserveAmmo": 8,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -9.2,
+        "radius": 1.18,
+        "spinSpeed": 0.65,
+        "reverseEverySec": 0
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -9.2
+        },
+        {
+          "id": 1,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.0472,
+          "wheelRadius": 1.18,
+          "x": 0.59,
+          "y": 3.54,
+          "z": -9.2
+        },
+        {
+          "id": 2,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.0944,
+          "wheelRadius": 1.18,
+          "x": -0.59,
+          "y": 3.54,
+          "z": -9.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -9.2
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.1888,
+          "wheelRadius": 1.18,
+          "x": -0.59,
+          "y": 1.5,
+          "z": -9.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.236,
+          "wheelRadius": 1.18,
+          "x": 0.59,
+          "y": 1.5,
+          "z": -9.2
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "mode": "wheel",
+      "magSize": 8,
+      "reserveAmmo": 8,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -9.2,
+        "radius": 1.18,
+        "spinSpeed": -0.83,
+        "reverseEverySec": 0
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -9.2
+        },
+        {
+          "id": 1,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.8976,
+          "wheelRadius": 1.18,
+          "x": 0.74,
+          "y": 3.44,
+          "z": -9.2
+        },
+        {
+          "id": 2,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.7952,
+          "wheelRadius": 1.18,
+          "x": -0.26,
+          "y": 3.67,
+          "z": -9.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.6928,
+          "wheelRadius": 1.18,
+          "x": -1.06,
+          "y": 3.03,
+          "z": -9.2
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.5904,
+          "wheelRadius": 1.18,
+          "x": -1.06,
+          "y": 2.01,
+          "z": -9.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.488,
+          "wheelRadius": 1.18,
+          "x": -0.26,
+          "y": 1.37,
+          "z": -9.2
+        },
+        {
+          "id": 6,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.3856,
+          "wheelRadius": 1.18,
+          "x": 0.74,
+          "y": 1.6,
+          "z": -9.2
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "mode": "wheel",
+      "magSize": 8,
+      "reserveAmmo": 8,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -9.2,
+        "radius": 1.18,
+        "spinSpeed": 1.01,
+        "reverseEverySec": 0
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -9.2
+        },
+        {
+          "id": 1,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.7854,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 3.35,
+          "z": -9.2
+        },
+        {
+          "id": 2,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.5708,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 3.7,
+          "z": -9.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.3562,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 3.35,
+          "z": -9.2
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -9.2
+        },
+        {
+          "id": 5,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.927,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 1.69,
+          "z": -9.2
+        },
+        {
+          "id": 6,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.7124,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 1.34,
+          "z": -9.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.4978,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 1.69,
+          "z": -9.2
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "mode": "wheel",
+      "magSize": 8,
+      "reserveAmmo": 8,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -9.2,
+        "radius": 1.18,
+        "spinSpeed": -1.19,
+        "reverseEverySec": 4.5
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -9.2
+        },
+        {
+          "id": 1,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.6981,
+          "wheelRadius": 1.18,
+          "x": 0.9,
+          "y": 3.28,
+          "z": -9.2
+        },
+        {
+          "id": 2,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.3963,
+          "wheelRadius": 1.18,
+          "x": 0.2,
+          "y": 3.68,
+          "z": -9.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.0944,
+          "wheelRadius": 1.18,
+          "x": -0.59,
+          "y": 3.54,
+          "z": -9.2
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.7925,
+          "wheelRadius": 1.18,
+          "x": -1.11,
+          "y": 2.92,
+          "z": -9.2
+        },
+        {
+          "id": 5,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.4907,
+          "wheelRadius": 1.18,
+          "x": -1.11,
+          "y": 2.12,
+          "z": -9.2
+        },
+        {
+          "id": 6,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.1888,
+          "wheelRadius": 1.18,
+          "x": -0.59,
+          "y": 1.5,
+          "z": -9.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.8869,
+          "wheelRadius": 1.18,
+          "x": 0.2,
+          "y": 1.36,
+          "z": -9.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.5851,
+          "wheelRadius": 1.18,
+          "x": 0.9,
+          "y": 1.76,
+          "z": -9.2
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "mode": "wheel",
+      "magSize": 8,
+      "reserveAmmo": 8,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -9.2,
+        "radius": 1.18,
+        "spinSpeed": 1.37,
+        "reverseEverySec": 4.5
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -9.2
+        },
+        {
+          "id": 1,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.6283,
+          "wheelRadius": 1.18,
+          "x": 0.95,
+          "y": 3.21,
+          "z": -9.2
+        },
+        {
+          "id": 2,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.2566,
+          "wheelRadius": 1.18,
+          "x": 0.36,
+          "y": 3.64,
+          "z": -9.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.885,
+          "wheelRadius": 1.18,
+          "x": -0.36,
+          "y": 3.64,
+          "z": -9.2
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.5133,
+          "wheelRadius": 1.18,
+          "x": -0.95,
+          "y": 3.21,
+          "z": -9.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -9.2
+        },
+        {
+          "id": 6,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.7699,
+          "wheelRadius": 1.18,
+          "x": -0.95,
+          "y": 1.83,
+          "z": -9.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.3982,
+          "wheelRadius": 1.18,
+          "x": -0.36,
+          "y": 1.4,
+          "z": -9.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.0265,
+          "wheelRadius": 1.18,
+          "x": 0.36,
+          "y": 1.4,
+          "z": -9.2
+        },
+        {
+          "id": 9,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.6549,
+          "wheelRadius": 1.18,
+          "x": 0.95,
+          "y": 1.83,
+          "z": -9.2
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "mode": "master",
+      "magSize": 8,
+      "reserveAmmo": 10,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -10.2,
+        "radius": 1.18,
+        "spinSpeed": -0.95,
+        "reverseEverySec": 3.8
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.7854,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 2,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.5708,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 3.7,
+          "z": -10.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.3562,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.927,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 6,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.7124,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 1.34,
+          "z": -10.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.4978,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.4,
+          "rangeX": 2.3
+        },
+        {
+          "id": 9,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": -1.4,
+          "rangeX": 2.3
+        },
+        {
+          "id": 10,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.4,
+          "rangeX": 2.3
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "mode": "master",
+      "magSize": 8,
+      "reserveAmmo": 10,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -10.2,
+        "radius": 1.18,
+        "spinSpeed": 1.07,
+        "reverseEverySec": 3.8
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.7854,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 2,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.5708,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 3.7,
+          "z": -10.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.3562,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 4,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.927,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 6,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.7124,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 1.34,
+          "z": -10.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.4978,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.52,
+          "rangeX": 2.3
+        },
+        {
+          "id": 9,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": -1.52,
+          "rangeX": 2.3
+        },
+        {
+          "id": 10,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.52,
+          "rangeX": 2.3
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "mode": "master",
+      "magSize": 8,
+      "reserveAmmo": 10,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -10.2,
+        "radius": 1.18,
+        "spinSpeed": -1.19,
+        "reverseEverySec": 3.8
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.7854,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 2,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.5708,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 3.7,
+          "z": -10.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.3562,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 4,
+          "kind": "armored",
+          "hp": 2,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.927,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 6,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.7124,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 1.34,
+          "z": -10.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.4978,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.64,
+          "rangeX": 2.3
+        },
+        {
+          "id": 9,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": -1.64,
+          "rangeX": 2.3
+        },
+        {
+          "id": 10,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.64,
+          "rangeX": 2.3
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "mode": "master",
+      "magSize": 8,
+      "reserveAmmo": 10,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -10.2,
+        "radius": 1.18,
+        "spinSpeed": 1.31,
+        "reverseEverySec": 3.8
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.7854,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 2,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.5708,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 3.7,
+          "z": -10.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.3562,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 4,
+          "kind": "armored",
+          "hp": 2,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.927,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 6,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.7124,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 1.34,
+          "z": -10.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.4978,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.7599999999999998,
+          "rangeX": 2.3
+        },
+        {
+          "id": 9,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": -1.7599999999999998,
+          "rangeX": 2.3
+        },
+        {
+          "id": 10,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.7599999999999998,
+          "rangeX": 2.3
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "mode": "master",
+      "magSize": 8,
+      "reserveAmmo": 10,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -10.2,
+        "radius": 1.18,
+        "spinSpeed": -1.43,
+        "reverseEverySec": 3.8
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.7854,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 2,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.5708,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 3.7,
+          "z": -10.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.3562,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 4,
+          "kind": "armored",
+          "hp": 2,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.927,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 6,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.7124,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 1.34,
+          "z": -10.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.4978,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.88,
+          "rangeX": 2.3
+        },
+        {
+          "id": 9,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": -1.88,
+          "rangeX": 2.3
+        },
+        {
+          "id": 10,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 1.88,
+          "rangeX": 2.3
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "mode": "master",
+      "magSize": 8,
+      "reserveAmmo": 10,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -10.2,
+        "radius": 1.18,
+        "spinSpeed": 1.55,
+        "reverseEverySec": 3.8
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.7854,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 2,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.5708,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 3.7,
+          "z": -10.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.3562,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 4,
+          "kind": "armored",
+          "hp": 2,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.927,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 6,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.7124,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 1.34,
+          "z": -10.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.4978,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 2,
+          "rangeX": 2.3
+        },
+        {
+          "id": 9,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": -2,
+          "rangeX": 2.3
+        },
+        {
+          "id": 10,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 2,
+          "rangeX": 2.3
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "mode": "master",
+      "magSize": 8,
+      "reserveAmmo": 10,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -10.2,
+        "radius": 1.18,
+        "spinSpeed": -1.67,
+        "reverseEverySec": 3.8
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.7854,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 2,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.5708,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 3.7,
+          "z": -10.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.3562,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 4,
+          "kind": "armored",
+          "hp": 2,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.927,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 6,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.7124,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 1.34,
+          "z": -10.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.4978,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 2.12,
+          "rangeX": 2.3
+        },
+        {
+          "id": 9,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": -2.12,
+          "rangeX": 2.3
+        },
+        {
+          "id": 10,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 2.12,
+          "rangeX": 2.3
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "mode": "master",
+      "magSize": 8,
+      "reserveAmmo": 10,
+      "wheel": {
+        "x": 0,
+        "y": 2.52,
+        "z": -10.2,
+        "radius": 1.18,
+        "spinSpeed": 1.79,
+        "reverseEverySec": 3.8
+      },
+      "targets": [
+        {
+          "id": 0,
+          "kind": "green",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0,
+          "wheelRadius": 1.18,
+          "x": 1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 1,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 0.7854,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 2,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 1.5708,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 3.7,
+          "z": -10.2
+        },
+        {
+          "id": 3,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 2.3562,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 3.35,
+          "z": -10.2
+        },
+        {
+          "id": 4,
+          "kind": "armored",
+          "hp": 2,
+          "motion": "wheel",
+          "wheelAngle": 3.1416,
+          "wheelRadius": 1.18,
+          "x": -1.18,
+          "y": 2.52,
+          "z": -10.2
+        },
+        {
+          "id": 5,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 3.927,
+          "wheelRadius": 1.18,
+          "x": -0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 6,
+          "kind": "danger",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 4.7124,
+          "wheelRadius": 1.18,
+          "x": 0,
+          "y": 1.34,
+          "z": -10.2
+        },
+        {
+          "id": 7,
+          "kind": "amber",
+          "hp": 1,
+          "motion": "wheel",
+          "wheelAngle": 5.4978,
+          "wheelRadius": 1.18,
+          "x": 0.83,
+          "y": 1.69,
+          "z": -10.2
+        },
+        {
+          "id": 8,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": -1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 2.2399999999999998,
+          "rangeX": 2.3
+        },
+        {
+          "id": 9,
+          "kind": "gold",
+          "hp": 1,
+          "motion": "rail",
+          "x": 0,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": -2.2399999999999998,
+          "rangeX": 2.3
+        },
+        {
+          "id": 10,
+          "kind": "green",
+          "hp": 1,
+          "motion": "rail",
+          "x": 1.8,
+          "y": 0.95,
+          "z": -7.4,
+          "speed": 2.2399999999999998,
+          "rangeX": 2.3
+        }
+      ]
+    }
+  ]
+}

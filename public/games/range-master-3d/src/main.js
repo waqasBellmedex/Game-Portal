@@ -1,0 +1,148 @@
+import { RangeEngine } from './core/RangeEngine.js';
+import { AudioEngine } from './presentation/AudioEngine.js';
+import { PortalBridge } from './presentation/PortalBridge.js';
+import { RangeScene3D } from './presentation/RangeScene3D.js';
+
+const STORAGE_KEY = 'jazz_range_master_3d_v1';
+
+function readSave() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSave(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+async function boot() {
+  const res = await fetch('./data/levels.json');
+  if (!res.ok) throw new Error(`Failed to load levels.json: HTTP ${res.status}`);
+  const data = await res.json();
+
+  const engine = new RangeEngine(data.levels, readSave());
+  const audio = new AudioEngine();
+  audio.muted = engine.muted;
+  const bridge = new PortalBridge();
+
+  const els = {
+    splash: document.getElementById('loading-splash'),
+    stage: document.getElementById('stage-3d'),
+    roundPill: document.getElementById('round-pill'),
+    scoreVal: document.getElementById('score-val'),
+    ammoVal: document.getElementById('ammo-val'),
+    targetsVal: document.getElementById('targets-val'),
+    btnSound: document.getElementById('btn-sound'),
+    btnReload: document.getElementById('btn-reload'),
+    btnFire: document.getElementById('btn-fire'),
+    overlay: document.getElementById('end-overlay'),
+    overlayTitle: document.getElementById('overlay-title'),
+    overlaySub: document.getElementById('overlay-sub'),
+    btnAction: document.getElementById('btn-action'),
+  };
+
+  let endTimer = 0;
+
+  const syncHud = () => {
+    els.roundPill.textContent = `ROUND ${engine.currentLevel.id}`;
+    els.scoreVal.textContent = `SCORE ${engine.score}`;
+    els.ammoVal.textContent =
+      engine.reloadTimer > 0
+        ? 'RELOADING...'
+        : `${engine.magAmmo}/${engine.reserveAmmo}`;
+    els.targetsVal.textContent = `Targets: ${engine.remainingRequiredTargets}`;
+    els.btnSound.textContent = engine.muted ? '🔇' : '🔊';
+    els.btnReload.disabled =
+      engine.status !== 'playing' ||
+      engine.reloadTimer > 0 ||
+      engine.magAmmo >= engine.currentLevel.magSize ||
+      engine.reserveAmmo <= 0;
+  };
+
+  const scene3D = new RangeScene3D(els.stage, engine, {
+    audio,
+    onHudUpdate: syncHud,
+    onWin: () => {
+      const nextRound =
+        engine.currentLevel.id < engine.levels.length ? engine.currentLevel.id + 1 : 1;
+      writeSave({ ...engine.exportSave(), round: nextRound });
+      bridge.score(engine.score, engine.currentLevel.id);
+      clearTimeout(endTimer);
+      endTimer = window.setTimeout(() => {
+        els.overlayTitle.textContent = 'ROUND CLEAR!';
+        els.overlayTitle.dataset.state = 'win';
+        els.overlaySub.textContent = `Score: ${engine.score} • Best: ${engine.bestScore}`;
+        els.btnAction.textContent = nextRound === 1 ? 'Play Again ▶' : `Round ${nextRound} ▶`;
+        els.overlay.hidden = false;
+      }, 650);
+    },
+    onLose: () => {
+      writeSave(engine.exportSave());
+      bridge.over(engine.score, engine.currentLevel.id);
+      clearTimeout(endTimer);
+      endTimer = window.setTimeout(() => {
+        els.overlayTitle.textContent =
+          engine.loseReason === 'danger_hit' ? 'HIT DANGER BOTTLE!' : 'OUT OF AMMO!';
+        els.overlayTitle.dataset.state = 'lose';
+        els.overlaySub.textContent = `Score: ${engine.score}`;
+        els.btnAction.textContent = 'Retry Round ↻';
+        els.overlay.hidden = false;
+      }, 550);
+    },
+  });
+
+  await scene3D.loadModels();
+
+  els.btnFire.addEventListener('click', () => {
+    scene3D.fireFromCrosshair();
+  });
+
+  els.btnReload.addEventListener('click', () => {
+    if (engine.manualReload()) {
+      audio.playReload();
+      syncHud();
+    }
+  });
+
+  els.btnAction.addEventListener('click', () => {
+    clearTimeout(endTimer);
+    els.overlay.hidden = true;
+    if (engine.status === 'won') {
+      const nextRound =
+        engine.currentLevel.id < engine.levels.length ? engine.currentLevel.id + 1 : 1;
+      engine.loadRound(nextRound, nextRound !== 1);
+    } else {
+      engine.loadRound(engine.currentLevel.id, false);
+    }
+    scene3D.rebuildRound();
+    syncHud();
+  });
+
+  els.btnSound.addEventListener('click', () => {
+    engine.muted = !engine.muted;
+    audio.muted = engine.muted;
+    writeSave(engine.exportSave());
+    syncHud();
+  });
+
+  syncHud();
+  bridge.ready();
+
+  window.setTimeout(() => {
+    if (els.splash) {
+      els.splash.classList.add('fade-out');
+      window.setTimeout(() => els.splash.remove(), 340);
+    }
+  }, 500);
+}
+
+boot().catch((err) => {
+  console.error('Range Master 3D boot failed:', err);
+});
