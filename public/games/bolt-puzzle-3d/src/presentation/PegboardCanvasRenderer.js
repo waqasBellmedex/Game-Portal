@@ -15,7 +15,7 @@ export class PegboardCanvasRenderer {
   /**
    * @param {HTMLCanvasElement} canvas
    * @param {import('../core/ScrewPhysicsEngine.js').ScrewPhysicsEngine} engine
-   * @param {{ audio: import('./AudioEngine.js').AudioEngine, onStateChange: () => void, onWin: () => void }} hooks
+   * @param {{ audio: import('./AudioEngine.js').AudioEngine, onStateChange: () => void, onWin: () => void, onLose: () => void }} hooks
    */
   constructor(canvas, engine, hooks) {
     this.canvas = canvas;
@@ -133,6 +133,9 @@ export class PegboardCanvasRenderer {
       } else if (ev.type === 'win') {
         this.hooks.audio.playWin();
         this.hooks.onWin();
+      } else if (ev.type === 'lose') {
+        this.hooks.audio.playLose();
+        this.hooks.onLose();
       }
     }
 

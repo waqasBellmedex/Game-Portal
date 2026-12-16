@@ -59,7 +59,8 @@ export class ScrewPhysicsEngine {
     this.extraHoleUsed = false;
     this.score = 0;
     this.elapsedSec = 0;
-    this.status = 'playing'; // 'playing' | 'won'
+    this.stuckTimer = 0;
+    this.status = 'playing'; // 'playing' | 'won' | 'lost'
 
     this.loadLevel(save.level);
   }
@@ -118,6 +119,7 @@ export class ScrewPhysicsEngine {
     this.extraHoleUsed = false;
     this.score = 0;
     this.elapsedSec = 0;
+    this.stuckTimer = 0;
     this.status = 'playing';
   }
 
@@ -158,13 +160,21 @@ export class ScrewPhysicsEngine {
   }
 
   undo() {
-    if (this.status !== 'playing' || this.undoStack.length === 0) return false;
+    if ((this.status !== 'playing' && this.status !== 'lost') || this.undoStack.length === 0) return false;
     const snap = this.undoStack.pop();
     this.holes = snap.holes;
     this.bars = snap.bars;
     this.score = snap.score;
     this.selectedHoleId = null;
+    this.stuckTimer = 0;
+    this.status = 'playing';
     return true;
+  }
+
+  hasValidMove() {
+    const hasScrew = this.holes.some((h) => h.screw !== null);
+    const hasOpenHole = this.holes.some((h) => h.screw === null && !this.isHoleBlocked(h.id));
+    return hasScrew && hasOpenHole;
   }
 
   addExtraHole() {
@@ -347,6 +357,23 @@ export class ScrewPhysicsEngine {
       this.status = 'won';
       this.coins += WIN_COIN_REWARD;
       events.push({ type: 'win' });
+      return events;
+    }
+
+    // Deadlock detection: if all unfallen bars have settled and 0 unblocked empty holes remain -> lost
+    const allSettled = this.bars.every(
+      (b) =>
+        b.fallen ||
+        (Math.abs(b.vx) < 12 && Math.abs(b.vy) < 12 && Math.abs(b.omega) < 0.2)
+    );
+    if (allSettled && !this.hasValidMove()) {
+      this.stuckTimer += clampedDt;
+      if (this.stuckTimer >= 0.45) {
+        this.status = 'lost';
+        events.push({ type: 'lose' });
+      }
+    } else {
+      this.stuckTimer = 0;
     }
 
     return events;

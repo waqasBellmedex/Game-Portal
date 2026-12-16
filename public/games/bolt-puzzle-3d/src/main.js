@@ -51,6 +51,7 @@ async function boot() {
     overlay: document.getElementById('end-overlay'),
     overlayTitle: document.getElementById('overlay-title'),
     overlaySub: document.getElementById('overlay-sub'),
+    btnOverlayUndo: document.getElementById('btn-overlay-undo'),
     btnOverlayAction: document.getElementById('btn-overlay-action'),
   };
 
@@ -72,8 +73,20 @@ async function boot() {
       const nextLvl = engine.currentLevel.id < engine.levels.length ? engine.currentLevel.id + 1 : 1;
       writeSave({ ...engine.exportSave(), level: nextLvl });
       els.overlayTitle.textContent = 'LEVEL CLEAR!';
+      els.overlayTitle.dataset.state = 'win';
       els.overlaySub.textContent = `Time: ${formatTime(engine.elapsedSec)} • +20 Coins`;
+      els.btnOverlayUndo.hidden = true;
       els.btnOverlayAction.textContent = nextLvl === 1 ? 'Play Again ▶' : `Level ${nextLvl} ▶`;
+      els.overlay.hidden = false;
+      syncUI();
+    },
+    onLose: () => {
+      bridge.over(engine.score, engine.currentLevel.id);
+      els.overlayTitle.textContent = 'NO MOVES LEFT!';
+      els.overlayTitle.dataset.state = 'lose';
+      els.overlaySub.textContent = 'All empty holes are blocked';
+      els.btnOverlayUndo.hidden = engine.undoStack.length === 0;
+      els.btnOverlayAction.textContent = 'Retry Level ↻';
       els.overlay.hidden = false;
       syncUI();
     },
@@ -103,10 +116,22 @@ async function boot() {
     syncUI();
   });
 
+  els.btnOverlayUndo.addEventListener('click', () => {
+    if (engine.undo()) {
+      els.overlay.hidden = true;
+      audio.playUnscrew();
+      syncUI();
+    }
+  });
+
   els.btnOverlayAction.addEventListener('click', () => {
     els.overlay.hidden = true;
-    const nextLvl = engine.currentLevel.id < engine.levels.length ? engine.currentLevel.id + 1 : 1;
-    engine.loadLevel(nextLvl);
+    if (engine.status === 'won') {
+      const nextLvl = engine.currentLevel.id < engine.levels.length ? engine.currentLevel.id + 1 : 1;
+      engine.loadLevel(nextLvl);
+    } else {
+      engine.loadLevel(engine.currentLevel.id);
+    }
     syncUI();
   });
 

@@ -88,4 +88,14 @@ test('Blocked empty hole under bar rejects placement; Undo restores state', () =
 
   const s = sanitizeSave(null, 15);
   assert.equal(s.level, 1);
+
+  // Deadlock detection: when settled and all empty holes are blocked -> status === 'lost'
+  const deadEngine = new ScrewPhysicsEngine([custom]);
+  let lost = false;
+  for (let i = 0; i < 40; i++) {
+    const evs = deadEngine.step(0.03);
+    if (evs.some((e) => e.type === 'lose')) lost = true;
+  }
+  assert.equal(lost, true);
+  assert.equal(deadEngine.status, 'lost');
 });
