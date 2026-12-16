@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "boardW": 300,
   "boardH": 380,
   "levels": [
@@ -135,13 +135,13 @@
         {
           "id": 5,
           "x": 75,
-          "y": 285,
+          "y": 295,
           "screw": null
         },
         {
           "id": 6,
           "x": 225,
-          "y": 285,
+          "y": 295,
           "screw": null
         }
       ],
@@ -230,7 +230,7 @@
         {
           "id": 5,
           "x": 150,
-          "y": 295,
+          "y": 300,
           "screw": null
         }
       ],
@@ -278,95 +278,71 @@
       "holes": [
         {
           "id": 0,
-          "x": 80,
-          "y": 75,
+          "x": 150,
+          "y": 60,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 1,
-          "x": 150,
-          "y": 75,
+          "x": 75,
+          "y": 145,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 2,
-          "x": 220,
-          "y": 75,
+          "x": 225,
+          "y": 145,
           "screw": {
-            "color": "gold"
+            "color": "silver"
           }
         },
         {
           "id": 3,
-          "x": 80,
-          "y": 155,
-          "screw": {
-            "color": "silver"
-          }
-        },
-        {
-          "id": 4,
           "x": 150,
-          "y": 155,
+          "y": 230,
           "screw": {
             "color": "gold"
           }
         },
         {
+          "id": 4,
+          "x": 75,
+          "y": 305,
+          "screw": null
+        },
+        {
           "id": 5,
-          "x": 220,
-          "y": 155,
-          "screw": {
-            "color": "silver"
-          }
-        },
-        {
-          "id": 6,
-          "x": 95,
-          "y": 245,
+          "x": 225,
+          "y": 305,
           "screw": null
-        },
-        {
-          "id": 7,
-          "x": 205,
-          "y": 245,
-          "screw": null
-        },
-        {
-          "id": 8,
-          "x": 150,
-          "y": 315,
-          "screw": {
-            "color": "silver"
-          }
         }
       ],
       "bars": [
         {
           "id": 0,
-          "color": "violet",
+          "color": "coral",
           "halfWidth": 16,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
-          "color": "coral",
+          "color": "blue",
           "halfWidth": 16,
           "pins": [
-            2,
-            4
+            0,
+            2
           ]
         },
         {
           "id": 2,
-          "color": "blue",
+          "color": "emerald",
           "halfWidth": 16,
           "pins": [
             1,
@@ -375,20 +351,20 @@
         },
         {
           "id": 3,
-          "color": "gold",
+          "color": "violet",
           "halfWidth": 16,
           "pins": [
-            1,
-            5
+            2,
+            3
           ]
         },
         {
           "id": 4,
-          "color": "emerald",
+          "color": "gold",
           "halfWidth": 16,
           "pins": [
-            3,
-            5
+            1,
+            2
           ]
         }
       ]
@@ -399,23 +375,23 @@
         {
           "id": 0,
           "x": 80,
-          "y": 75,
+          "y": 70,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 1,
-          "x": 150,
-          "y": 75,
+          "x": 220,
+          "y": 70,
           "screw": {
-            "color": "silver"
+            "color": "gold"
           }
         },
         {
           "id": 2,
-          "x": 220,
-          "y": 75,
+          "x": 150,
+          "y": 150,
           "screw": {
             "color": "gold"
           }
@@ -423,83 +399,67 @@
         {
           "id": 3,
           "x": 80,
-          "y": 155,
-          "screw": {
-            "color": "silver"
-          }
-        },
-        {
-          "id": 4,
-          "x": 150,
-          "y": 155,
+          "y": 230,
           "screw": {
             "color": "gold"
           }
         },
         {
-          "id": 5,
+          "id": 4,
           "x": 220,
-          "y": 155,
+          "y": 230,
           "screw": {
             "color": "silver"
           }
+        },
+        {
+          "id": 5,
+          "x": 75,
+          "y": 315,
+          "screw": null
         },
         {
           "id": 6,
-          "x": 95,
-          "y": 245,
-          "screw": null
-        },
-        {
-          "id": 7,
-          "x": 205,
-          "y": 245,
-          "screw": null
-        },
-        {
-          "id": 8,
-          "x": 150,
+          "x": 225,
           "y": 315,
-          "screw": {
-            "color": "silver"
-          }
+          "screw": null
         }
       ],
       "bars": [
         {
           "id": 0,
-          "color": "coral",
+          "color": "blue",
           "halfWidth": 16,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
-          "color": "blue",
+          "color": "coral",
           "halfWidth": 16,
           "pins": [
-            2,
-            4
+            0,
+            2
           ]
         },
         {
           "id": 2,
-          "color": "gold",
-          "halfWidth": 16,
-          "pins": [
-            1,
-            3
-          ]
-        },
-        {
-          "id": 3,
           "color": "emerald",
           "halfWidth": 16,
           "pins": [
             1,
-            5
+            2
+          ]
+        },
+        {
+          "id": 3,
+          "color": "gold",
+          "halfWidth": 16,
+          "pins": [
+            2,
+            3
           ]
         },
         {
@@ -507,8 +467,17 @@
           "color": "violet",
           "halfWidth": 16,
           "pins": [
+            2,
+            4
+          ]
+        },
+        {
+          "id": 5,
+          "color": "coral",
+          "halfWidth": 16,
+          "pins": [
             3,
-            5
+            4
           ]
         }
       ]
@@ -518,93 +487,80 @@
       "holes": [
         {
           "id": 0,
-          "x": 80,
-          "y": 75,
+          "x": 85,
+          "y": 65,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 1,
-          "x": 150,
-          "y": 75,
+          "x": 215,
+          "y": 65,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 2,
-          "x": 220,
-          "y": 75,
-          "screw": {
-            "color": "gold"
-          }
-        },
-        {
-          "id": 3,
-          "x": 80,
-          "y": 155,
+          "x": 85,
+          "y": 145,
           "screw": {
             "color": "silver"
           }
         },
         {
+          "id": 3,
+          "x": 215,
+          "y": 145,
+          "screw": {
+            "color": "gold"
+          }
+        },
+        {
           "id": 4,
-          "x": 150,
-          "y": 155,
+          "x": 85,
+          "y": 225,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 5,
-          "x": 220,
-          "y": 155,
+          "x": 215,
+          "y": 225,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 6,
-          "x": 95,
-          "y": 245,
+          "x": 150,
+          "y": 295,
           "screw": null
         },
         {
           "id": 7,
-          "x": 205,
-          "y": 245,
-          "screw": null
-        },
-        {
-          "id": 8,
           "x": 150,
-          "y": 315,
-          "screw": null
+          "y": 340,
+          "screw": {
+            "color": "silver"
+          }
         }
       ],
       "bars": [
         {
           "id": 0,
-          "color": "blue",
+          "color": "violet",
           "halfWidth": 16,
           "pins": [
             0,
-            4
+            2
           ]
         },
         {
           "id": 1,
-          "color": "gold",
-          "halfWidth": 16,
-          "pins": [
-            2,
-            4
-          ]
-        },
-        {
-          "id": 2,
-          "color": "emerald",
+          "color": "blue",
           "halfWidth": 16,
           "pins": [
             1,
@@ -612,17 +568,17 @@
           ]
         },
         {
-          "id": 3,
-          "color": "violet",
+          "id": 2,
+          "color": "coral",
           "halfWidth": 16,
           "pins": [
-            1,
-            5
+            2,
+            4
           ]
         },
         {
-          "id": 4,
-          "color": "coral",
+          "id": 3,
+          "color": "emerald",
           "halfWidth": 16,
           "pins": [
             3,
@@ -630,8 +586,17 @@
           ]
         },
         {
+          "id": 4,
+          "color": "gold",
+          "halfWidth": 16,
+          "pins": [
+            2,
+            3
+          ]
+        },
+        {
           "id": 5,
-          "color": "blue",
+          "color": "coral",
           "halfWidth": 16,
           "pins": [
             0,
@@ -645,126 +610,110 @@
       "holes": [
         {
           "id": 0,
-          "x": 80,
-          "y": 75,
+          "x": 150,
+          "y": 60,
           "screw": {
-            "color": "silver"
+            "color": "gold"
           }
         },
         {
           "id": 1,
-          "x": 150,
-          "y": 75,
+          "x": 230,
+          "y": 120,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 2,
-          "x": 220,
-          "y": 75,
+          "x": 200,
+          "y": 215,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 3,
-          "x": 80,
-          "y": 155,
+          "x": 100,
+          "y": 215,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 4,
-          "x": 150,
-          "y": 155,
+          "x": 70,
+          "y": 120,
           "screw": {
-            "color": "gold"
+            "color": "silver"
           }
         },
         {
           "id": 5,
-          "x": 220,
-          "y": 155,
-          "screw": {
-            "color": "silver"
-          }
+          "x": 80,
+          "y": 305,
+          "screw": null
         },
         {
           "id": 6,
-          "x": 95,
-          "y": 245,
+          "x": 220,
+          "y": 305,
           "screw": null
-        },
-        {
-          "id": 7,
-          "x": 205,
-          "y": 245,
-          "screw": null
-        },
-        {
-          "id": 8,
-          "x": 150,
-          "y": 315,
-          "screw": {
-            "color": "silver"
-          }
         }
       ],
       "bars": [
         {
           "id": 0,
-          "color": "gold",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 15,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
-          "color": "emerald",
-          "halfWidth": 16,
+          "color": "blue",
+          "halfWidth": 15,
           "pins": [
-            2,
-            4
+            1,
+            2
           ]
         },
         {
           "id": 2,
-          "color": "violet",
-          "halfWidth": 16,
+          "color": "emerald",
+          "halfWidth": 15,
           "pins": [
-            1,
+            2,
             3
           ]
         },
         {
           "id": 3,
-          "color": "coral",
-          "halfWidth": 16,
+          "color": "violet",
+          "halfWidth": 15,
           "pins": [
-            1,
-            5
+            3,
+            4
           ]
         },
         {
           "id": 4,
-          "color": "blue",
-          "halfWidth": 16,
+          "color": "gold",
+          "halfWidth": 15,
           "pins": [
-            3,
-            5
+            4,
+            0
           ]
         },
         {
           "id": 5,
-          "color": "gold",
-          "halfWidth": 16,
+          "color": "blue",
+          "halfWidth": 15,
           "pins": [
-            0,
-            3
+            1,
+            4
           ]
         }
       ]
@@ -775,67 +724,61 @@
         {
           "id": 0,
           "x": 80,
-          "y": 75,
-          "screw": {
-            "color": "gold"
-          }
-        },
-        {
-          "id": 1,
-          "x": 150,
-          "y": 75,
+          "y": 65,
           "screw": {
             "color": "silver"
           }
         },
         {
-          "id": 2,
+          "id": 1,
           "x": 220,
-          "y": 75,
+          "y": 65,
+          "screw": {
+            "color": "gold"
+          }
+        },
+        {
+          "id": 2,
+          "x": 80,
+          "y": 135,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 3,
-          "x": 80,
-          "y": 155,
+          "x": 220,
+          "y": 135,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 4,
-          "x": 150,
-          "y": 155,
-          "screw": {
-            "color": "gold"
-          }
-        },
-        {
-          "id": 5,
-          "x": 220,
-          "y": 155,
+          "x": 80,
+          "y": 205,
           "screw": {
             "color": "silver"
           }
         },
         {
+          "id": 5,
+          "x": 220,
+          "y": 205,
+          "screw": {
+            "color": "gold"
+          }
+        },
+        {
           "id": 6,
-          "x": 95,
-          "y": 245,
+          "x": 150,
+          "y": 285,
           "screw": null
         },
         {
           "id": 7,
-          "x": 205,
-          "y": 245,
-          "screw": null
-        },
-        {
-          "id": 8,
-          "x": 150,
-          "y": 315,
+          "x": 235,
+          "y": 320,
           "screw": {
             "color": "silver"
           }
@@ -844,56 +787,47 @@
       "bars": [
         {
           "id": 0,
-          "color": "emerald",
-          "halfWidth": 16,
+          "color": "gold",
+          "halfWidth": 15,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
-          "color": "violet",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 15,
           "pins": [
             2,
-            4
+            3
           ]
         },
         {
           "id": 2,
-          "color": "coral",
-          "halfWidth": 16,
+          "color": "emerald",
+          "halfWidth": 15,
           "pins": [
-            1,
-            3
+            4,
+            5
           ]
         },
         {
           "id": 3,
           "color": "blue",
-          "halfWidth": 16,
+          "halfWidth": 15,
           "pins": [
-            1,
-            5
+            0,
+            3
           ]
         },
         {
           "id": 4,
-          "color": "gold",
-          "halfWidth": 16,
+          "color": "violet",
+          "halfWidth": 15,
           "pins": [
-            3,
+            2,
             5
-          ]
-        },
-        {
-          "id": 5,
-          "color": "emerald",
-          "halfWidth": 16,
-          "pins": [
-            0,
-            3
           ]
         }
       ]
@@ -903,69 +837,61 @@
       "holes": [
         {
           "id": 0,
-          "x": 80,
-          "y": 75,
+          "x": 150,
+          "y": 55,
           "screw": {
-            "color": "silver"
+            "color": "gold"
           }
         },
         {
           "id": 1,
-          "x": 150,
-          "y": 75,
+          "x": 85,
+          "y": 115,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 2,
-          "x": 220,
-          "y": 75,
+          "x": 215,
+          "y": 115,
           "screw": {
-            "color": "gold"
+            "color": "silver"
           }
         },
         {
           "id": 3,
-          "x": 80,
-          "y": 155,
+          "x": 150,
+          "y": 175,
           "screw": {
-            "color": "silver"
+            "color": "gold"
           }
         },
         {
           "id": 4,
-          "x": 150,
-          "y": 155,
-          "screw": {
-            "color": "gold"
-          }
-        },
-        {
-          "id": 5,
-          "x": 220,
-          "y": 155,
+          "x": 85,
+          "y": 235,
           "screw": {
             "color": "silver"
           }
         },
         {
-          "id": 6,
-          "x": 95,
-          "y": 245,
+          "id": 5,
+          "x": 215,
+          "y": 235,
           "screw": {
             "color": "gold"
           }
         },
         {
-          "id": 7,
-          "x": 205,
-          "y": 245,
+          "id": 6,
+          "x": 150,
+          "y": 315,
           "screw": null
         },
         {
-          "id": 8,
-          "x": 150,
+          "id": 7,
+          "x": 65,
           "y": 315,
           "screw": null
         }
@@ -973,26 +899,26 @@
       "bars": [
         {
           "id": 0,
-          "color": "violet",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 15,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
-          "color": "coral",
-          "halfWidth": 16,
+          "color": "blue",
+          "halfWidth": 15,
           "pins": [
-            2,
-            4
+            0,
+            2
           ]
         },
         {
           "id": 2,
-          "color": "blue",
-          "halfWidth": 16,
+          "color": "gold",
+          "halfWidth": 15,
           "pins": [
             1,
             3
@@ -1000,29 +926,29 @@
         },
         {
           "id": 3,
-          "color": "gold",
-          "halfWidth": 16,
+          "color": "emerald",
+          "halfWidth": 15,
           "pins": [
-            1,
-            5
+            2,
+            3
           ]
         },
         {
           "id": 4,
-          "color": "emerald",
-          "halfWidth": 16,
+          "color": "violet",
+          "halfWidth": 15,
           "pins": [
             3,
-            5
+            4
           ]
         },
         {
           "id": 5,
-          "color": "violet",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 15,
           "pins": [
-            0,
-            3
+            3,
+            5
           ]
         }
       ]
@@ -1033,15 +959,15 @@
         {
           "id": 0,
           "x": 80,
-          "y": 75,
+          "y": 70,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 1,
-          "x": 150,
-          "y": 75,
+          "x": 220,
+          "y": 70,
           "screw": {
             "color": "silver"
           }
@@ -1049,7 +975,7 @@
         {
           "id": 2,
           "x": 220,
-          "y": 75,
+          "y": 210,
           "screw": {
             "color": "gold"
           }
@@ -1057,45 +983,27 @@
         {
           "id": 3,
           "x": 80,
-          "y": 155,
+          "y": 210,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 4,
-          "x": 150,
-          "y": 155,
-          "screw": {
-            "color": "gold"
-          }
-        },
-        {
-          "id": 5,
-          "x": 220,
-          "y": 155,
-          "screw": {
-            "color": "silver"
-          }
-        },
-        {
-          "id": 6,
-          "x": 95,
-          "y": 245,
-          "screw": {
-            "color": "gold"
-          }
-        },
-        {
-          "id": 7,
-          "x": 205,
-          "y": 245,
+          "x": 90,
+          "y": 300,
           "screw": null
         },
         {
-          "id": 8,
+          "id": 5,
+          "x": 210,
+          "y": 300,
+          "screw": null
+        },
+        {
+          "id": 6,
           "x": 150,
-          "y": 315,
+          "y": 335,
           "screw": {
             "color": "silver"
           }
@@ -1104,65 +1012,56 @@
       "bars": [
         {
           "id": 0,
-          "color": "coral",
-          "halfWidth": 16,
+          "color": "blue",
+          "halfWidth": 15,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
-          "color": "blue",
-          "halfWidth": 16,
+          "color": "emerald",
+          "halfWidth": 15,
           "pins": [
-            2,
-            4
+            1,
+            2
           ]
         },
         {
           "id": 2,
-          "color": "gold",
-          "halfWidth": 16,
+          "color": "violet",
+          "halfWidth": 15,
           "pins": [
-            1,
+            2,
             3
           ]
         },
         {
           "id": 3,
-          "color": "emerald",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 15,
           "pins": [
-            1,
-            5
+            3,
+            0
           ]
         },
         {
           "id": 4,
-          "color": "violet",
-          "halfWidth": 16,
+          "color": "gold",
+          "halfWidth": 15,
           "pins": [
-            3,
-            5
+            0,
+            2
           ]
         },
         {
           "id": 5,
           "color": "coral",
-          "halfWidth": 16,
+          "halfWidth": 15,
           "pins": [
-            0,
+            1,
             3
-          ]
-        },
-        {
-          "id": 6,
-          "color": "blue",
-          "halfWidth": 16,
-          "pins": [
-            2,
-            5
           ]
         }
       ]
@@ -1172,137 +1071,110 @@
       "holes": [
         {
           "id": 0,
-          "x": 80,
-          "y": 75,
+          "x": 75,
+          "y": 65,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 1,
-          "x": 150,
-          "y": 75,
+          "x": 220,
+          "y": 100,
           "screw": {
-            "color": "silver"
+            "color": "gold"
           }
         },
         {
           "id": 2,
-          "x": 220,
-          "y": 75,
+          "x": 75,
+          "y": 145,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 3,
-          "x": 80,
-          "y": 155,
+          "x": 220,
+          "y": 185,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 4,
-          "x": 150,
-          "y": 155,
+          "x": 75,
+          "y": 230,
           "screw": {
-            "color": "gold"
+            "color": "silver"
           }
         },
         {
           "id": 5,
           "x": 220,
-          "y": 155,
-          "screw": {
-            "color": "silver"
-          }
-        },
-        {
-          "id": 6,
-          "x": 95,
-          "y": 245,
-          "screw": {
-            "color": "gold"
-          }
-        },
-        {
-          "id": 7,
-          "x": 205,
-          "y": 245,
+          "y": 265,
           "screw": null
         },
         {
-          "id": 8,
+          "id": 6,
           "x": 150,
-          "y": 315,
-          "screw": {
-            "color": "silver"
-          }
+          "y": 325,
+          "screw": null
         }
       ],
       "bars": [
         {
           "id": 0,
-          "color": "blue",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 15,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
-          "color": "gold",
-          "halfWidth": 16,
+          "color": "blue",
+          "halfWidth": 15,
           "pins": [
-            2,
-            4
+            1,
+            2
           ]
         },
         {
           "id": 2,
-          "color": "emerald",
-          "halfWidth": 16,
+          "color": "gold",
+          "halfWidth": 15,
           "pins": [
-            1,
+            2,
             3
           ]
         },
         {
           "id": 3,
-          "color": "violet",
-          "halfWidth": 16,
+          "color": "emerald",
+          "halfWidth": 15,
           "pins": [
-            1,
-            5
+            3,
+            4
           ]
         },
         {
           "id": 4,
-          "color": "coral",
-          "halfWidth": 16,
+          "color": "violet",
+          "halfWidth": 15,
           "pins": [
-            3,
-            5
+            0,
+            2
           ]
         },
         {
           "id": 5,
           "color": "blue",
-          "halfWidth": 16,
+          "halfWidth": 15,
           "pins": [
-            0,
+            1,
             3
-          ]
-        },
-        {
-          "id": 6,
-          "color": "gold",
-          "halfWidth": 16,
-          "pins": [
-            2,
-            5
           ]
         }
       ]
@@ -1312,69 +1184,61 @@
       "holes": [
         {
           "id": 0,
-          "x": 80,
-          "y": 75,
+          "x": 150,
+          "y": 60,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 1,
-          "x": 150,
-          "y": 75,
+          "x": 75,
+          "y": 165,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 2,
-          "x": 220,
-          "y": 75,
+          "x": 225,
+          "y": 165,
           "screw": {
-            "color": "gold"
+            "color": "silver"
           }
         },
         {
           "id": 3,
-          "x": 80,
+          "x": 150,
           "y": 155,
           "screw": {
-            "color": "silver"
+            "color": "gold"
           }
         },
         {
           "id": 4,
-          "x": 150,
-          "y": 155,
-          "screw": {
-            "color": "gold"
-          }
-        },
-        {
-          "id": 5,
-          "x": 220,
-          "y": 155,
+          "x": 115,
+          "y": 240,
           "screw": {
             "color": "silver"
           }
         },
         {
-          "id": 6,
-          "x": 95,
-          "y": 245,
+          "id": 5,
+          "x": 185,
+          "y": 240,
           "screw": {
             "color": "gold"
           }
         },
         {
-          "id": 7,
-          "x": 205,
-          "y": 245,
+          "id": 6,
+          "x": 75,
+          "y": 315,
           "screw": null
         },
         {
-          "id": 8,
-          "x": 150,
+          "id": 7,
+          "x": 225,
           "y": 315,
           "screw": null
         }
@@ -1382,44 +1246,44 @@
       "bars": [
         {
           "id": 0,
-          "color": "gold",
-          "halfWidth": 16,
+          "color": "emerald",
+          "halfWidth": 15,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
-          "color": "emerald",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 15,
           "pins": [
-            2,
-            4
+            0,
+            2
           ]
         },
         {
           "id": 2,
-          "color": "violet",
-          "halfWidth": 16,
+          "color": "blue",
+          "halfWidth": 15,
           "pins": [
             1,
-            3
+            2
           ]
         },
         {
           "id": 3,
-          "color": "coral",
-          "halfWidth": 16,
+          "color": "gold",
+          "halfWidth": 15,
           "pins": [
-            1,
-            5
+            3,
+            4
           ]
         },
         {
           "id": 4,
-          "color": "blue",
-          "halfWidth": 16,
+          "color": "violet",
+          "halfWidth": 15,
           "pins": [
             3,
             5
@@ -1427,19 +1291,10 @@
         },
         {
           "id": 5,
-          "color": "gold",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 15,
           "pins": [
-            0,
-            3
-          ]
-        },
-        {
-          "id": 6,
-          "color": "emerald",
-          "halfWidth": 16,
-          "pins": [
-            2,
+            4,
             5
           ]
         }
@@ -1450,136 +1305,120 @@
       "holes": [
         {
           "id": 0,
-          "x": 80,
-          "y": 75,
+          "x": 150,
+          "y": 150,
           "screw": {
-            "color": "silver"
+            "color": "gold"
           }
         },
         {
           "id": 1,
           "x": 150,
-          "y": 75,
+          "y": 65,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 2,
-          "x": 220,
-          "y": 75,
+          "x": 230,
+          "y": 125,
           "screw": {
-            "color": "gold"
+            "color": "silver"
           }
         },
         {
           "id": 3,
-          "x": 80,
-          "y": 155,
+          "x": 205,
+          "y": 220,
           "screw": {
-            "color": "silver"
+            "color": "gold"
           }
         },
         {
           "id": 4,
-          "x": 150,
-          "y": 155,
+          "x": 95,
+          "y": 220,
           "screw": {
-            "color": "gold"
+            "color": "silver"
           }
         },
         {
           "id": 5,
-          "x": 220,
-          "y": 155,
-          "screw": {
-            "color": "silver"
-          }
-        },
-        {
-          "id": 6,
-          "x": 95,
-          "y": 245,
+          "x": 70,
+          "y": 125,
           "screw": {
             "color": "gold"
           }
         },
         {
-          "id": 7,
-          "x": 205,
-          "y": 245,
-          "screw": null
-        },
-        {
-          "id": 8,
+          "id": 6,
           "x": 150,
-          "y": 315,
-          "screw": {
-            "color": "silver"
-          }
+          "y": 310,
+          "screw": null
         }
       ],
       "bars": [
         {
           "id": 0,
-          "color": "emerald",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 14,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
-          "color": "violet",
-          "halfWidth": 16,
+          "color": "blue",
+          "halfWidth": 14,
           "pins": [
-            2,
-            4
+            0,
+            2
           ]
         },
         {
           "id": 2,
-          "color": "coral",
-          "halfWidth": 16,
+          "color": "gold",
+          "halfWidth": 14,
           "pins": [
-            1,
+            0,
             3
           ]
         },
         {
           "id": 3,
-          "color": "blue",
-          "halfWidth": 16,
+          "color": "emerald",
+          "halfWidth": 14,
           "pins": [
-            1,
-            5
+            0,
+            4
           ]
         },
         {
           "id": 4,
-          "color": "gold",
-          "halfWidth": 16,
+          "color": "violet",
+          "halfWidth": 14,
           "pins": [
-            3,
+            0,
             5
           ]
         },
         {
           "id": 5,
-          "color": "emerald",
-          "halfWidth": 16,
+          "color": "blue",
+          "halfWidth": 14,
           "pins": [
-            0,
-            3
+            1,
+            2
           ]
         },
         {
           "id": 6,
-          "color": "violet",
-          "halfWidth": 16,
+          "color": "coral",
+          "halfWidth": 14,
           "pins": [
-            2,
+            4,
             5
           ]
         }
@@ -1590,137 +1429,135 @@
       "holes": [
         {
           "id": 0,
-          "x": 80,
+          "x": 70,
           "y": 75,
           "screw": {
-            "color": "gold"
+            "color": "silver"
           }
         },
         {
           "id": 1,
-          "x": 150,
-          "y": 75,
-          "screw": {
-            "color": "silver"
-          }
-        },
-        {
-          "id": 2,
-          "x": 220,
+          "x": 140,
           "y": 75,
           "screw": {
             "color": "gold"
           }
         },
         {
-          "id": 3,
-          "x": 80,
-          "y": 155,
+          "id": 2,
+          "x": 160,
+          "y": 135,
           "screw": {
             "color": "silver"
           }
         },
         {
+          "id": 3,
+          "x": 230,
+          "y": 135,
+          "screw": {
+            "color": "gold"
+          }
+        },
+        {
           "id": 4,
-          "x": 150,
-          "y": 155,
+          "x": 70,
+          "y": 195,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 5,
-          "x": 220,
-          "y": 155,
+          "x": 140,
+          "y": 195,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 6,
-          "x": 95,
+          "x": 160,
           "y": 245,
           "screw": {
-            "color": "gold"
+            "color": "silver"
           }
         },
         {
           "id": 7,
-          "x": 205,
+          "x": 230,
           "y": 245,
           "screw": null
         },
         {
           "id": 8,
-          "x": 150,
+          "x": 100,
           "y": 315,
-          "screw": {
-            "color": "silver"
-          }
+          "screw": null
         }
       ],
       "bars": [
         {
           "id": 0,
           "color": "violet",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
           "color": "coral",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
-            2,
+            0,
             4
           ]
         },
         {
           "id": 2,
           "color": "blue",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
             1,
-            3
+            5
           ]
         },
         {
           "id": 3,
           "color": "gold",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
-            1,
+            4,
             5
           ]
         },
         {
           "id": 4,
           "color": "emerald",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
-            3,
-            5
-          ]
-        },
-        {
-          "id": 5,
-          "color": "violet",
-          "halfWidth": 16,
-          "pins": [
-            0,
+            2,
             3
           ]
         },
         {
-          "id": 6,
+          "id": 5,
           "color": "coral",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
             2,
-            5
+            6
+          ]
+        },
+        {
+          "id": 6,
+          "color": "blue",
+          "halfWidth": 14,
+          "pins": [
+            1,
+            2
           ]
         }
       ]
@@ -1731,15 +1568,15 @@
         {
           "id": 0,
           "x": 80,
-          "y": 75,
+          "y": 65,
           "screw": {
-            "color": "silver"
+            "color": "gold"
           }
         },
         {
           "id": 1,
           "x": 150,
-          "y": 75,
+          "y": 65,
           "screw": {
             "color": "silver"
           }
@@ -1747,7 +1584,7 @@
         {
           "id": 2,
           "x": 220,
-          "y": 75,
+          "y": 65,
           "screw": {
             "color": "gold"
           }
@@ -1755,7 +1592,7 @@
         {
           "id": 3,
           "x": 80,
-          "y": 155,
+          "y": 145,
           "screw": {
             "color": "silver"
           }
@@ -1763,7 +1600,7 @@
         {
           "id": 4,
           "x": 150,
-          "y": 155,
+          "y": 145,
           "screw": {
             "color": "gold"
           }
@@ -1771,29 +1608,37 @@
         {
           "id": 5,
           "x": 220,
-          "y": 155,
+          "y": 145,
           "screw": {
             "color": "silver"
           }
         },
         {
           "id": 6,
-          "x": 95,
-          "y": 245,
+          "x": 110,
+          "y": 225,
           "screw": {
             "color": "gold"
           }
         },
         {
           "id": 7,
-          "x": 205,
-          "y": 245,
-          "screw": null
+          "x": 190,
+          "y": 225,
+          "screw": {
+            "color": "silver"
+          }
         },
         {
           "id": 8,
-          "x": 150,
-          "y": 315,
+          "x": 75,
+          "y": 310,
+          "screw": null
+        },
+        {
+          "id": 9,
+          "x": 225,
+          "y": 310,
           "screw": null
         }
       ],
@@ -1801,64 +1646,73 @@
         {
           "id": 0,
           "color": "coral",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
             0,
-            4
+            1
           ]
         },
         {
           "id": 1,
           "color": "blue",
-          "halfWidth": 16,
+          "halfWidth": 14,
+          "pins": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": 2,
+          "color": "gold",
+          "halfWidth": 14,
+          "pins": [
+            0,
+            4
+          ]
+        },
+        {
+          "id": 3,
+          "color": "emerald",
+          "halfWidth": 14,
           "pins": [
             2,
             4
           ]
         },
         {
-          "id": 2,
-          "color": "gold",
-          "halfWidth": 16,
-          "pins": [
-            1,
-            3
-          ]
-        },
-        {
-          "id": 3,
-          "color": "emerald",
-          "halfWidth": 16,
-          "pins": [
-            1,
-            5
-          ]
-        },
-        {
           "id": 4,
           "color": "violet",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
             3,
-            5
+            4
           ]
         },
         {
           "id": 5,
           "color": "coral",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
-            0,
-            3
+            4,
+            5
           ]
         },
         {
           "id": 6,
           "color": "blue",
-          "halfWidth": 16,
+          "halfWidth": 14,
           "pins": [
-            2,
-            5
+            3,
+            6
+          ]
+        },
+        {
+          "id": 7,
+          "color": "gold",
+          "halfWidth": 14,
+          "pins": [
+            5,
+            7
           ]
         }
       ]

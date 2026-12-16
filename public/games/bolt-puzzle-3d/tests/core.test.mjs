@@ -12,14 +12,21 @@ const levelsDoc = JSON.parse(
 );
 const levels = levelsDoc.levels;
 
-test('All 15 levels have >= 1 empty hole and valid bar pin indices', () => {
+test('All 15 levels are unique, have >= 1 unblocked empty hole at start, and valid pins', () => {
   assert.equal(levels.length, 15);
+  const signatures = new Set();
   for (const lvl of levels) {
     assert.ok(lvl.holes.some((h) => h.screw === null), `Level ${lvl.id} has no empty hole`);
     for (const b of lvl.bars) {
       assert.equal(b.pins.length, 2);
       assert.ok(lvl.holes[b.pins[0]] && lvl.holes[b.pins[1]]);
     }
+    const sig = JSON.stringify(lvl.bars.map((b) => b.pins));
+    assert.equal(signatures.has(sig), false, `Level ${lvl.id} duplicates another level's bar layout`);
+    signatures.add(sig);
+
+    const eng = new ScrewPhysicsEngine([lvl]);
+    assert.equal(eng.hasValidMove(), true, `Level ${lvl.id} starts deadlocked`);
   }
 });
 
