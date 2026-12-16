@@ -196,6 +196,33 @@ export class RangeScene3D {
 
     this.templates = { pistol: null, bottle: null, wheel: null };
     this.raycaster = new THREE.Raycaster();
+
+    // Tactical laser beam & target dot (unlocked on 3-hit hat trick)
+    const beamGeo = new THREE.CylinderGeometry(0.005, 0.005, 1, 6);
+    beamGeo.rotateX(Math.PI / 2);
+    beamGeo.translate(0, 0, 0.5);
+    this.laserBeamMat = new THREE.MeshBasicMaterial({
+      color: 0x22c55e,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.laserBeam = new THREE.Mesh(beamGeo, this.laserBeamMat);
+    this.laserBeam.visible = false;
+
+    this.laserDotMat = new THREE.MeshBasicMaterial({
+      color: 0x4ade80,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.laserDot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), this.laserDotMat);
+    this.laserDot.visible = false;
+    this.scene.add(this.laserBeam, this.laserDot);
+    this._hudTick = 0;
+
     this.activePointerId = null;
     this.pointerDownPos = null;
     this.lastPos = null;
@@ -589,6 +616,7 @@ export class RangeScene3D {
     }
 
     this.hooks.onHudUpdate();
+    this.hooks.onShotFeedback?.(res);
 
     if (res.won) {
       this.hooks.audio.playWin();
@@ -728,8 +756,18 @@ export class RangeScene3D {
   }
 
   _update(dt) {
+    const prevLaser = this.engine.laserTimer > 0;
+    const prevSlow = this.engine.slowMoTimer > 0;
     const { reloaded } = this.engine.step(dt);
-    if (reloaded) this.hooks.onHudUpdate();
+    if (reloaded || prevLaser !== (this.engine.laserTimer > 0) || prevSlow !== (this.engine.slowMoTimer > 0)) {
+      this.hooks.onHudUpdate();
+    } else if (this.engine.laserTimer > 0 || this.engine.slowMoTimer > 0) {
+      this._hudTick += dt;
+      if (this._hudTick >= 0.25) {
+        this._hudTick = 0;
+        this.hooks.onHudUpdate();
+      }
+    }
 
     // Update camera aim
     this.camera.rotation.order = 'YXZ';
@@ -755,6 +793,39 @@ export class RangeScene3D {
           mesh.rotation.z = Math.sin(performance.now() * 0.004 + t.id) * 0.04 * Math.sign(t.speed || 1);
         }
       }
+    }
+
+    // Tactical Laser Sight projection
+    if (this.engine.laserTimer > 0 && this.engine.status === 'playing') {
+      this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
+      const hits = this.raycaster.intersectObjects([...this.targetMeshes.values()], true);
+      let endPt;
+      let colorHex = 0x22c55e;
+      if (hits.length > 0 && typeof hits[0].object.userData.targetId === 'number') {
+        endPt = hits[0].point.clone();
+        const t = this.engine.targets.find((item) => item.id === hits[0].object.userData.targetId);
+        colorHex = t && t.kind === 'danger' ? 0xef4444 : 0x4ade80;
+      } else {
+        endPt = this.raycaster.ray.origin
+          .clone()
+          .add(this.raycaster.ray.direction.clone().multiplyScalar(11.5));
+        colorHex = 0x38bdf8;
+      }
+      const startPt = this.gunRig.localToWorld(new THREE.Vector3(-0.02, 0.04, -0.22));
+      this.laserBeamMat.color.setHex(colorHex);
+      this.laserDotMat.color.setHex(colorHex);
+      this.laserBeam.position.copy(startPt);
+      this.laserBeam.lookAt(endPt);
+      this.laserBeam.scale.set(1, 1, Math.max(0.1, startPt.distanceTo(endPt)));
+      this.laserBeam.visible = true;
+
+      this.laserDot.position.copy(endPt);
+      const pulse = 0.9 + Math.sin(performance.now() * 0.02) * 0.25;
+      this.laserDot.scale.setScalar(pulse);
+      this.laserDot.visible = true;
+    } else {
+      this.laserBeam.visible = false;
+      this.laserDot.visible = false;
     }
 
     // Update flying glass shards

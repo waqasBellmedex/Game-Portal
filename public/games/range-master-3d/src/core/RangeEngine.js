@@ -7,7 +7,7 @@ export const RELOAD_DURATION = 0.8;
  */
 export function sanitizeSave(raw, totalLevels) {
   const maxLvl = Math.max(1, totalLevels);
-  const fallback = { version: 1, round: 1, maxUnlockedRound: 1, bestScore: 0, muted: false };
+  const fallback = { version: 1, round: 1, maxUnlockedRound: 1, bestScore: 0, muted: false, stars: {} };
   if (!raw || typeof raw !== 'object') return fallback;
   const obj = /** @type {Record<string, unknown>} */ (raw);
   const round =
@@ -26,7 +26,17 @@ export function sanitizeSave(raw, totalLevels) {
       ? Math.floor(obj.bestScore)
       : 0;
   const muted = typeof obj.muted === 'boolean' ? obj.muted : false;
-  return { version: 1, round, maxUnlockedRound, bestScore, muted };
+  /** @type {Record<string, number>} */
+  const stars = {};
+  if (obj.stars && typeof obj.stars === 'object') {
+    for (const [k, v] of Object.entries(/** @type {Record<string, unknown>} */ (obj.stars))) {
+      const rNum = Number(k);
+      if (Number.isInteger(rNum) && rNum >= 1 && rNum <= maxLvl && typeof v === 'number' && v >= 1 && v <= 3) {
+        stars[String(rNum)] = Math.floor(v);
+      }
+    }
+  }
+  return { version: 1, round, maxUnlockedRound, bestScore, muted, stars };
 }
 
 /**
@@ -46,10 +56,17 @@ export class RangeEngine {
     this.bestScore = save.bestScore;
     this.muted = save.muted;
     this.maxUnlockedRound = save.maxUnlockedRound;
+    this.stars = { ...save.stars };
     this.currentRoundIndex = save.round - 1;
 
     this.score = 0;
     this.streak = 0;
+    this.laserTimer = 0;
+    this.slowMoTimer = 0;
+    this.shotsFired = 0;
+    this.shotsHit = 0;
+    this.lastRoundStars = 0;
+    this.lastPerfectClear = false;
     this.magAmmo = 6;
     this.reserveAmmo = 6;
     this.reloadTimer = 0;
@@ -83,6 +100,12 @@ export class RangeEngine {
 
     if (!preserveScore) this.score = 0;
     this.streak = 0;
+    this.laserTimer = 0;
+    this.slowMoTimer = 0;
+    this.shotsFired = 0;
+    this.shotsHit = 0;
+    this.lastRoundStars = 0;
+    this.lastPerfectClear = false;
     this.magAmmo = lvl.magSize;
     this.reserveAmmo = lvl.reserveAmmo;
     this.reloadTimer = 0;
@@ -119,6 +142,10 @@ export class RangeEngine {
     const lvl = this.currentLevel;
 
     let reloaded = false;
+    if (this.laserTimer > 0) this.laserTimer = Math.max(0, this.laserTimer - clampedDt);
+    if (this.slowMoTimer > 0) this.slowMoTimer = Math.max(0, this.slowMoTimer - clampedDt);
+    const motionDt = this.slowMoTimer > 0 ? clampedDt * 0.5 : clampedDt;
+
     if (this.reloadTimer > 0) {
       this.reloadTimer -= clampedDt;
       if (this.reloadTimer <= 0) {
@@ -133,9 +160,9 @@ export class RangeEngine {
 
     // Update wheel rotation
     if (lvl.wheel) {
-      this.wheelSpinAngle += this.wheelSpeed * clampedDt;
+      this.wheelSpinAngle += this.wheelSpeed * motionDt;
       if (lvl.wheel.reverseEverySec > 0) {
-        this.wheelReverseTimer += clampedDt;
+        this.wheelReverseTimer += motionDt;
         if (this.wheelReverseTimer >= lvl.wheel.reverseEverySec) {
           this.wheelReverseTimer = 0;
           this.wheelSpeed = -this.wheelSpeed;
@@ -147,7 +174,7 @@ export class RangeEngine {
     for (const t of this.targets) {
       if (t.destroyed) continue;
       if (t.motion === 'rail') {
-        t.x += t.speed * clampedDt;
+        t.x += t.speed * motionDt;
         if (t.x > t.rangeX) {
           t.x = t.rangeX;
           t.speed = -Math.abs(t.speed);
@@ -176,8 +203,13 @@ export class RangeEngine {
     }
 
     this.magAmmo -= 1;
+    this.shotsFired += 1;
     let result = 'miss';
     let hitTarget = null;
+    let pointsGained = 0;
+    let hatTrickBonus = 0;
+    let laserActivated = false;
+    let slowMoActivated = false;
 
     if (hitTargetId !== null) {
       const t = this.targets.find((item) => item.id === hitTargetId && !item.destroyed);
@@ -189,17 +221,33 @@ export class RangeEngine {
           return { fired: true, result: 'danger', target: t, won: false, lost: true };
         }
 
+        this.shotsHit += 1;
         t.hp -= 1;
         this.streak += 1;
         if (t.hp <= 0) {
           t.destroyed = true;
           result = 'shatter';
           const basePts = t.kind === 'gold' ? 300 : t.kind === 'armored' ? 150 : 100;
-          this.score += basePts + Math.min(100, (this.streak - 1) * 20);
+          pointsGained = basePts + Math.min(100, (this.streak - 1) * 20);
+          this.score += pointsGained;
           if (t.kind === 'gold') this.reserveAmmo += 1;
+
+          // Hat trick (3 consecutive hits) -> 15s Laser Sight + 150 bonus pts (no extra ammo)
+          if (this.streak > 0 && this.streak % 3 === 0) {
+            this.laserTimer = 15;
+            hatTrickBonus = 150;
+            this.score += hatTrickBonus;
+            laserActivated = true;
+          }
+          // 4 consecutive hits -> 5s Slow-Mo
+          if (this.streak > 0 && this.streak % 4 === 0) {
+            this.slowMoTimer = 5;
+            slowMoActivated = true;
+          }
         } else {
           result = 'armor_hit';
-          this.score += 50;
+          pointsGained = 50;
+          this.score += pointsGained;
         }
         if (this.score > this.bestScore) this.bestScore = this.score;
       } else {
@@ -217,9 +265,28 @@ export class RangeEngine {
         Math.min(this.levels.length, this.currentLevel.id + 1)
       );
       const ammoBonus = (this.magAmmo + this.reserveAmmo) * 25;
-      this.score += ammoBonus;
+      const perfectClear = this.shotsFired > 0 && this.shotsFired === this.shotsHit;
+      const perfectBonus = perfectClear ? 300 : 0;
+      this.score += ammoBonus + perfectBonus;
+      const roundStars = perfectClear ? 3 : this.magAmmo + this.reserveAmmo >= 2 ? 2 : 1;
+      const key = String(this.currentLevel.id);
+      this.stars[key] = Math.max(this.stars[key] || 0, roundStars);
+      this.lastRoundStars = roundStars;
+      this.lastPerfectClear = perfectClear;
       if (this.score > this.bestScore) this.bestScore = this.score;
-      return { fired: true, result, target: hitTarget, won: true, lost: false };
+      return {
+        fired: true,
+        result,
+        target: hitTarget,
+        pointsGained,
+        hatTrickBonus,
+        laserActivated,
+        slowMoActivated,
+        won: true,
+        lost: false,
+        perfectClear,
+        stars: roundStars,
+      };
     }
 
     if (this.magAmmo === 0) {
@@ -228,11 +295,31 @@ export class RangeEngine {
       } else {
         this.status = 'lost';
         this.loseReason = 'out_of_ammo';
-        return { fired: true, result, target: hitTarget, won: false, lost: true };
+        return {
+          fired: true,
+          result,
+          target: hitTarget,
+          pointsGained,
+          hatTrickBonus,
+          laserActivated,
+          slowMoActivated,
+          won: false,
+          lost: true,
+        };
       }
     }
 
-    return { fired: true, result, target: hitTarget, won: false, lost: false };
+    return {
+      fired: true,
+      result,
+      target: hitTarget,
+      pointsGained,
+      hatTrickBonus,
+      laserActivated,
+      slowMoActivated,
+      won: false,
+      lost: false,
+    };
   }
 
   exportSave() {
@@ -242,6 +329,7 @@ export class RangeEngine {
       maxUnlockedRound: this.maxUnlockedRound,
       bestScore: this.bestScore,
       muted: this.muted,
+      stars: { ...this.stars },
     };
   }
 }

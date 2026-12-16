@@ -57,9 +57,19 @@ async function boot() {
     roundsModal: document.getElementById('rounds-modal'),
     roundsGrid: document.getElementById('rounds-grid'),
     btnCloseRounds: document.getElementById('btn-close-rounds'),
+    powerHud: document.getElementById('power-hud'),
+    popupFeed: document.getElementById('popup-feed'),
   };
 
   let endTimer = 0;
+
+  const spawnPopup = (text, kind = '') => {
+    const el = document.createElement('div');
+    el.className = `hit-popup${kind ? ` ${kind}` : ''}`;
+    el.textContent = text;
+    els.popupFeed.appendChild(el);
+    window.setTimeout(() => el.remove(), 980);
+  };
 
   const renderRoundsGrid = () => {
     els.roundsGrid.innerHTML = '';
@@ -68,9 +78,12 @@ async function boot() {
       btn.type = 'button';
       const unlocked = lvl.id <= engine.maxUnlockedRound;
       const isCurrent = lvl.id === engine.currentLevel.id;
+      const earnedStars = engine.stars[String(lvl.id)] || 0;
       btn.className = `round-btn${isCurrent ? ' active' : ''}`;
       btn.disabled = !unlocked;
-      btn.innerHTML = unlocked ? `<span>${lvl.id}</span>` : `<span>${lvl.id}</span><span>🔒</span>`;
+      btn.innerHTML = unlocked
+        ? `<span>${lvl.id}</span>${earnedStars > 0 ? `<span class="round-stars">${'⭐'.repeat(earnedStars)}</span>` : ''}`
+        : `<span>${lvl.id}</span><span>🔒</span>`;
       if (unlocked) {
         btn.addEventListener('click', () => {
           clearTimeout(endTimer);
@@ -100,11 +113,36 @@ async function boot() {
       engine.reloadTimer > 0 ||
       engine.magAmmo >= engine.currentLevel.magSize ||
       engine.reserveAmmo <= 0;
+
+    let powerHtml = '';
+    if (engine.laserTimer > 0) {
+      powerHtml += `<div class="power-badge laser">🟢 LASER ${Math.ceil(engine.laserTimer)}s</div>`;
+    }
+    if (engine.slowMoTimer > 0) {
+      powerHtml += `<div class="power-badge slowmo">⏱ SLOW-MO ${Math.ceil(engine.slowMoTimer)}s</div>`;
+    }
+    els.powerHud.innerHTML = powerHtml;
   };
 
   const scene3D = new RangeScene3D(els.stage, engine, {
     audio,
     onHudUpdate: syncHud,
+    onShotFeedback: (res) => {
+      if (res.result === 'shatter') {
+        spawnPopup(`+${res.pointsGained}`);
+        if (res.target && res.target.kind === 'gold') {
+          spawnPopup('GOLD +1 AMMO!', 'bonus');
+        }
+      } else if (res.result === 'armor_hit') {
+        spawnPopup('ARMOR +50');
+      }
+      if (res.laserActivated) {
+        spawnPopup('HAT TRICK! +150 • LASER 15s', 'bonus');
+      }
+      if (res.slowMoActivated) {
+        spawnPopup('4x STREAK! SLOW-MO 5s', 'slowmo');
+      }
+    },
     onWin: () => {
       const nextRound =
         engine.currentLevel.id < engine.levels.length ? engine.currentLevel.id + 1 : 1;
@@ -112,9 +150,14 @@ async function boot() {
       bridge.score(engine.score, engine.currentLevel.id);
       clearTimeout(endTimer);
       endTimer = window.setTimeout(() => {
-        els.overlayTitle.textContent = 'ROUND CLEAR!';
+        const starStr = '⭐'.repeat(engine.lastRoundStars || 1);
+        els.overlayTitle.textContent = engine.lastPerfectClear
+          ? `PERFECT CLEAR! ${starStr}`
+          : `ROUND CLEAR! ${starStr}`;
         els.overlayTitle.dataset.state = 'win';
-        els.overlaySub.textContent = `Score: ${engine.score} • Best: ${engine.bestScore}`;
+        els.overlaySub.textContent = engine.lastPerfectClear
+          ? `Perfect +300 • Score: ${engine.score} • Best: ${engine.bestScore}`
+          : `Score: ${engine.score} • Best: ${engine.bestScore}`;
         els.btnAction.textContent = nextRound === 1 ? 'Play Again ▶' : `Round ${nextRound} ▶`;
         els.overlay.hidden = false;
       }, 650);

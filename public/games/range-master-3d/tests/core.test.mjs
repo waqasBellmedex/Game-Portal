@@ -88,4 +88,47 @@ test('Level progression unlocks next round only on win', () => {
   }
   assert.equal(engine.status, 'won');
   assert.equal(engine.maxUnlockedRound, 2);
+  assert.equal(engine.lastRoundStars, 3);
+  assert.equal(engine.lastPerfectClear, true);
+});
+
+test('Streak rewards: 3-hit hat trick grants 15s laser + 150 pts (no ammo); 4-hit grants 5s slow-mo', () => {
+  const custom = {
+    id: 1,
+    magSize: 6,
+    reserveAmmo: 0,
+    wheel: { x: 0, y: 2.5, z: -9, spinSpeed: 2.0, reverseEverySec: 0 },
+    targets: [0, 1, 2, 3, 4].map((id) => ({
+      id,
+      kind: 'green',
+      hp: 1,
+      motion: 'wheel',
+      wheelAngle: id * 0.5,
+      wheelRadius: 1.5,
+      x: 0,
+      y: 2.5,
+      z: -9,
+    })),
+  };
+
+  const engine = new RangeEngine([custom]);
+  engine.fireShot(0);
+  engine.fireShot(1);
+  assert.equal(engine.laserTimer, 0);
+
+  const ammoBefore = engine.magAmmo + engine.reserveAmmo;
+  const r3 = engine.fireShot(2);
+  assert.equal(r3.laserActivated, true);
+  assert.equal(r3.hatTrickBonus, 150);
+  assert.equal(engine.laserTimer, 15);
+  assert.equal(engine.magAmmo + engine.reserveAmmo, ammoBefore - 1, 'Hat trick must not add ammo');
+
+  const r4 = engine.fireShot(3);
+  assert.equal(r4.slowMoActivated, true);
+  assert.equal(engine.slowMoTimer, 5);
+
+  // Verify slow-mo halves wheel speed during step
+  const prevAngle = engine.wheelSpinAngle;
+  engine.step(0.05);
+  assert.ok(Math.abs(engine.wheelSpinAngle - prevAngle - 0.05) < 1e-6);
 });
