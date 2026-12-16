@@ -28,7 +28,40 @@
       border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 12px;
       padding: 6px 10px; font-weight: 800; font-size: 12px; color: #FDE68A;
     }
-    #round-pill { justify-self: start; }
+    #round-pill {
+      justify-self: start; color: #FDE047; pointer-events: auto; cursor: pointer;
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    #rounds-modal {
+      position: absolute; inset: 0; z-index: 35;
+      background: rgba(9, 13, 22, 0.88); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    #rounds-modal[hidden] { display: none; }
+    .rounds-card {
+      width: 100%; max-width: 310px; background: #1E293B; border: 2px solid #F59E0B;
+      border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .rounds-header { display: flex; align-items: center; justify-content: space-between; }
+    .rounds-header h3 { margin: 0; font-size: 16px; font-weight: 900; color: #FDE047; }
+    #btn-close-rounds {
+      border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(15, 23, 42, 0.7);
+      color: #E2E8F0; border-radius: 10px; padding: 4px 10px; font-weight: 800; cursor: pointer;
+    }
+    #rounds-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .round-btn {
+      border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 12px; padding: 10px 4px;
+      background: rgba(15, 23, 42, 0.85); color: #F8FAFC; font-weight: 900; font-size: 13px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .round-btn.active {
+      background: linear-gradient(135deg, #F59E0B, #D97706); color: #0F172A; border-color: #FDE047;
+    }
+    .round-btn:disabled {
+      opacity: 0.42; border-color: rgba(148, 163, 184, 0.25); cursor: not-allowed;
+    }
     #score-val { justify-self: center; font-size: 14px; color: #FFFFFF; }
     .top-right { justify-self: end; display: flex; align-items: center; gap: 6px; pointer-events: auto; }
     #ammo-val { color: #FBBF24; }
@@ -138,7 +171,7 @@
     <div id="stage-3d"></div>
 
     <header class="top-hud">
-      <div id="round-pill" class="hud-pill">ROUND 1</div>
+      <button id="round-pill" class="hud-pill" type="button" title="Select Round">ROUND 1 ▾</button>
       <div id="score-val" class="hud-pill">SCORE 0</div>
       <div class="top-right">
         <div id="ammo-val" class="hud-pill">6/6</div>
@@ -154,6 +187,16 @@
       <div class="aim-tip">DRAG TO AIM • TAP TO SHOOT</div>
       <button id="btn-fire" class="ctrl-btn" type="button">FIRE</button>
     </footer>
+
+    <div id="rounds-modal" hidden>
+      <div class="rounds-card">
+        <div class="rounds-header">
+          <h3>SELECT ROUND</h3>
+          <button id="btn-close-rounds" type="button">✕</button>
+        </div>
+        <div id="rounds-grid"></div>
+      </div>
+    </div>
 
     <div id="end-overlay" hidden>
       <div class="overlay-card">

@@ -27,7 +27,15 @@ async function boot() {
   if (!res.ok) throw new Error(`Failed to load levels.json: HTTP ${res.status}`);
   const data = await res.json();
 
-  const engine = new RangeEngine(data.levels, readSave());
+  const save = readSave();
+  const urlRound = Number.parseInt(new URLSearchParams(window.location.search).get('round') || '', 10);
+  const maxUnlocked = save && typeof save.maxUnlockedRound === 'number' ? save.maxUnlockedRound : 1;
+  const engine = new RangeEngine(
+    data.levels,
+    Number.isInteger(urlRound) && urlRound >= 1 && urlRound <= maxUnlocked
+      ? { ...(save || {}), round: urlRound }
+      : save
+  );
   const audio = new AudioEngine();
   audio.muted = engine.muted;
   const bridge = new PortalBridge();
@@ -46,12 +54,40 @@ async function boot() {
     overlayTitle: document.getElementById('overlay-title'),
     overlaySub: document.getElementById('overlay-sub'),
     btnAction: document.getElementById('btn-action'),
+    roundsModal: document.getElementById('rounds-modal'),
+    roundsGrid: document.getElementById('rounds-grid'),
+    btnCloseRounds: document.getElementById('btn-close-rounds'),
   };
 
   let endTimer = 0;
 
+  const renderRoundsGrid = () => {
+    els.roundsGrid.innerHTML = '';
+    for (const lvl of engine.levels) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const unlocked = lvl.id <= engine.maxUnlockedRound;
+      const isCurrent = lvl.id === engine.currentLevel.id;
+      btn.className = `round-btn${isCurrent ? ' active' : ''}`;
+      btn.disabled = !unlocked;
+      btn.innerHTML = unlocked ? `<span>${lvl.id}</span>` : `<span>${lvl.id}</span><span>🔒</span>`;
+      if (unlocked) {
+        btn.addEventListener('click', () => {
+          clearTimeout(endTimer);
+          els.overlay.hidden = true;
+          els.roundsModal.hidden = true;
+          engine.loadRound(lvl.id, false);
+          writeSave(engine.exportSave());
+          scene3D.rebuildRound();
+          syncHud();
+        });
+      }
+      els.roundsGrid.appendChild(btn);
+    }
+  };
+
   const syncHud = () => {
-    els.roundPill.textContent = `ROUND ${engine.currentLevel.id}`;
+    els.roundPill.textContent = `ROUND ${engine.currentLevel.id} ▾`;
     els.scoreVal.textContent = `SCORE ${engine.score}`;
     els.ammoVal.textContent =
       engine.reloadTimer > 0
@@ -94,7 +130,7 @@ async function boot() {
         els.overlaySub.textContent = `Score: ${engine.score}`;
         els.btnAction.textContent = 'Retry Round ↻';
         els.overlay.hidden = false;
-      }, 550);
+      }, engine.loseReason === 'danger_hit' ? 800 : 550);
     },
   });
 
@@ -123,6 +159,15 @@ async function boot() {
     }
     scene3D.rebuildRound();
     syncHud();
+  });
+
+  els.roundPill.addEventListener('click', () => {
+    renderRoundsGrid();
+    els.roundsModal.hidden = false;
+  });
+
+  els.btnCloseRounds.addEventListener('click', () => {
+    els.roundsModal.hidden = true;
   });
 
   els.btnSound.addEventListener('click', () => {

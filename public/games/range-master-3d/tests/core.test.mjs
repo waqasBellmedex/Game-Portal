@@ -73,6 +73,19 @@ test('EC-1 & EC-4: Spinning wheel updates coordinates and danger bottle triggers
 test('EC-7: Corrupt save falls back safely', () => {
   const s = sanitizeSave({ round: 999, bestScore: -50, muted: 'nope' }, 20);
   assert.equal(s.round, 20);
+  assert.equal(s.maxUnlockedRound, 20);
   assert.equal(s.bestScore, 0);
   assert.equal(s.muted, false);
+});
+
+test('Level progression unlocks next round only on win', () => {
+  const engine = new RangeEngine(levels);
+  assert.equal(engine.maxUnlockedRound, 1);
+  // Winning Round 1 unlocks Round 2
+  const required = engine.targets.filter((t) => t.kind !== 'danger');
+  for (const t of required) {
+    engine.fireShot(t.id);
+  }
+  assert.equal(engine.status, 'won');
+  assert.equal(engine.maxUnlockedRound, 2);
 });

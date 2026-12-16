@@ -330,17 +330,18 @@ export class RangeScene3D {
         const oldMat = obj.material;
         obj.material = new THREE.MeshStandardMaterial({
           map: oldMat.map || this.woodShelfTex,
-          normalMap: oldMat.normalMap || null,
+          normalMap: null,
           color: 0xffffff,
           emissiveMap: oldMat.map || null,
           emissive: new THREE.Color(0xffffff),
-          emissiveIntensity: 0.28,
-          roughness: 0.48,
-          metalness: 0.22,
-          envMapIntensity: 2.4,
+          emissiveIntensity: 0.42,
+          roughness: 0.55,
+          metalness: 0.14,
+          envMapIntensity: 2.2,
+          side: THREE.DoubleSide,
         });
         obj.castShadow = true;
-        obj.receiveShadow = true;
+        obj.receiveShadow = false;
       }
     });
     this.templates.wheel = wheelRoot;
@@ -446,14 +447,25 @@ export class RangeScene3D {
       crateR.receiveShadow = true;
       this.roundGroup.add(shelf, crateL, crateR);
     } else if (lvl.mode === 'rails' || lvl.mode === 'master') {
-      const railMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8, roughness: 0.3 });
-      const rail1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.08, 0.14), railMat);
-      rail1.position.set(0, lvl.mode === 'master' ? 0.91 : 1.21, lvl.mode === 'master' ? -7.4 : -8.2);
-      this.roundGroup.add(rail1);
-      if (lvl.mode === 'rails') {
-        const rail2 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.08, 0.14), railMat);
-        rail2.position.set(0, 2.31, -10.5);
-        this.roundGroup.add(rail2);
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.72, roughness: 0.32 });
+      const bracketMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.4 });
+      const addOverheadTrack = (ty, tz) => {
+        const track = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.11, 0.16), railMat);
+        track.position.set(0, ty, tz);
+        this.roundGroup.add(track);
+        // Vertical hanger struts up to ceiling rafters
+        [-2.8, 2.8].forEach((sx) => {
+          const h = Math.max(0.4, 4.9 - ty);
+          const strut = new THREE.Mesh(new THREE.BoxGeometry(0.08, h, 0.08), bracketMat);
+          strut.position.set(sx, ty + h / 2, tz);
+          this.roundGroup.add(strut);
+        });
+      };
+      if (lvl.mode === 'master') {
+        addOverheadTrack(2.25, -7.2);
+      } else {
+        addOverheadTrack(2.65, -8.2);
+        addOverheadTrack(3.55, -10.5);
       }
     }
 
@@ -471,6 +483,30 @@ export class RangeScene3D {
       const bMesh = this.templates.bottle.clone(true);
       if (t.motion === 'wheel') {
         bMesh.scale.setScalar(0.78);
+        // Steel collar bracket clamping bottle base onto the outer rim
+        const clamp = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.11, 0.12, 12),
+          new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75, roughness: 0.35 })
+        );
+        clamp.position.set(0, 0.06, 0);
+        bWrap.add(clamp);
+      } else if (t.motion === 'rail') {
+        const trackY = t.trackY || (t.y + 1.25);
+        const bottleTopY = 0.74;
+        const ropeLen = Math.max(0.25, trackY - t.y - bottleTopY);
+        const metalMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.78, roughness: 0.35 });
+        const ropeMat = new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.9, metalness: 0.05 });
+
+        // Neck clamp ring
+        const neckClamp = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.09, 10), metalMat);
+        neckClamp.position.set(0, bottleTopY, 0);
+        // Taut hanging rope up to overhead trolley
+        const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, ropeLen, 8), ropeMat);
+        rope.position.set(0, bottleTopY + ropeLen / 2, 0);
+        // Overhead sliding trolley carriage
+        const trolley = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.2), metalMat);
+        trolley.position.set(0, trackY - t.y, 0);
+        bWrap.add(neckClamp, rope, trolley);
       }
       const bMat = this.bottleMaterials[t.kind] || this.bottleMaterials.green;
       bMesh.traverse((obj) => {
@@ -539,7 +575,13 @@ export class RangeScene3D {
     } else if (res.result === 'armor_hit') {
       this.hooks.audio.playArmorClink();
     } else if (res.result === 'danger' && res.target) {
+      const mesh = this.targetMeshes.get(res.target.id);
+      if (mesh) {
+        this.roundGroup.remove(mesh);
+        this.targetMeshes.delete(res.target.id);
+      }
       this._spawnGlassShards(res.target.x, res.target.y + 0.4, res.target.z, 'danger');
+      this.hooks.audio.playGlassShatter();
     }
 
     if (this.engine.reloadTimer > 0) {
@@ -709,6 +751,8 @@ export class RangeScene3D {
         mesh.position.set(t.x, t.y, t.z);
         if (t.motion === 'wheel') {
           mesh.rotation.z = t.baseAngle + this.engine.wheelSpinAngle - Math.PI / 2;
+        } else if (t.motion === 'rail') {
+          mesh.rotation.z = Math.sin(performance.now() * 0.004 + t.id) * 0.04 * Math.sign(t.speed || 1);
         }
       }
     }

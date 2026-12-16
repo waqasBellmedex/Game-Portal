@@ -7,19 +7,26 @@ export const RELOAD_DURATION = 0.8;
  */
 export function sanitizeSave(raw, totalLevels) {
   const maxLvl = Math.max(1, totalLevels);
-  const fallback = { version: 1, round: 1, bestScore: 0, muted: false };
+  const fallback = { version: 1, round: 1, maxUnlockedRound: 1, bestScore: 0, muted: false };
   if (!raw || typeof raw !== 'object') return fallback;
   const obj = /** @type {Record<string, unknown>} */ (raw);
   const round =
     typeof obj.round === 'number' && Number.isInteger(obj.round) && obj.round >= 1
       ? Math.min(maxLvl, obj.round)
       : 1;
+  const rawMax =
+    typeof obj.maxUnlockedRound === 'number' &&
+    Number.isInteger(obj.maxUnlockedRound) &&
+    obj.maxUnlockedRound >= 1
+      ? Math.min(maxLvl, obj.maxUnlockedRound)
+      : round;
+  const maxUnlockedRound = Math.max(round, rawMax);
   const bestScore =
     typeof obj.bestScore === 'number' && Number.isFinite(obj.bestScore) && obj.bestScore >= 0
       ? Math.floor(obj.bestScore)
       : 0;
   const muted = typeof obj.muted === 'boolean' ? obj.muted : false;
-  return { version: 1, round, bestScore, muted };
+  return { version: 1, round, maxUnlockedRound, bestScore, muted };
 }
 
 /**
@@ -38,6 +45,7 @@ export class RangeEngine {
     const save = sanitizeSave(savedState, levels.length);
     this.bestScore = save.bestScore;
     this.muted = save.muted;
+    this.maxUnlockedRound = save.maxUnlockedRound;
     this.currentRoundIndex = save.round - 1;
 
     this.score = 0;
@@ -204,6 +212,10 @@ export class RangeEngine {
     // EC-2: Final bullet winning shot takes precedence over out-of-ammo!
     if (this.remainingRequiredTargets === 0) {
       this.status = 'won';
+      this.maxUnlockedRound = Math.max(
+        this.maxUnlockedRound,
+        Math.min(this.levels.length, this.currentLevel.id + 1)
+      );
       const ammoBonus = (this.magAmmo + this.reserveAmmo) * 25;
       this.score += ammoBonus;
       if (this.score > this.bestScore) this.bestScore = this.score;
@@ -227,6 +239,7 @@ export class RangeEngine {
     return {
       version: 1,
       round: this.currentLevel.id,
+      maxUnlockedRound: this.maxUnlockedRound,
       bestScore: this.bestScore,
       muted: this.muted,
     };
