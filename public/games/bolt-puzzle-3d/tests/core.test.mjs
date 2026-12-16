@@ -2,96 +2,90 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  BoltPuzzleEngine,
+  ScrewPhysicsEngine,
   sanitizeSave,
   EXTRA_HOLE_COST,
-  BASE_HOLD_HOLES,
-} from '../src/core/BoltPuzzleEngine.js';
+} from '../src/core/ScrewPhysicsEngine.js';
 
 const levelsDoc = JSON.parse(
   fs.readFileSync(new URL('../data/levels.json', import.meta.url), 'utf8')
 );
 const levels = levelsDoc.levels;
 
-test('EC-1: All 25 3D Cube levels have >=12 bolts, multiple-of-3 colors, and matching queue', () => {
-  assert.equal(levels.length, 25);
+test('All 15 levels have >= 1 empty hole and valid bar pin indices', () => {
+  assert.equal(levels.length, 15);
   for (const lvl of levels) {
-    assert.ok(lvl.bolts.length >= 12, `Level ${lvl.id} has < 12 bolts`);
-    const counts = {};
-    for (const b of lvl.bolts) {
-      counts[b.color] = (counts[b.color] || 0) + 1;
+    assert.ok(lvl.holes.some((h) => h.screw === null), `Level ${lvl.id} has no empty hole`);
+    for (const b of lvl.bars) {
+      assert.equal(b.pins.length, 2);
+      assert.ok(lvl.holes[b.pins[0]] && lvl.holes[b.pins[1]]);
     }
-    for (const [c, n] of Object.entries(counts)) {
-      assert.equal(n % 3, 0, `Level ${lvl.id} color ${c} count ${n} not divisible by 3`);
-    }
-    assert.equal(lvl.toolboxQueue.length * 3, lvl.bolts.length);
   }
 });
 
-test('EC-2 & Frozen: Same-face upper plate blocks lower bolt; frozen bolt melts when adjacent bolt unscrews', () => {
+test('Removing 1 screw swings bar on hinge; removing 2nd screw drops bar and catches on lower screw', () => {
   const custom = {
     id: 1,
-    plates: [
-      { id: 0, face: 'front', layer: 0, u1: 0, v1: 0, u2: 1, v2: 0, halfWidth: 0.22, tint: 'frost', boltIds: [0, 1] },
-      { id: 1, face: 'front', layer: 1, u1: 0, v1: -0.5, u2: 0, v2: 0.5, halfWidth: 0.22, tint: 'cyan', boltIds: [2] },
+    holes: [
+      { id: 0, x: 100, y: 100, screw: { color: 'gold' } },
+      { id: 1, x: 200, y: 100, screw: { color: 'silver' } },
+      { id: 2, x: 50, y: 300, screw: null },
+      { id: 3, x: 250, y: 300, screw: null },
+      { id: 4, x: 150, y: 220, screw: { color: 'silver' } }, // Catch screw directly below!
     ],
-    bolts: [
-      { id: 0, plateId: 0, face: 'front', u: 0, v: 0, color: 'red', frozen: false },
-      { id: 1, plateId: 0, face: 'front', u: 1, v: 0, color: 'red', frozen: true },
-      { id: 2, plateId: 1, face: 'front', u: 0, v: 0.5, color: 'red', frozen: false },
-    ],
-    toolboxQueue: ['red'],
+    bars: [{ id: 0, color: 'coral', halfWidth: 16, pins: [0, 1] }],
   };
 
-  const engine = new BoltPuzzleEngine([custom]);
-  assert.equal(engine.isBoltBlocked(0), true);
-  assert.equal(engine.tapBolt(0).reason, 'blocked');
-  assert.equal(engine.tapBolt(1).reason, 'frozen');
+  const engine = new ScrewPhysicsEngine([custom]);
+  const initialAngle = engine.bars[0].angle;
 
-  // Unscrewing bolt 2 drops plate 1 AND melts frozen bolt 1!
-  const r2 = engine.tapBolt(2);
-  assert.equal(r2.ok, true);
-  assert.deepEqual(r2.droppedPlates, [1]);
-  assert.deepEqual(r2.meltedBoltIds, [1]);
-  assert.equal(engine.bolts[1].frozen, false);
+  // Move screw 1 -> empty hole 2: bar should swing downward around screw 0!
+  assert.equal(engine.tapHole(1).action, 'select');
+  assert.equal(engine.tapHole(2).action, 'move');
+  for (let i = 0; i < 30; i++) engine.step(1 / 60);
+  assert.notEqual(engine.bars[0].angle, initialAngle, 'Bar should swing on remaining hinge');
+  assert.equal(engine.bars[0].fallen, false);
 
-  engine.tapBolt(0);
-  const winRes = engine.tapBolt(1);
-  assert.equal(winRes.won, true);
-});
-
-test('EC-3: Filling all 5 holding holes with no playable match triggers lost', () => {
-  const fullHoldLevel = {
-    id: 1,
-    plates: [
-      { id: 0, face: 'front', layer: 0, u1: -1, v1: 0, u2: 1, v2: 0, halfWidth: 0.2, tint: 'frost', boltIds: [0,1,2,3,4,5] },
-    ],
-    bolts: [
-      { id: 0, plateId: 0, face: 'front', u: -1, v: 0, color: 'blue', frozen: false },
-      { id: 1, plateId: 0, face: 'front', u: -0.6, v: 0, color: 'blue', frozen: false },
-      { id: 2, plateId: 0, face: 'front', u: -0.2, v: 0, color: 'blue', frozen: false },
-      { id: 3, plateId: 0, face: 'front', u: 0.2, v: 0, color: 'gold', frozen: false },
-      { id: 4, plateId: 0, face: 'front', u: 0.6, v: 0, color: 'gold', frozen: false },
-      { id: 5, plateId: 0, face: 'front', u: 1.0, v: 0, color: 'gold', frozen: false },
-    ],
-    toolboxQueue: ['red', 'blue', 'gold'],
-  };
-  const engine = new BoltPuzzleEngine([fullHoldLevel]);
-  for (let i = 0; i < BASE_HOLD_HOLES; i++) {
-    const res = engine.tapBolt(i);
-    assert.equal(res.ok, true);
-    if (i < BASE_HOLD_HOLES - 1) assert.equal(res.lost, false);
-    else assert.equal(res.lost, true);
+  // Move screw 0 -> empty hole 3: bar falls and hits catch screw 4!
+  engine.tapHole(0);
+  engine.tapHole(3);
+  let clinked = false;
+  for (let i = 0; i < 90; i++) {
+    const evs = engine.step(1 / 60);
+    if (evs.some((e) => e.type === 'clink')) clinked = true;
   }
-  assert.equal(engine.status, 'lost');
+  assert.equal(clinked, true, 'Falling bar should collide with catch screw below');
+
+  // Remove catch screw 4 -> empty hole 0: bar falls off bottom and wins!
+  engine.tapHole(4);
+  engine.tapHole(0);
+  for (let i = 0; i < 120; i++) engine.step(1 / 60);
+  assert.equal(engine.status, 'won');
 });
 
-test('EC-6: Extra hole helper and corrupt save fallback', () => {
-  const engine = new BoltPuzzleEngine(levels, { level: 99, coins: 100, muted: 'bad' });
-  assert.equal(engine.currentLevel.id, 25);
+test('Blocked empty hole under bar rejects placement; Undo restores state', () => {
+  const custom = {
+    id: 1,
+    holes: [
+      { id: 0, x: 100, y: 100, screw: { color: 'gold' } },
+      { id: 1, x: 200, y: 100, screw: { color: 'silver' } },
+      { id: 2, x: 150, y: 100, screw: null }, // Directly under the bar!
+    ],
+    bars: [{ id: 0, color: 'blue', halfWidth: 18, pins: [0, 1] }],
+  };
+  const engine = new ScrewPhysicsEngine([custom]);
+  assert.equal(engine.isHoleBlocked(2), true);
+  engine.tapHole(0);
+  assert.equal(engine.tapHole(2).action, 'blocked');
+
+  // Extra hole & undo check
   assert.equal(engine.addExtraHole(), true);
-  assert.equal(engine.maxHoldHoles, BASE_HOLD_HOLES + 1);
   assert.equal(engine.coins, 100 - EXTRA_HOLE_COST);
-  const s = sanitizeSave(null, 25);
+  const targetEmpty = engine.holes.length - 1;
+  assert.equal(engine.tapHole(targetEmpty).action, 'move');
+  assert.equal(engine.undo(), true);
+  assert.equal(engine.holes[targetEmpty].screw, null);
+
+  const s = sanitizeSave(null, 15);
   assert.equal(s.level, 1);
 });
