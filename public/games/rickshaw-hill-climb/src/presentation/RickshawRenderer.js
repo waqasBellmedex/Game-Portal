@@ -1,62 +1,92 @@
 import { PX_PER_METER, SKINS } from '../core/RickshawEngine.js';
 
-const INK = '#3E2723';
-
 const THEMES = {
   morning: {
-    skyTop: '#29B6D1',
-    skyMid: '#8CE0D6',
-    skyBot: '#FFF3C4',
-    sun: '#FFF8D6',
-    hillFar: '#A3C985',
-    hillMid: '#7BB661',
-    dome: '#D9A77A',
-    grass: '#6CC24A',
-    road: '#E2B97F',
-    soil: '#A46434',
-    soilDark: '#7C4520',
+    skyTop: '#1E9FB0',
+    skyMid: '#7FD8CE',
+    skyBot: '#FFF0C2',
+    sun: '#FFF9D6',
+    sunGlow: 'rgba(255, 246, 198, 0.22)',
+    cloud: 'rgba(255, 252, 242, 0.78)',
+    farRidge: '#C99A78',
+    midCity: '#B77858',
+    nearHill: '#6BAA5E',
+    windowGlow: '#FFE699',
+    grassTop: '#76C043',
+    grassShade: '#539936',
+    roadTop: '#EBC68B',
+    roadShade: '#D4A564',
+    soilA: '#8E5233',
+    soilB: '#6E3B26',
+    soilC: '#4F281C',
+    treeDark: '#3A6B35',
+    treeLight: '#5A9A48',
     night: false,
   },
   mountain: {
-    skyTop: '#2B7CD3',
-    skyMid: '#88C8F2',
-    skyBot: '#E8F6FF',
-    sun: '#FFFBEA',
-    hillFar: '#7C98B6',
-    hillMid: '#4E7A66',
-    dome: '#B8C9D9',
-    grass: '#5BA85D',
-    road: '#C9B199',
-    soil: '#7D6857',
-    soilDark: '#5B4B3E',
+    skyTop: '#246EB9',
+    skyMid: '#7DC4E8',
+    skyBot: '#E8F4FA',
+    sun: '#FFFDF0',
+    sunGlow: 'rgba(255, 253, 240, 0.2)',
+    cloud: 'rgba(255, 255, 255, 0.82)',
+    farRidge: '#89A8C7',
+    midCity: '#5E829E',
+    nearHill: '#3E7060',
+    windowGlow: '#FEF08A',
+    grassTop: '#5EA862',
+    grassShade: '#3E7D4A',
+    roadTop: '#D8C5B0',
+    roadShade: '#B8A089',
+    soilA: '#6E5E53',
+    soilB: '#51443C',
+    soilC: '#3B312B',
+    treeDark: '#264E43',
+    treeLight: '#3B7360',
     night: false,
   },
   sunset: {
-    skyTop: '#6B2D6C',
-    skyMid: '#E86F51',
-    skyBot: '#FFD166',
-    sun: '#FFE599',
-    hillFar: '#C86D51',
-    hillMid: '#A64D4A',
-    dome: '#8A3B48',
-    grass: '#E09F3E',
-    road: '#F4C97A',
-    soil: '#B56537',
-    soilDark: '#874321',
+    skyTop: '#4A205C',
+    skyMid: '#D95D52',
+    skyBot: '#FFC971',
+    sun: '#FFE699',
+    sunGlow: 'rgba(255, 214, 128, 0.24)',
+    cloud: 'rgba(255, 224, 186, 0.55)',
+    farRidge: '#A84B55',
+    midCity: '#7A304A',
+    nearHill: '#5C2440',
+    windowGlow: '#FFD166',
+    grassTop: '#E09F3E',
+    grassShade: '#B87628',
+    roadTop: '#F4C97A',
+    roadShade: '#D6A154',
+    soilA: '#8C432B',
+    soilB: '#662C22',
+    soilC: '#451C1B',
+    treeDark: '#3D192B',
+    treeLight: '#632B3E',
     night: false,
   },
   night: {
-    skyTop: '#0F172A',
-    skyMid: '#2E236C',
-    skyBot: '#7B3E7A',
-    sun: '#FEF08A',
-    hillFar: '#272454',
-    hillMid: '#1E1B4B',
-    dome: '#3B2F63',
-    grass: '#22C55E',
-    road: '#64748B',
-    soil: '#334155',
-    soilDark: '#1E293B',
+    skyTop: '#12102B',
+    skyMid: '#2D1E5F',
+    skyBot: '#8D3B72',
+    sun: '#FFF3B0',
+    sunGlow: 'rgba(255, 243, 176, 0.16)',
+    cloud: 'rgba(130, 110, 185, 0.25)',
+    farRidge: '#2A2050',
+    midCity: '#211842',
+    nearHill: '#191336',
+    windowGlow: '#FDE047',
+    grassTop: '#2EB872',
+    grassShade: '#1D8A56',
+    roadTop: '#6C7394',
+    roadShade: '#4F5573',
+    soilA: '#2C2A4A',
+    soilB: '#1F1D38',
+    soilC: '#141226',
+    treeDark: '#14102E',
+    treeLight: '#241D4A',
     night: true,
   },
 };
@@ -67,7 +97,7 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 /**
- * Chunky, vibrant 2D cartoon renderer for Rickshaw Hill Climb.
+ * Skysnip-inspired flat-illustrated 2D storybook vector renderer for Rickshaw Hill Climb.
  */
 export class RickshawRenderer {
   /**
@@ -107,9 +137,8 @@ export class RickshawRenderer {
     this.cssH = h;
     this.dpr = dpr;
 
-    // Big chunky hero scale (~25% screen width on both portrait mobile and desktop!)
-    const targetHeroScreenW = Math.min(240, Math.max(105, w * 0.25));
-    this.scale = targetHeroScreenW / 138;
+    const targetHeroScreenW = Math.min(248, Math.max(112, w * 0.255));
+    this.scale = targetHeroScreenW / 140;
   }
 
   resetEffects() {
@@ -117,7 +146,7 @@ export class RickshawRenderer {
     this.popups = [];
     this.shake = 0;
     this.camX = this.engine.car.x - (this.cssW / this.scale) * 0.3;
-    this.camY = this.engine.car.y - (this.cssH / this.scale) * 0.54;
+    this.camY = this.engine.car.y - (this.cssH / this.scale) * 0.56;
   }
 
   _spawnBurst(x, y, colors, count = 14, speed = 220) {
@@ -129,7 +158,7 @@ export class RickshawRenderer {
         y,
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp - 70,
-        r: 4 + Math.random() * 6,
+        r: 3.5 + Math.random() * 5.5,
         color: colors[i % colors.length],
         life: 0.55 + Math.random() * 0.4,
         maxLife: 0.95,
@@ -137,7 +166,7 @@ export class RickshawRenderer {
     }
   }
 
-  _spawnPopup(x, y, text, color = '#FEF08A') {
+  _spawnPopup(x, y, text, color = '#FFF5C0') {
     this.popups.push({ x, y, text, color, life: 1.15 });
   }
 
@@ -145,35 +174,35 @@ export class RickshawRenderer {
     for (const ev of this.engine.drainEvents()) {
       if (ev.type === 'coin') {
         this.hooks.audio.playCoin();
-        this._spawnBurst(ev.x, ev.y, ['#FDE047', '#F59E0B', '#FFFFFF'], 8, 150);
-        this._spawnPopup(ev.x, ev.y - 20, `+${ev.value}`, '#FDE047');
+        this._spawnBurst(ev.x, ev.y, ['#FFE066', '#FF9F1C', '#FFFFFF'], 8, 150);
+        this._spawnPopup(ev.x, ev.y - 20, `+${ev.value}`, '#FFE066');
       } else if (ev.type === 'fuel') {
         this.hooks.audio.playFuel();
-        this._spawnBurst(ev.x, ev.y, ['#EF4444', '#FCA5A5', '#FEF08A'], 14, 190);
+        this._spawnBurst(ev.x, ev.y, ['#FF4D6D', '#FFD166', '#06D6A0'], 14, 190);
         this._spawnPopup(ev.x, ev.y - 28, 'FULL FUEL!', '#4ADE80');
       } else if (ev.type === 'turbo') {
         this.hooks.audio.playTurbo();
-        this._spawnBurst(ev.x, ev.y, ['#F97316', '#FDE047', '#EF4444'], 18, 250);
-        this._spawnPopup(ev.x, ev.y - 32, 'CHAI TURBO!!', '#FB923C');
+        this._spawnBurst(ev.x, ev.y, ['#FF9F1C', '#FFE066', '#FF4D6D'], 18, 250);
+        this._spawnPopup(ev.x, ev.y - 32, 'CHAI TURBO!', '#FFB703');
       } else if (ev.type === 'stunt') {
         this.hooks.audio.playStunt();
-        this._spawnBurst(ev.x, ev.y, ['#FDE047', '#38BDF8', '#4ADE80'], 16, 220);
-        this._spawnPopup(ev.x, ev.y, ev.label, '#4ADE80');
+        this._spawnBurst(ev.x, ev.y, ['#FFE066', '#4CC9F0', '#06D6A0'], 16, 220);
+        this._spawnPopup(ev.x, ev.y, ev.label, '#72EFDD');
       } else if (ev.type === 'checkpoint') {
         this.hooks.audio.playStunt();
         const cx = this.engine.car.x;
         const cy = this.engine.car.y - 80;
-        this._spawnBurst(cx, cy, ['#EF476F', '#FFD166', '#06D6A0', '#118AB2'], 26, 280);
-        this._spawnPopup(cx, cy, `${ev.meters}m! +${ev.bonus}`, '#FDE047');
+        this._spawnBurst(cx, cy, ['#FF4D6D', '#FFD166', '#06D6A0', '#4CC9F0'], 28, 280);
+        this._spawnPopup(cx, cy, `${ev.meters}m! +${ev.bonus}`, '#FFE066');
       } else if (ev.type === 'quest') {
         this.hooks.audio.playStunt();
-        this._spawnPopup(ev.x, ev.y, ev.label, '#38BDF8');
+        this._spawnPopup(ev.x, ev.y, ev.label, '#4CC9F0');
       } else if (ev.type === 'track_unlock') {
-        this._spawnPopup(this.engine.car.x, this.engine.car.y - 115, `UNLOCKED: ${ev.name}!`, '#FDE047');
+        this._spawnPopup(this.engine.car.x, this.engine.car.y - 115, `UNLOCKED: ${ev.name}!`, '#FFE066');
       } else if (ev.type === 'gameover') {
         this.hooks.audio.playCrash();
         this.shake = 0.45;
-        this._spawnBurst(this.engine.car.x, this.engine.car.y - 20, ['#EF4444', '#FDE047', '#FFFFFF'], 22, 260);
+        this._spawnBurst(this.engine.car.x, this.engine.car.y - 20, ['#FF4D6D', '#FFE066', '#FFFFFF'], 22, 260);
         this.hooks.onGameOver(ev.reason);
       }
     }
@@ -194,29 +223,29 @@ export class RickshawRenderer {
     const c = this.engine.car;
     const viewW = this.cssW / this.scale;
     const viewH = this.cssH / this.scale;
-    const targetCamX = c.x - viewW * 0.3 + Math.max(0, c.vx * 0.22);
-    const targetCamY = c.y - viewH * 0.54;
+    const targetCamX = c.x - viewW * 0.3 + Math.max(0, c.vx * 0.2);
+    const targetCamY = c.y - viewH * 0.58;
     this.camX += (targetCamX - this.camX) * Math.min(1, dt * 7);
     this.camY += (targetCamY - this.camY) * Math.min(1, dt * 5);
 
-    // Exhaust smoke & Chai Turbo flames
+    // Exhaust smoke, Chai Turbo flames & dirt spray
     if (!this.paused && this.engine.status === 'playing') {
       this.smokeTick -= dt;
       if (this.smokeTick <= 0 && (this.engine.input.gas || c.turboTimer > 0)) {
-        this.smokeTick = c.turboTimer > 0 ? 0.03 : 0.09;
+        this.smokeTick = c.turboTimer > 0 ? 0.028 : 0.085;
         const cos = Math.cos(c.angle);
         const sin = Math.sin(c.angle);
-        const ex = c.x - cos * 62 - sin * 14;
-        const ey = c.y - sin * 62 + cos * 14;
+        const ex = c.x - cos * 66 - sin * 14;
+        const ey = c.y - sin * 66 + cos * 14;
         this.particles.push({
           x: ex,
           y: ey,
-          vx: -cos * (c.turboTimer > 0 ? 220 : 85) + (Math.random() - 0.5) * 30,
-          vy: -sin * 60 - 25 + (Math.random() - 0.5) * 20,
-          r: c.turboTimer > 0 ? 11 : 8,
-          color: c.turboTimer > 0 ? (Math.random() < 0.5 ? '#F97316' : '#FDE047') : 'rgba(255,255,255,0.75)',
-          life: c.turboTimer > 0 ? 0.28 : 0.5,
-          maxLife: 0.5,
+          vx: -cos * (c.turboTimer > 0 ? 230 : 80) + (Math.random() - 0.5) * 28,
+          vy: -sin * 50 - 22 + (Math.random() - 0.5) * 18,
+          r: c.turboTimer > 0 ? 10 : 7.5,
+          color: c.turboTimer > 0 ? (Math.random() < 0.5 ? '#FF6B35' : '#FFE066') : 'rgba(255,250,240,0.62)',
+          life: c.turboTimer > 0 ? 0.28 : 0.52,
+          maxLife: 0.52,
         });
       }
     }
@@ -243,183 +272,290 @@ export class RickshawRenderer {
     const W = this.cssW;
     const H = this.cssH;
 
-    // Sky gradient
-    const sg = ctx.createLinearGradient(0, 0, 0, H);
+    // 1. Rich sky gradient
+    const sg = ctx.createLinearGradient(0, 0, 0, H * 0.85);
     sg.addColorStop(0, th.skyTop);
-    sg.addColorStop(0.6, th.skyMid);
+    sg.addColorStop(0.55, th.skyMid);
     sg.addColorStop(1, th.skyBot);
     ctx.fillStyle = sg;
     ctx.fillRect(0, 0, W, H);
 
-    // Sunbeams or stars
+    // 2. Soft rotating sunbeams or twinkling stars
     if (th.night) {
-      ctx.fillStyle = '#FEF9C3';
-      for (let i = 0; i < 36; i++) {
-        const sx = ((i * 197) % W);
-        const sy = ((i * 89) % (H * 0.55));
-        const tw = 1.5 + Math.sin(this.time * 3 + i) * 1;
+      for (let i = 0; i < 42; i++) {
+        const sx = (i * 197) % W;
+        const sy = (i * 83) % (H * 0.52);
+        const tw = 1.2 + Math.sin(this.time * 3.2 + i) * 0.9;
+        ctx.fillStyle = `rgba(255, 248, 200, ${0.45 + Math.sin(this.time * 2 + i) * 0.35})`;
         ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(0.5, tw), 0, Math.PI * 2);
+        ctx.arc(sx, sy, Math.max(0.6, tw), 0, Math.PI * 2);
         ctx.fill();
       }
     } else {
       ctx.save();
-      ctx.translate(W * 0.58, H * 0.42);
-      ctx.rotate(this.time * 0.025);
-      ctx.fillStyle = 'rgba(255, 252, 220, 0.14)';
-      for (let i = 0; i < 14; i++) {
+      ctx.translate(W * 0.62, H * 0.42);
+      ctx.rotate(this.time * 0.02);
+      ctx.fillStyle = th.sunGlow;
+      for (let i = 0; i < 16; i++) {
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.arc(0, 0, Math.max(W, H), (i * Math.PI * 2) / 14, ((i + 0.45) * Math.PI * 2) / 14);
+        ctx.arc(0, 0, Math.max(W, H) * 1.1, (i * Math.PI * 2) / 16, ((i + 0.42) * Math.PI * 2) / 16);
         ctx.closePath();
         ctx.fill();
       }
       ctx.restore();
     }
 
-    // Sun / Moon
-    ctx.fillStyle = th.sun;
-    ctx.globalAlpha = 0.85;
+    // Soft layered sun / moon glow
+    const sunX = W * 0.62;
+    const sunY = H * 0.38;
+    const sunR = Math.min(W, H) * 0.095;
+    ctx.fillStyle = th.sunGlow;
     ctx.beginPath();
-    ctx.arc(W * 0.58, H * 0.38, Math.min(W, H) * 0.09, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, sunR * 1.55, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.fillStyle = th.sun;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Parallax fluffy clouds
-    const cloudSpan = W + 260;
-    ctx.fillStyle = th.night ? 'rgba(148, 163, 184, 0.18)' : 'rgba(255, 252, 240, 0.86)';
-    for (let i = 0; i < 4; i++) {
-      const cx = ((((i * 310 - this.camX * 0.08) % cloudSpan) + cloudSpan) % cloudSpan) - 120;
-      const cy = H * (0.16 + (i % 2) * 0.1);
+    // 3. Soft storybook layered clouds
+    const cloudSpan = W + 320;
+    ctx.fillStyle = th.cloud;
+    for (let i = 0; i < 5; i++) {
+      const cx = ((((i * 290 - this.camX * 0.06) % cloudSpan) + cloudSpan) % cloudSpan) - 140;
+      const cy = H * (0.14 + (i % 3) * 0.09);
+      const s = 0.78 + (i % 2) * 0.28;
       ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-      ctx.arc(cx + 26, cy - 10, 30, 0, Math.PI * 2);
-      ctx.arc(cx + 56, cy, 22, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 24 * s, 0, Math.PI * 2);
+      ctx.arc(cx + 26 * s, cy - 11 * s, 32 * s, 0, Math.PI * 2);
+      ctx.arc(cx + 60 * s, cy - 4 * s, 26 * s, 0, Math.PI * 2);
+      ctx.arc(cx + 82 * s, cy + 5 * s, 18 * s, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Far parallax hills & domes
-    ctx.fillStyle = th.hillFar;
+    // 4. Far misty ridge / skyline domes & minarets with tiny glowing windows (Skysnip-style!)
+    const citySpan = 480;
+    const baseCityY = H * 0.66;
+    ctx.fillStyle = th.farRidge;
     ctx.beginPath();
     ctx.moveTo(0, H);
     for (let x = 0; x <= W + 40; x += 40) {
-      const wx = x + this.camX * 0.14;
-      const hy = H * 0.64 + Math.sin(wx * 0.004) * 34 + Math.cos(wx * 0.009) * 16;
-      ctx.lineTo(x, hy);
+      const wx = x + this.camX * 0.1;
+      ctx.lineTo(x, baseCityY - 12 + Math.sin(wx * 0.004) * 26);
     }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // Distant domes silhouette
-    ctx.fillStyle = th.dome;
-    const domeSpan = 560;
-    for (let i = -1; i < Math.ceil(W / domeSpan) + 2; i++) {
-      const dx = i * domeSpan - ((this.camX * 0.18) % domeSpan);
-      const dy = H * 0.65;
-      ctx.fillRect(dx - 50, dy - 18, 100, 42);
+    // Detailed skyline silhouettes + glowing arched windows
+    const offsetCity = ((this.camX * 0.16) % citySpan + citySpan) % citySpan;
+    for (let i = -1; i < Math.ceil(W / citySpan) + 2; i++) {
+      const bx = i * citySpan - offsetCity;
+      const by = baseCityY + 8;
+
+      ctx.fillStyle = th.midCity;
+      // Palace block + battlements
+      ctx.fillRect(bx + 40, by - 46, 130, 80);
+      for (let k = 0; k < 7; k++) ctx.fillRect(bx + 44 + k * 18, by - 54, 10, 10);
+      // Central onion dome
       ctx.beginPath();
-      ctx.arc(dx, dy - 18, 32, Math.PI, 0);
+      ctx.arc(bx + 105, by - 52, 34, Math.PI, 0);
       ctx.fill();
-      ctx.fillRect(dx - 68, dy - 52, 12, 70);
-      ctx.fillRect(dx + 56, dy - 52, 12, 70);
+      ctx.beginPath();
+      ctx.moveTo(bx + 105, by - 96);
+      ctx.lineTo(bx + 97, by - 78);
+      ctx.lineTo(bx + 113, by - 78);
+      ctx.closePath();
+      ctx.fill();
+      // Minaret tower
+      ctx.fillRect(bx + 210, by - 92, 22, 120);
+      ctx.beginPath();
+      ctx.arc(bx + 221, by - 92, 14, Math.PI, 0);
+      ctx.fill();
+      // Neighboring town houses
+      ctx.fillRect(bx + 290, by - 36, 95, 70);
+      ctx.fillRect(bx + 395, by - 58, 65, 92);
+
+      // Tiny warm lit windows
+      ctx.fillStyle = th.windowGlow;
+      ctx.globalAlpha = th.night ? 0.9 : 0.45;
+      [
+        [bx + 62, by - 28],
+        [bx + 98, by - 28],
+        [bx + 134, by - 28],
+        [bx + 312, by - 18],
+        [bx + 348, by - 18],
+        [bx + 418, by - 38],
+      ].forEach(([wx, wy]) => {
+        roundRect(ctx, wx, wy, 10, 14, 5);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
     }
 
-    // Mid parallax hills
-    ctx.fillStyle = th.hillMid;
+    // 5. Near lush rolling hillside silhouette + stylized trees
+    ctx.fillStyle = th.nearHill;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    for (let x = 0; x <= W + 32; x += 32) {
-      const wx = x + this.camX * 0.32;
-      const hy = H * 0.72 + Math.sin(wx * 0.006 + 1.2) * 28;
-      ctx.lineTo(x, hy);
+    for (let x = 0; x <= W + 28; x += 28) {
+      const wx = x + this.camX * 0.28;
+      ctx.lineTo(x, H * 0.72 + Math.sin(wx * 0.0055 + 1.1) * 24 + Math.cos(wx * 0.011) * 10);
     }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
+
+    // Stylized background trees along the mid-ridge
+    const treeSpan = 260;
+    const treeOff = ((this.camX * 0.28) % treeSpan + treeSpan) % treeSpan;
+    for (let i = -1; i < Math.ceil(W / treeSpan) + 2; i++) {
+      const tx = i * treeSpan - treeOff + 80;
+      const wx = tx + this.camX * 0.28;
+      const ty = H * 0.72 + Math.sin(wx * 0.0055 + 1.1) * 24 + Math.cos(wx * 0.011) * 10;
+      ctx.fillStyle = th.treeDark;
+      ctx.fillRect(tx - 3, ty - 26, 6, 30);
+      ctx.fillStyle = th.treeLight;
+      ctx.beginPath();
+      ctx.arc(tx, ty - 34, 18, 0, Math.PI * 2);
+      ctx.arc(tx - 12, ty - 26, 13, 0, Math.PI * 2);
+      ctx.arc(tx + 12, ty - 26, 13, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   _drawTerrain(ctx, th, minX, maxX, bottomY) {
-    const step = 16;
+    const step = 14;
     const startX = Math.floor(minX / step) * step - step;
     const endX = Math.ceil(maxX / step) * step + step;
 
-    // Deep soil body
-    ctx.fillStyle = th.soil;
+    // 1. Rich multi-band soil cross-section (flat storybook layers, no harsh black lines!)
+    ctx.fillStyle = th.soilA;
+    ctx.beginPath();
+    ctx.moveTo(startX, bottomY);
+    for (let x = startX; x <= endX; x += step) ctx.lineTo(x, this.engine.terrainY(x) + 12);
+    ctx.lineTo(endX, bottomY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = th.soilB;
     ctx.beginPath();
     ctx.moveTo(startX, bottomY);
     for (let x = startX; x <= endX; x += step) {
-      ctx.lineTo(x, this.engine.terrainY(x));
+      ctx.lineTo(x, this.engine.terrainY(x) + 46 + Math.sin(x * 0.015) * 10);
     }
     ctx.lineTo(endX, bottomY);
     ctx.closePath();
     ctx.fill();
 
-    // Darker lower strata
-    ctx.fillStyle = th.soilDark;
+    ctx.fillStyle = th.soilC;
     ctx.beginPath();
     ctx.moveTo(startX, bottomY);
     for (let x = startX; x <= endX; x += step) {
-      ctx.lineTo(x, this.engine.terrainY(x) + 56);
+      ctx.lineTo(x, this.engine.terrainY(x) + 115 + Math.cos(x * 0.012) * 14);
     }
     ctx.lineTo(endX, bottomY);
     ctx.closePath();
     ctx.fill();
 
-    // Grass / Top road ribbon
-    ctx.strokeStyle = th.road;
-    ctx.lineWidth = 22;
+    // Subtle decorative pebbles in soil
+    const firstPeb = Math.floor(startX / 110) * 110;
+    ctx.fillStyle = 'rgba(255, 236, 200, 0.14)';
+    for (let px = firstPeb; px < endX; px += 110) {
+      const py = this.engine.terrainY(px) + 64 + ((Math.abs(px * 37) % 35));
+      ctx.beginPath();
+      ctx.ellipse(px, py, 14, 7, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Warm dirt road shoulder + shaded grass verge
+    ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    ctx.strokeStyle = th.roadShade;
+    ctx.lineWidth = 26;
     ctx.beginPath();
     for (let x = startX; x <= endX; x += step) {
-      const y = this.engine.terrainY(x) + 8;
+      const y = this.engine.terrainY(x) + 12;
       if (x === startX) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
 
-    ctx.strokeStyle = th.grass;
-    ctx.lineWidth = 10;
+    ctx.strokeStyle = th.roadTop;
+    ctx.lineWidth = 14;
     ctx.beginPath();
     for (let x = startX; x <= endX; x += step) {
-      const y = this.engine.terrainY(x) + 2;
+      const y = this.engine.terrainY(x) + 6;
       if (x === startX) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
 
-    // Crisp cartoon ink top edge
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = th.grassShade;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    for (let x = startX; x <= endX; x += step) {
+      const y = this.engine.terrainY(x) + 1;
+      if (x === startX) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = th.grassTop;
     ctx.lineWidth = 4;
     ctx.beginPath();
     for (let x = startX; x <= endX; x += step) {
-      const y = this.engine.terrainY(x);
+      const y = this.engine.terrainY(x) - 1;
       if (x === startX) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
 
-    // Milestone bunting arches every 250m
+    // 3. Festive bunting milestone arches every 250m
     const firstM = Math.max(250, Math.floor((startX - 160) / PX_PER_METER / 250) * 250);
     const lastM = Math.ceil((endX - 160) / PX_PER_METER / 250) * 250;
+    const flagColors = ['#FF4D6D', '#FFD166', '#06D6A0', '#4CC9F0'];
     for (let m = firstM; m <= lastM; m += 250) {
       const mx = 160 + m * PX_PER_METER;
       const my = this.engine.terrainY(mx);
       const isFinish = m === this.engine.track.goalMeters;
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 4;
-      ctx.fillStyle = isFinish ? '#FACC15' : '#8B5A2B';
-      ctx.fillRect(mx - 6, my - 135, 12, 135);
-      ctx.strokeRect(mx - 6, my - 135, 12, 135);
-      ctx.fillStyle = isFinish ? '#EF4444' : '#0EA5E9';
-      roundRect(ctx, mx - 46, my - 166, 92, 34, 8);
+
+      // Twin bamboo poles
+      ctx.fillStyle = '#5E3A2A';
+      roundRect(ctx, mx - 68, my - 150, 9, 154, 4);
       ctx.fill();
+      roundRect(ctx, mx + 59, my - 150, 9, 154, 4);
+      ctx.fill();
+
+      // Draped bunting pennants
+      ctx.strokeStyle = '#3B1E3D';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(mx - 64, my - 134);
+      ctx.quadraticCurveTo(mx, my - 114, mx + 64, my - 134);
       ctx.stroke();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 16px system-ui, sans-serif';
+      for (let f = 0; f < 6; f++) {
+        const t = (f + 0.5) / 6;
+        const fx = mx - 64 + 128 * t;
+        const fy = my - 134 + 4 * t * (1 - t) * 10;
+        ctx.fillStyle = flagColors[f % flagColors.length];
+        ctx.beginPath();
+        ctx.moveTo(fx - 8, fy);
+        ctx.lineTo(fx + 8, fy);
+        ctx.lineTo(fx, fy + 16);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Clean plum/coral milestone pill banner
+      ctx.fillStyle = isFinish ? '#E82D7B' : '#2A173B';
+      roundRect(ctx, mx - 50, my - 170, 100, 32, 16);
+      ctx.fill();
+      ctx.fillStyle = '#FFF8EC';
+      ctx.font = '800 15px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(isFinish ? '🏁 1000m' : `${m}m`, mx, my - 149);
+      ctx.fillText(isFinish ? '1000m GOAL' : `${m}m`, mx, my - 154);
     }
   }
 
@@ -429,54 +565,83 @@ export class RickshawRenderer {
       const bob = Math.sin(this.time * 4.5 + p.x * 0.02) * 5;
       ctx.save();
       ctx.translate(p.x, p.y + bob);
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 3;
 
       if (p.kind === 'coin') {
-        const g = ctx.createRadialGradient(-4, -4, 2, 0, 0, 17);
-        g.addColorStop(0, '#FEF08A');
-        g.addColorStop(0.65, '#F59E0B');
-        g.addColorStop(1, '#B45309');
+        const r = p.value >= 25 ? 20 : 16;
+        // Soft halo
+        ctx.fillStyle = 'rgba(255, 224, 102, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+        ctx.fill();
+        // Coin rim & gold face
+        ctx.fillStyle = '#D97706';
+        ctx.beginPath();
+        ctx.arc(0, 2, r, 0, Math.PI * 2);
+        ctx.fill();
+        const g = ctx.createRadialGradient(-4, -5, 2, 0, 0, r);
+        g.addColorStop(0, '#FFF5B8');
+        g.addColorStop(0.6, '#FFB703');
+        g.addColorStop(1, '#E07A00');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(0, 0, p.value >= 25 ? 20 : 16, 0, Math.PI * 2);
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 4, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = '#FFFBEB';
+        ctx.fillStyle = '#5C2C06';
         ctx.font = '900 12px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(`${p.value}`, 0, 1);
       } else if (p.kind === 'fuel') {
-        // Bright Red Petrol Can
-        ctx.fillStyle = '#EF4444';
-        roundRect(ctx, -18, -20, 36, 40, 7);
-        ctx.fill();
-        ctx.stroke();
-        // Nozzle & handle
-        ctx.fillStyle = '#374151';
-        ctx.fillRect(-14, -27, 12, 8);
-        ctx.strokeRect(-14, -27, 12, 8);
-        ctx.fillStyle = '#FEF08A';
-        ctx.font = '900 13px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('FUEL', 0, 2);
-      } else if (p.kind === 'turbo') {
-        // Glowing Chai Turbo Cup
-        ctx.fillStyle = 'rgba(251, 146, 60, 0.32)';
+        // Stylized glossy red Petrol Can
+        ctx.fillStyle = 'rgba(255, 77, 109, 0.25)';
         ctx.beginPath();
         ctx.arc(0, 0, 28, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#F59E0B';
-        roundRect(ctx, -16, -12, 32, 26, 8);
+        ctx.fillStyle = '#C9184A';
+        roundRect(ctx, -18, -17, 36, 39, 8);
         ctx.fill();
+        ctx.fillStyle = '#FF4D6D';
+        roundRect(ctx, -18, -20, 36, 38, 8);
+        ctx.fill();
+        ctx.fillStyle = '#2A173B';
+        roundRect(ctx, -14, -27, 12, 8, 3);
+        ctx.fill();
+        ctx.fillStyle = '#FFF8EC';
+        ctx.font = '900 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('FUEL', 0, 1);
+      } else if (p.kind === 'turbo') {
+        // Glowing Chai Turbo Cup
+        ctx.fillStyle = 'rgba(255, 183, 3, 0.3)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FB8500';
+        roundRect(ctx, -16, -12, 32, 26, 9);
+        ctx.fill();
+        ctx.fillStyle = '#FFB703';
+        roundRect(ctx, -16, -14, 32, 22, 9);
+        ctx.fill();
+        // Steam wisps
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-5, -18);
+        ctx.quadraticCurveTo(-8, -26, -3, -31);
+        ctx.moveTo(5, -18);
+        ctx.quadraticCurveTo(2, -26, 7, -31);
         ctx.stroke();
-        ctx.fillStyle = '#FEF3C7';
+        ctx.fillStyle = '#2A173B';
         ctx.font = '900 10px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('CHAI', 0, 1);
+        ctx.fillText('CHAI', 0, -2);
       }
       ctx.restore();
     }
@@ -490,32 +655,32 @@ export class RickshawRenderer {
     ctx.translate(c.x, c.y);
     ctx.rotate(c.angle);
 
-    // Night headlight beam
+    // Volumetric headlight beam on Night track
     if (th.night) {
-      const hg = ctx.createLinearGradient(55, 0, 340, 20);
-      hg.addColorStop(0, 'rgba(254, 240, 138, 0.48)');
-      hg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      const hg = ctx.createLinearGradient(58, -4, 360, 20);
+      hg.addColorStop(0, 'rgba(255, 243, 176, 0.5)');
+      hg.addColorStop(1, 'rgba(255, 243, 176, 0)');
       ctx.fillStyle = hg;
       ctx.beginPath();
-      ctx.moveTo(54, -4);
-      ctx.lineTo(340, -68);
-      ctx.lineTo(340, 82);
+      ctx.moveTo(58, -6);
+      ctx.lineTo(360, -74);
+      ctx.lineTo(360, 88);
       ctx.closePath();
       ctx.fill();
     }
 
-    // Coiled spring struts (compress visibly!)
+    // Metallic coiled shock struts
     const drawSpring = (wx, comp) => {
       const topY = 8;
       const botY = 34 - comp * 0.65;
-      ctx.strokeStyle = '#334155';
+      ctx.strokeStyle = '#475569';
       ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(wx, topY);
-      const coils = 4;
-      for (let i = 1; i <= coils; i++) {
-        const y = topY + ((botY - topY) * i) / (coils + 1);
-        ctx.lineTo(wx + (i % 2 === 0 ? -7 : 7), y);
+      for (let i = 1; i <= 4; i++) {
+        const y = topY + ((botY - topY) * i) / 5;
+        ctx.lineTo(wx + (i % 2 === 0 ? -6 : 6), y);
       }
       ctx.lineTo(wx, botY);
       ctx.stroke();
@@ -523,152 +688,178 @@ export class RickshawRenderer {
     drawSpring(-42, c.rearComp);
     drawSpring(42, c.frontComp);
 
-    // Exhaust pipe
+    // Exhaust muffler
     ctx.fillStyle = '#475569';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 3;
-    ctx.fillRect(-66, 8, 16, 9);
-    ctx.strokeRect(-66, 8, 16, 9);
+    roundRect(ctx, -68, 9, 18, 9, 4);
+    ctx.fill();
 
-    // Driver inside open cab (big expressive mustachioed cartoon driver!)
+    // Warm cab interior shadow backdrop
+    ctx.fillStyle = '#2A173B';
+    roundRect(ctx, -32, -40, 62, 34, 6);
+    ctx.fill();
+
+    // Expressive Mustachioed Driver inside cab
     ctx.save();
     ctx.translate(4, -20);
-    // Shirt
+    // Kurta shirt + vest
     ctx.fillStyle = '#F59E0B';
-    roundRect(ctx, -14, 2, 26, 22, 7);
+    roundRect(ctx, -14, 1, 26, 22, 8);
     ctx.fill();
+    ctx.fillStyle = '#E82D7B';
+    roundRect(ctx, -12, 3, 12, 19, 4);
+    ctx.fill();
+    // Arm reaching handlebars
+    ctx.strokeStyle = '#D99B66';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(6, 8);
+    ctx.lineTo(24, 6);
     ctx.stroke();
     // Head
-    ctx.fillStyle = '#D99B66';
+    ctx.fillStyle = '#E0A472';
     ctx.beginPath();
-    ctx.arc(0, -10, 16, 0, Math.PI * 2);
+    ctx.arc(0, -10, 15, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-    // Hair / Cap
-    ctx.fillStyle = '#1E293B';
-    ctx.beginPath();
-    ctx.arc(-2, -16, 14, Math.PI, 0);
+    // Traditional embroidered cap
+    ctx.fillStyle = '#E82D7B';
+    roundRect(ctx, -14, -25, 25, 10, 5);
     ctx.fill();
-    // Sunglasses or wide-eyed panic!
+    ctx.fillStyle = '#FFD166';
+    ctx.fillRect(-12, -19, 21, 3);
+    // Sunglasses or wide-eyed panic mid-flip!
     if (c.panic > 0.35) {
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(4, -12, 6, 0, Math.PI * 2);
+      ctx.arc(5, -11, 5.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#111827';
+      ctx.fillStyle = '#1E1B4B';
       ctx.beginPath();
-      ctx.arc(5, -12, 2.5, 0, Math.PI * 2);
+      ctx.arc(6, -11, 2.5, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.fillStyle = '#111827';
-      roundRect(ctx, -4, -16, 16, 8, 3);
+      ctx.fillStyle = '#1E1B4B';
+      roundRect(ctx, -2, -15, 16, 7.5, 3.5);
       ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(1, -14, 6, 2);
     }
-    // Iconic curly mustache & grin
-    ctx.strokeStyle = '#1E293B';
-    ctx.lineWidth = 3.5;
+    // Iconic curly mustache
+    ctx.strokeStyle = '#2A173B';
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(-4, -4);
-    ctx.quadraticCurveTo(4, -8, 12, -4);
+    ctx.moveTo(-4, -3);
+    ctx.quadraticCurveTo(5, -7, 13, -3);
     ctx.stroke();
     ctx.restore();
 
-    // Chunky Truck-Art Rickshaw Body (rear cab + front nose)
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 3.8;
-
-    // Lower body chassis
+    // Lower Truck-Art Chassis Body (flat illustrated shading, zero harsh black outlines!)
     ctx.fillStyle = skin.body;
     ctx.beginPath();
-    ctx.moveTo(-58, 16);
-    ctx.lineTo(-58, -12);
+    ctx.moveTo(-60, 17);
+    ctx.lineTo(-60, -12);
     ctx.lineTo(54, -12);
-    ctx.quadraticCurveTo(64, -10, 62, 16);
+    ctx.quadraticCurveTo(68, -8, 64, 17);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
 
-    // Bright Truck-Art stripe + floral dot decals
+    // Subtle bottom shadow band on body
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+    ctx.fillRect(-60, 10, 122, 7);
+
+    // Ornate Truck-Art decorative stripe + marigold flowers
     ctx.fillStyle = skin.roof;
-    ctx.fillRect(-55, -2, 112, 8);
-    ctx.fillStyle = skin.accent;
-    [-40, -18, 8, 34].forEach((fx) => {
+    ctx.fillRect(-58, -3, 118, 9);
+    [-44, -22, 2, 26, 46].forEach((fx, idx) => {
+      ctx.fillStyle = idx % 2 === 0 ? skin.accent : '#FFF8EC';
       ctx.beginPath();
-      ctx.arc(fx, 2, 3.6, 0, Math.PI * 2);
+      ctx.arc(fx, 1.5, 3.8, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // Canopy roof (curved yellow/skin roof)
+    // Sculpted Canopy Roof & Rear Panel
     ctx.fillStyle = skin.roof;
     ctx.beginPath();
-    ctx.moveTo(-58, -12);
-    ctx.lineTo(-54, -46);
-    ctx.quadraticCurveTo(0, -56, 36, -46);
-    ctx.lineTo(50, -12);
-    ctx.lineTo(36, -12);
-    ctx.lineTo(26, -38);
-    ctx.lineTo(-22, -38);
-    ctx.lineTo(-24, -12);
+    ctx.moveTo(-60, -12);
+    ctx.lineTo(-55, -47);
+    ctx.quadraticCurveTo(0, -58, 37, -47);
+    ctx.lineTo(52, -12);
+    ctx.lineTo(37, -12);
+    ctx.lineTo(27, -38);
+    ctx.lineTo(-24, -38);
+    ctx.lineTo(-26, -12);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
 
-    // Windshield glass highlight
-    ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
+    // Decorative roof crown crest
+    ctx.fillStyle = skin.accent;
     ctx.beginPath();
-    ctx.moveTo(29, -40);
-    ctx.lineTo(42, -14);
-    ctx.lineTo(32, -14);
-    ctx.lineTo(22, -36);
+    ctx.moveTo(22, -51);
+    ctx.quadraticCurveTo(32, -62, 41, -48);
     ctx.closePath();
     ctx.fill();
 
-    // Fluttering colorful truck-art tassels at rear roof
-    const sway = Math.sin(this.time * 12) * 5 - Math.min(10, c.vx * 0.03);
-    ['#EF4444', '#38BDF8', '#FACC15'].forEach((col, i) => {
+    // Soft glass windshield reflection
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.65)';
+    ctx.beginPath();
+    ctx.moveTo(30, -40);
+    ctx.lineTo(44, -14);
+    ctx.lineTo(35, -14);
+    ctx.lineTo(24, -37);
+    ctx.closePath();
+    ctx.fill();
+
+    // Fluttering colorful truck-art tassels
+    const sway = Math.sin(this.time * 12) * 5 - Math.min(12, c.vx * 0.03);
+    ['#FF4D6D', '#4CC9F0', '#FFD166'].forEach((col, i) => {
       ctx.strokeStyle = col;
       ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-52 + i * 7, -42);
-      ctx.lineTo(-56 + i * 7 + sway, -24);
+      ctx.moveTo(-53 + i * 7, -42);
+      ctx.lineTo(-58 + i * 7 + sway, -23);
       ctx.stroke();
     });
 
-    // Headlight
-    ctx.fillStyle = '#FEF08A';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 3;
+    // Headlight & glowing tail light
+    ctx.fillStyle = '#2A173B';
     ctx.beginPath();
-    ctx.arc(60, -2, 8, 0, Math.PI * 2);
+    ctx.arc(62, -2, 9.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
+    ctx.fillStyle = '#FFF5B8';
+    ctx.beginPath();
+    ctx.arc(63, -2, 6.5, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Chunky spinning tires (rear & front)
+    ctx.fillStyle = this.engine.input.brake ? '#FF1E42' : '#B91C1C';
+    roundRect(ctx, -63, -6, 6, 12, 3);
+    ctx.fill();
+
+    // Chunky Tires with alloy rims
     const drawWheel = (wx, comp) => {
       const wy = 34 - comp * 0.65;
       ctx.save();
       ctx.translate(wx, wy);
       ctx.rotate(c.wheelSpin);
-      ctx.fillStyle = '#1F2937';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 3.5;
+      ctx.fillStyle = '#23192D';
       ctx.beginPath();
-      ctx.arc(0, 0, 21, 0, Math.PI * 2);
+      ctx.arc(0, 0, 21.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      // Rim + spokes
-      ctx.fillStyle = '#E2E8F0';
+      ctx.fillStyle = '#3B2C4A';
       ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#475569';
+      ctx.fillStyle = '#FFF8EC';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#6B5B7B';
       ctx.lineWidth = 2.5;
       for (let k = 0; k < 4; k++) {
         const a = (k * Math.PI) / 2;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * -9, Math.sin(a) * -9);
-        ctx.lineTo(Math.cos(a) * 9, Math.sin(a) * 9);
+        ctx.moveTo(Math.cos(a) * -8.5, Math.sin(a) * -8.5);
+        ctx.lineTo(Math.cos(a) * 8.5, Math.sin(a) * 8.5);
         ctx.stroke();
       }
       ctx.restore();
@@ -697,13 +888,13 @@ export class RickshawRenderer {
 
     const minX = this.camX - 120;
     const maxX = this.camX + this.cssW / this.scale + 160;
-    const bottomY = this.camY + this.cssH / this.scale + 400;
+    const bottomY = this.camY + this.cssH / this.scale + 450;
 
     this._drawTerrain(ctx, th, minX, maxX, bottomY);
     this._drawPickups(ctx, minX, maxX);
     this._drawRickshaw(ctx, th);
 
-    // Particles
+    // Soft particles
     for (const p of this.particles) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -714,15 +905,14 @@ export class RickshawRenderer {
       ctx.restore();
     }
 
-    // Popups
+    // Crisp popups (Skysnip plum shadow)
     for (const pop of this.popups) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, pop.life * 1.4);
-      ctx.font = '900 24px system-ui, sans-serif';
+      ctx.font = '900 23px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 5;
-      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.fillStyle = '#2A173B';
+      ctx.fillText(pop.text, pop.x + 2, pop.y + 2);
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, pop.x, pop.y);
       ctx.restore();

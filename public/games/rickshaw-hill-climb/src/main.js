@@ -70,6 +70,11 @@ async function boot() {
 
   const persist = () => writeSave(engine.exportSave());
 
+  const SOUND_ON_SVG =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A173B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>';
+  const SOUND_OFF_SVG =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A173B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
   const syncHud = () => {
     els.fuelFill.style.width = `${Math.max(0, Math.min(100, engine.fuel))}%`;
     const distText = `${engine.distanceMeters}m / ${engine.track.goalMeters}m`;
@@ -82,7 +87,7 @@ async function boot() {
       els.coinsPill.innerHTML = `<span class="coin-dot"></span> ${engine.coins}`;
       els.garageCoins.innerHTML = `<span class="coin-dot"></span> ${engine.coins}`;
     }
-    els.btnSound.textContent = engine.muted ? '🔇' : '🔊';
+    els.btnSound.innerHTML = engine.muted ? SOUND_OFF_SVG : SOUND_ON_SVG;
   };
 
   const renderGarage = () => {
@@ -98,12 +103,12 @@ async function boot() {
         const pips = Array.from({ length: MAX_UPGRADE_LVL }, (_, i) => `<span class="pip${i < lvl ? ' on' : ''}"></span>`).join('');
         row.innerHTML = `
           <div class="row-info">
-            <strong>${u.icon} ${u.name} (Lv ${lvl}/${MAX_UPGRADE_LVL})</strong>
+            <strong>${u.name} (Lv ${lvl}/${MAX_UPGRADE_LVL})</strong>
             <small>${u.desc}</small>
             <div class="lvl-pips">${pips}</div>
           </div>
           <button class="buy-btn" type="button" ${cost === null || engine.coins < cost ? 'disabled' : ''}>
-            ${cost === null ? 'MAX' : `<span class="coin-dot" style="vertical-align:-2px;margin-right:4px;"></span>${cost}`}
+            ${cost === null ? 'MAX' : `<span class="coin-dot"></span>${cost}`}
           </button>`;
         const btn = row.querySelector('button');
         btn.addEventListener('click', () => {

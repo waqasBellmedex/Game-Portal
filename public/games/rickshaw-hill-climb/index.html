@@ -7,8 +7,8 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; width: 100%; height: 100%; overflow: hidden; background: #29B6D1;
-      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; color: #3E2723;
+      margin: 0; width: 100%; height: 100%; overflow: hidden; background: #1E9FB0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; color: #2A173B;
       user-select: none; -webkit-user-select: none; touch-action: none;
     }
     #app { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
@@ -16,139 +16,143 @@
     #game-canvas { display: block; width: 100%; height: 100%; }
 
     .top-hud {
-      position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 10;
+      position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 10;
       display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none;
     }
     .top-hud > * { pointer-events: auto; }
-    .hud-left { display: flex; flex-direction: column; gap: 4px; }
+    .hud-left { display: flex; flex-direction: column; gap: 6px; }
     .fuel-wrap {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(255, 251, 235, 0.94); border: 3px solid #3E2723; border-radius: 999px;
-      padding: 4px 10px 4px 8px; box-shadow: 0 3px 0 #3E2723;
+      display: flex; align-items: center; gap: 8px;
+      background: #FFF8EC; border-radius: 999px;
+      padding: 6px 12px 6px 10px; box-shadow: 0 4px 14px rgba(42, 23, 59, 0.22);
     }
     .fuel-bar-bg {
-      width: 108px; height: 13px; border-radius: 999px; background: #334155;
-      border: 2px solid #3E2723; overflow: hidden;
+      width: 112px; height: 12px; border-radius: 999px; background: #2A173B;
+      padding: 2px; overflow: hidden;
     }
     #fuel-fill {
       height: 100%; width: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #EF4444, #F59E0B, #22C55E);
+      background: linear-gradient(90deg, #FF4D6D, #FFB703, #06D6A0);
       transition: width 80ms linear;
     }
     #dist-pill {
       display: inline-flex; align-self: flex-start;
-      background: rgba(62, 39, 35, 0.85); color: #FEF3C7; border: 2px solid #FACC15;
-      border-radius: 999px; padding: 3px 10px; font-weight: 900; font-size: 12px;
+      background: #2A173B; color: #FFF8EC;
+      border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 12px;
+      letter-spacing: 0.03em; box-shadow: 0 4px 12px rgba(42, 23, 59, 0.25);
     }
-    .hud-right { display: flex; align-items: center; gap: 6px; }
+    .hud-right { display: flex; align-items: center; gap: 8px; }
     .coin-pill {
-      background: linear-gradient(180deg, #FFFBEB, #FDE68A); border: 3px solid #3E2723;
-      border-radius: 999px; padding: 5px 11px; font-weight: 900; font-size: 13px;
-      box-shadow: 0 3px 0 #3E2723; display: inline-flex; align-items: center; gap: 5px;
+      background: #FFF8EC; border-radius: 999px; padding: 6px 13px; font-weight: 900; font-size: 13px;
+      color: #2A173B; box-shadow: 0 4px 14px rgba(42, 23, 59, 0.22);
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .coin-dot {
-      width: 14px; height: 14px; border-radius: 50%; display: inline-block;
-      background: radial-gradient(circle at 35% 30%, #FEF08A, #F59E0B 60%, #B45309);
-      border: 1.5px solid #78350F;
+      width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex: none;
+      background: radial-gradient(circle at 35% 30%, #FFF5B8, #FFB703 60%, #E07A00);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
     }
     .icon-btn {
-      width: 38px; height: 38px; border-radius: 12px; border: 3px solid #3E2723;
-      background: linear-gradient(180deg, #FFFBEB, #FDE68A); font-size: 17px; cursor: pointer;
-      box-shadow: 0 3px 0 #3E2723; display: inline-flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: 14px; border: 0;
+      background: #FFF8EC; color: #2A173B; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(42, 23, 59, 0.22);
+      display: inline-flex; align-items: center; justify-content: center;
     }
-    .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #3E2723; }
+    .icon-btn:active { transform: translateY(2px); }
 
     .pedals {
-      position: absolute; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 12;
+      position: absolute; left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 12;
       display: flex; align-items: flex-end; justify-content: space-between; pointer-events: none;
     }
     .pedals-right { display: flex; align-items: flex-end; gap: 10px; pointer-events: auto; }
     .pedal-btn {
-      pointer-events: auto; border: 4px solid #3E2723; border-radius: 18px;
-      width: 96px; height: 78px; font-family: inherit; font-weight: 900; font-size: 15px;
-      color: #FFFFFF; cursor: pointer; box-shadow: 0 6px 0 #3E2723;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      pointer-events: auto; border: 0; border-radius: 20px;
+      width: 96px; height: 74px; font-family: inherit; font-weight: 900; font-size: 14px;
+      letter-spacing: 0.05em; color: #FFF8EC; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      transition: transform 80ms ease;
     }
-    .pedal-btn.pressed { transform: translateY(4px); box-shadow: 0 2px 0 #3E2723; }
-    #btn-brake { background: linear-gradient(180deg, #F87171, #DC2626); }
-    #btn-gas { background: linear-gradient(180deg, #4ADE80, #16A34A); }
+    .pedal-btn.pressed { transform: translateY(4px) scale(0.97); }
+    #btn-brake { background: linear-gradient(180deg, #FF4D6D, #C9184A); box-shadow: 0 6px 0 #800F2F, 0 10px 20px rgba(42, 23, 59, 0.3); }
+    #btn-gas { background: linear-gradient(180deg, #06D6A0, #059669); box-shadow: 0 6px 0 #065F46, 0 10px 20px rgba(42, 23, 59, 0.3); }
     #btn-horn {
-      width: 58px; height: 58px; border-radius: 50%; border: 3.5px solid #3E2723;
-      background: linear-gradient(180deg, #FDE047, #F59E0B); color: #3E2723;
-      font-weight: 900; font-size: 20px; cursor: pointer; box-shadow: 0 4px 0 #3E2723;
+      width: 56px; height: 56px; border-radius: 50%; border: 0;
+      background: linear-gradient(180deg, #FFD166, #F59E0B); color: #2A173B;
+      cursor: pointer; box-shadow: 0 5px 0 #B45309, 0 8px 18px rgba(42, 23, 59, 0.25);
+      display: inline-flex; align-items: center; justify-content: center;
     }
-    #btn-horn:active { transform: translateY(3px); box-shadow: 0 1px 0 #3E2723; }
+    #btn-horn:active { transform: translateY(3px); }
 
     .modal {
-      position: absolute; inset: 0; z-index: 35; background: rgba(30, 20, 15, 0.62);
-      backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 14px;
+      position: absolute; inset: 0; z-index: 35; background: rgba(26, 14, 38, 0.62);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal[hidden] { display: none; }
     .card {
-      width: 100%; max-width: 390px; max-height: 86dvh; background: #FFFBEB; border: 4px solid #3E2723;
-      border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
-      box-shadow: 0 12px 0 rgba(62, 39, 35, 0.38); overflow: hidden;
+      width: 100%; max-width: 400px; max-height: 86dvh; background: #FFCA3A;
+      border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 18px 40px rgba(20, 10, 32, 0.45); overflow: hidden;
     }
-    .card-head { display: flex; align-items: center; justify-content: space-between; }
-    .card-head h2 { margin: 0; font-size: 21px; font-weight: 900; color: #3E2723; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-head h2 { margin: 0; font-size: 20px; font-weight: 900; color: #2A173B; letter-spacing: 0.02em; }
     .close-btn {
-      border: 2.5px solid #3E2723; background: #FEF3C7; border-radius: 10px; padding: 4px 10px;
-      font-weight: 900; cursor: pointer; color: #3E2723;
+      border: 0; background: #FFF8EC; border-radius: 12px; width: 34px; height: 34px;
+      font-weight: 900; font-size: 16px; cursor: pointer; color: #2A173B;
     }
     .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .tab-btn {
-      border: 2.5px solid #3E2723; border-radius: 12px; padding: 7px 4px; background: #FEF3C7;
-      font-weight: 900; font-size: 11px; cursor: pointer; color: #3E2723; font-family: inherit;
+      border: 0; border-radius: 12px; padding: 8px 4px; background: rgba(255, 248, 236, 0.65);
+      font-weight: 800; font-size: 11px; cursor: pointer; color: #2A173B; font-family: inherit;
     }
-    .tab-btn.active { background: linear-gradient(180deg, #FBBF24, #F59E0B); }
+    .tab-btn.active { background: #2A173B; color: #FFF8EC; }
     #garage-body { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 2px; }
     .row-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #FFFFFF; border: 2.5px solid #3E2723; border-radius: 14px; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #FFF8EC; border-radius: 16px; padding: 10px 12px;
+      box-shadow: 0 3px 8px rgba(42, 23, 59, 0.1);
     }
     .row-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .row-info strong { font-size: 13px; }
-    .row-info small { font-size: 11px; color: #78533B; font-weight: 700; }
-    .lvl-pips { display: flex; gap: 2px; margin-top: 2px; }
-    .pip { width: 10px; height: 5px; border-radius: 2px; background: #E2E8F0; border: 1px solid #94A3B8; }
-    .pip.on { background: #16A34A; border-color: #15803D; }
+    .row-info strong { font-size: 13px; color: #2A173B; }
+    .row-info small { font-size: 11px; color: #6B4E71; font-weight: 600; }
+    .lvl-pips { display: flex; gap: 3px; margin-top: 3px; }
+    .pip { width: 10px; height: 5px; border-radius: 99px; background: #E9DEC9; }
+    .pip.on { background: #E82D7B; }
     .buy-btn {
-      border: 2.5px solid #3E2723; border-radius: 12px; padding: 7px 10px; font-weight: 900; font-size: 12px;
-      background: linear-gradient(180deg, #4ADE80, #16A34A); color: #FFFFFF; cursor: pointer; white-space: nowrap;
-      font-family: inherit;
+      border: 0; border-radius: 12px; padding: 8px 12px; font-weight: 900; font-size: 12px;
+      background: #06D6A0; color: #16302B; cursor: pointer; white-space: nowrap; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 4px;
     }
-    .buy-btn:disabled { background: #CBD5E1; color: #64748B; cursor: not-allowed; }
+    .buy-btn:disabled { background: #E9DEC9; color: #9C8AA5; cursor: not-allowed; }
     .btn-main {
-      border: 3px solid #3E2723; border-radius: 16px; padding: 12px; font-size: 16px; font-weight: 900;
-      font-family: inherit; color: #FFFFFF; cursor: pointer;
-      background: linear-gradient(180deg, #4ADE80, #16A34A); box-shadow: 0 4px 0 #3E2723;
+      border: 0; border-radius: 16px; padding: 13px; font-size: 16px; font-weight: 900;
+      font-family: inherit; color: #FFF8EC; cursor: pointer;
+      background: #E82D7B; box-shadow: 0 5px 0 #9D174D;
     }
     .btn-alt {
-      border: 3px solid #3E2723; border-radius: 16px; padding: 10px; font-size: 14px; font-weight: 800;
-      font-family: inherit; color: #3E2723; background: #FEF3C7; cursor: pointer;
+      border: 0; border-radius: 16px; padding: 11px; font-size: 14px; font-weight: 800;
+      font-family: inherit; color: #2A173B; background: #FFF8EC; cursor: pointer;
     }
-    .end-stats { font-size: 14px; font-weight: 800; color: #78533B; line-height: 1.5; text-align: center; }
+    .end-stats { font-size: 14px; font-weight: 700; color: #2A173B; line-height: 1.6; text-align: center; background: #FFF8EC; border-radius: 16px; padding: 12px; }
 
     #loading-splash {
       position: absolute; inset: 0; z-index: 60;
-      background: #29B6D1 url('./assets/loading.jpg') center / cover no-repeat;
+      background: #1E9FB0 url('./assets/loading.jpg') center / cover no-repeat;
       display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
       padding: 0 24px max(38px, env(safe-area-inset-bottom)); transition: opacity 340ms ease;
     }
     #loading-splash.fade-out { opacity: 0; pointer-events: none; }
     .splash-bar-wrap {
       width: 100%; max-width: 260px; height: 12px; border-radius: 999px;
-      background: rgba(62, 39, 35, 0.85); border: 2px solid #FDE047; overflow: hidden;
+      background: rgba(42, 23, 59, 0.85); padding: 2px; overflow: hidden;
     }
     .splash-bar-fill {
       height: 100%; width: 25%; border-radius: 999px;
-      background: linear-gradient(90deg, #4ADE80, #FACC15, #F97316);
+      background: linear-gradient(90deg, #06D6A0, #FFD166, #FF4D6D);
       animation: splashLoad 1.05s ease-in-out infinite alternate;
     }
     .splash-label {
       margin-top: 8px; font-size: 12px; font-weight: 900; letter-spacing: 0.14em;
-      color: #FFFBEB; text-shadow: 0 2px 6px rgba(62, 39, 35, 0.9);
+      color: #FFF8EC; text-shadow: 0 2px 8px rgba(42, 23, 59, 0.85);
     }
     @keyframes splashLoad { 0% { width: 20%; transform: translateX(0); } 100% { width: 75%; transform: translateX(34%); } }
   </style>
@@ -165,22 +169,26 @@
     <header class="top-hud">
       <div class="hud-left">
         <div class="fuel-wrap">
-          <span>⛽</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E82D7B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M15 10h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2"/><path d="M7 8h4v4H7z"/></svg>
           <div class="fuel-bar-bg"><div id="fuel-fill"></div></div>
         </div>
         <div id="dist-pill">0m / 1000m</div>
       </div>
       <div class="hud-right">
         <div id="coins-pill" class="coin-pill"><span class="coin-dot"></span> 120</div>
-        <button id="btn-garage" class="icon-btn" type="button" title="Garage & Upgrades">🔧</button>
-        <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound">🔊</button>
+        <button id="btn-garage" class="icon-btn" type="button" title="Garage & Upgrades" aria-label="Garage">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A173B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Sound"></button>
       </div>
     </header>
 
     <footer class="pedals">
       <button id="btn-brake" class="pedal-btn" type="button"><span>BRAKE</span></button>
       <div class="pedals-right">
-        <button id="btn-horn" type="button" title="Horn">📯</button>
+        <button id="btn-horn" type="button" title="Horn" aria-label="Horn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A173B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a2 2 0 0 0 2 2h3l6 4V5L8 9H5a2 2 0 0 0-2 2z"/><path d="M19 9a5 5 0 0 1 0 6"/></svg>
+        </button>
         <button id="btn-gas" class="pedal-btn" type="button"><span>GAS</span></button>
       </div>
     </footer>
@@ -188,7 +196,7 @@
     <div id="garage-modal" class="modal" hidden>
       <div class="card">
         <div class="card-head">
-          <h2>🔧 GARAGE</h2>
+          <h2>GARAGE</h2>
           <div id="garage-coins" class="coin-pill"><span class="coin-dot"></span> 120</div>
           <button id="garage-close" class="close-btn" type="button">✕</button>
         </div>
@@ -205,10 +213,10 @@
 
     <div id="end-modal" class="modal" hidden>
       <div class="card" style="text-align:center;">
-        <h2 id="end-title" style="margin:0;font-size:25px;font-weight:900;">RUN COMPLETE!</h2>
+        <h2 id="end-title" style="margin:0;font-size:24px;font-weight:900;color:#2A173B;">RUN COMPLETE!</h2>
         <div id="end-stats" class="end-stats"></div>
-        <button id="btn-retry" class="btn-main" type="button">Drive Again ↻</button>
-        <button id="btn-end-garage" class="btn-alt" type="button">🔧 Upgrade Rickshaw</button>
+        <button id="btn-retry" class="btn-main" type="button">Drive Again</button>
+        <button id="btn-end-garage" class="btn-alt" type="button">Upgrade Rickshaw</button>
       </div>
     </div>
   </main>
