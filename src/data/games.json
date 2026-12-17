@@ -1,5 +1,21 @@
 [
   {
+    "slug": "rickshaw-hill-climb",
+    "title": "Rickshaw Hill Climb",
+    "description": "Drive your Truck-Art Auto-Rickshaw over 4 scenic hills, pull off flips, grab Chai Turbo & Petrol Cans, and upgrade Speed, Tires, Brakes, Suspension & Fuel!",
+    "category": "Racing",
+    "thumbnail": "/games/rickshaw-hill-climb/thumb.jpg",
+    "entryUrl": "/games/rickshaw-hill-climb/index.html",
+    "orientation": "landscape",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Hold GAS (right) & BRAKE (left) to drive and tilt mid-air • Tap HORN for fun!",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "apex-drift-touge-3d",
     "title": "Apex Drift: Touge 3D",
     "description": "Carve realistic 3D mountain switchbacks & rain-slicked viaducts, chain x5 drift combos, fire NOS boost, and tune your coupe across 20 stages!",

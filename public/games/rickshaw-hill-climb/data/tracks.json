@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "mango_hills",
+      "index": 0,
+      "name": "Sunny Mango Hills",
+      "subtitle": "Rolling green hills & festive bunting",
+      "unlockCost": 0,
+      "goalMeters": 1000,
+      "theme": "morning",
+      "ampBase": 54,
+      "ampGrow": 0.045,
+      "freq1": 0.0046,
+      "freq2": 0.0112,
+      "grip": 1.0,
+      "fuelSpacingMeters": 175
+    },
+    {
+      "id": "karakoram_pass",
+      "index": 1,
+      "name": "Karakoram Pass",
+      "subtitle": "Steep mountain crests & big air ramps",
+      "unlockCost": 600,
+      "goalMeters": 1000,
+      "theme": "mountain",
+      "ampBase": 72,
+      "ampGrow": 0.06,
+      "freq1": 0.0054,
+      "freq2": 0.0135,
+      "grip": 0.92,
+      "fuelSpacingMeters": 170
+    },
+    {
+      "id": "thar_dunes",
+      "index": 2,
+      "name": "Thar Sunset Dunes",
+      "subtitle": "Slippery golden sand & huge airtime",
+      "unlockCost": 1400,
+      "goalMeters": 1000,
+      "theme": "sunset",
+      "ampBase": 86,
+      "ampGrow": 0.072,
+      "freq1": 0.0049,
+      "freq2": 0.0124,
+      "grip": 0.84,
+      "fuelSpacingMeters": 165
+    },
+    {
+      "id": "neon_bazaar",
+      "index": 3,
+      "name": "Neon Bazaar Night",
+      "subtitle": "Starry sky, fairy lights & wild hills",
+      "unlockCost": 2600,
+      "goalMeters": 1000,
+      "theme": "night",
+      "ampBase": 98,
+      "ampGrow": 0.082,
+      "freq1": 0.0058,
+      "freq2": 0.0148,
+      "grip": 0.95,
+      "fuelSpacingMeters": 160
+    }
+  ]
+}

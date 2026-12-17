@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Rickshaw Hill Climb</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden; background: #29B6D1;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; color: #3E2723;
+      user-select: none; -webkit-user-select: none; touch-action: none;
+    }
+    #app { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
+    #stage-wrap { position: absolute; inset: 0; }
+    #game-canvas { display: block; width: 100%; height: 100%; }
+
+    .top-hud {
+      position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 10;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none;
+    }
+    .top-hud > * { pointer-events: auto; }
+    .hud-left { display: flex; flex-direction: column; gap: 4px; }
+    .fuel-wrap {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255, 251, 235, 0.94); border: 3px solid #3E2723; border-radius: 999px;
+      padding: 4px 10px 4px 8px; box-shadow: 0 3px 0 #3E2723;
+    }
+    .fuel-bar-bg {
+      width: 108px; height: 13px; border-radius: 999px; background: #334155;
+      border: 2px solid #3E2723; overflow: hidden;
+    }
+    #fuel-fill {
+      height: 100%; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #EF4444, #F59E0B, #22C55E);
+      transition: width 80ms linear;
+    }
+    #dist-pill {
+      display: inline-flex; align-self: flex-start;
+      background: rgba(62, 39, 35, 0.85); color: #FEF3C7; border: 2px solid #FACC15;
+      border-radius: 999px; padding: 3px 10px; font-weight: 900; font-size: 12px;
+    }
+    .hud-right { display: flex; align-items: center; gap: 6px; }
+    .coin-pill {
+      background: linear-gradient(180deg, #FFFBEB, #FDE68A); border: 3px solid #3E2723;
+      border-radius: 999px; padding: 5px 11px; font-weight: 900; font-size: 13px;
+      box-shadow: 0 3px 0 #3E2723; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .coin-dot {
+      width: 14px; height: 14px; border-radius: 50%; display: inline-block;
+      background: radial-gradient(circle at 35% 30%, #FEF08A, #F59E0B 60%, #B45309);
+      border: 1.5px solid #78350F;
+    }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 12px; border: 3px solid #3E2723;
+      background: linear-gradient(180deg, #FFFBEB, #FDE68A); font-size: 17px; cursor: pointer;
+      box-shadow: 0 3px 0 #3E2723; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #3E2723; }
+
+    .pedals {
+      position: absolute; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 12;
+      display: flex; align-items: flex-end; justify-content: space-between; pointer-events: none;
+    }
+    .pedals-right { display: flex; align-items: flex-end; gap: 10px; pointer-events: auto; }
+    .pedal-btn {
+      pointer-events: auto; border: 4px solid #3E2723; border-radius: 18px;
+      width: 96px; height: 78px; font-family: inherit; font-weight: 900; font-size: 15px;
+      color: #FFFFFF; cursor: pointer; box-shadow: 0 6px 0 #3E2723;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+    .pedal-btn.pressed { transform: translateY(4px); box-shadow: 0 2px 0 #3E2723; }
+    #btn-brake { background: linear-gradient(180deg, #F87171, #DC2626); }
+    #btn-gas { background: linear-gradient(180deg, #4ADE80, #16A34A); }
+    #btn-horn {
+      width: 58px; height: 58px; border-radius: 50%; border: 3.5px solid #3E2723;
+      background: linear-gradient(180deg, #FDE047, #F59E0B); color: #3E2723;
+      font-weight: 900; font-size: 20px; cursor: pointer; box-shadow: 0 4px 0 #3E2723;
+    }
+    #btn-horn:active { transform: translateY(3px); box-shadow: 0 1px 0 #3E2723; }
+
+    .modal {
+      position: absolute; inset: 0; z-index: 35; background: rgba(30, 20, 15, 0.62);
+      backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal[hidden] { display: none; }
+    .card {
+      width: 100%; max-width: 390px; max-height: 86dvh; background: #FFFBEB; border: 4px solid #3E2723;
+      border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 12px 0 rgba(62, 39, 35, 0.38); overflow: hidden;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; }
+    .card-head h2 { margin: 0; font-size: 21px; font-weight: 900; color: #3E2723; }
+    .close-btn {
+      border: 2.5px solid #3E2723; background: #FEF3C7; border-radius: 10px; padding: 4px 10px;
+      font-weight: 900; cursor: pointer; color: #3E2723;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tab-btn {
+      border: 2.5px solid #3E2723; border-radius: 12px; padding: 7px 4px; background: #FEF3C7;
+      font-weight: 900; font-size: 11px; cursor: pointer; color: #3E2723; font-family: inherit;
+    }
+    .tab-btn.active { background: linear-gradient(180deg, #FBBF24, #F59E0B); }
+    #garage-body { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 2px; }
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #FFFFFF; border: 2.5px solid #3E2723; border-radius: 14px; padding: 8px 10px;
+    }
+    .row-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .row-info strong { font-size: 13px; }
+    .row-info small { font-size: 11px; color: #78533B; font-weight: 700; }
+    .lvl-pips { display: flex; gap: 2px; margin-top: 2px; }
+    .pip { width: 10px; height: 5px; border-radius: 2px; background: #E2E8F0; border: 1px solid #94A3B8; }
+    .pip.on { background: #16A34A; border-color: #15803D; }
+    .buy-btn {
+      border: 2.5px solid #3E2723; border-radius: 12px; padding: 7px 10px; font-weight: 900; font-size: 12px;
+      background: linear-gradient(180deg, #4ADE80, #16A34A); color: #FFFFFF; cursor: pointer; white-space: nowrap;
+      font-family: inherit;
+    }
+    .buy-btn:disabled { background: #CBD5E1; color: #64748B; cursor: not-allowed; }
+    .btn-main {
+      border: 3px solid #3E2723; border-radius: 16px; padding: 12px; font-size: 16px; font-weight: 900;
+      font-family: inherit; color: #FFFFFF; cursor: pointer;
+      background: linear-gradient(180deg, #4ADE80, #16A34A); box-shadow: 0 4px 0 #3E2723;
+    }
+    .btn-alt {
+      border: 3px solid #3E2723; border-radius: 16px; padding: 10px; font-size: 14px; font-weight: 800;
+      font-family: inherit; color: #3E2723; background: #FEF3C7; cursor: pointer;
+    }
+    .end-stats { font-size: 14px; font-weight: 800; color: #78533B; line-height: 1.5; text-align: center; }
+
+    #loading-splash {
+      position: absolute; inset: 0; z-index: 60;
+      background: #29B6D1 url('./assets/loading.jpg') center / cover no-repeat;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding: 0 24px max(38px, env(safe-area-inset-bottom)); transition: opacity 340ms ease;
+    }
+    #loading-splash.fade-out { opacity: 0; pointer-events: none; }
+    .splash-bar-wrap {
+      width: 100%; max-width: 260px; height: 12px; border-radius: 999px;
+      background: rgba(62, 39, 35, 0.85); border: 2px solid #FDE047; overflow: hidden;
+    }
+    .splash-bar-fill {
+      height: 100%; width: 25%; border-radius: 999px;
+      background: linear-gradient(90deg, #4ADE80, #FACC15, #F97316);
+      animation: splashLoad 1.05s ease-in-out infinite alternate;
+    }
+    .splash-label {
+      margin-top: 8px; font-size: 12px; font-weight: 900; letter-spacing: 0.14em;
+      color: #FFFBEB; text-shadow: 0 2px 6px rgba(62, 39, 35, 0.9);
+    }
+    @keyframes splashLoad { 0% { width: 20%; transform: translateX(0); } 100% { width: 75%; transform: translateX(34%); } }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div id="loading-splash">
+      <div class="splash-bar-wrap"><div class="splash-bar-fill"></div></div>
+      <div class="splash-label">STARTING RICKSHAW...</div>
+    </div>
+
+    <div id="stage-wrap"><canvas id="game-canvas"></canvas></div>
+
+    <header class="top-hud">
+      <div class="hud-left">
+        <div class="fuel-wrap">
+          <span>⛽</span>
+          <div class="fuel-bar-bg"><div id="fuel-fill"></div></div>
+        </div>
+        <div id="dist-pill">0m / 1000m</div>
+      </div>
+      <div class="hud-right">
+        <div id="coins-pill" class="coin-pill"><span class="coin-dot"></span> 120</div>
+        <button id="btn-garage" class="icon-btn" type="button" title="Garage & Upgrades">🔧</button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <footer class="pedals">
+      <button id="btn-brake" class="pedal-btn" type="button"><span>BRAKE</span></button>
+      <div class="pedals-right">
+        <button id="btn-horn" type="button" title="Horn">📯</button>
+        <button id="btn-gas" class="pedal-btn" type="button"><span>GAS</span></button>
+      </div>
+    </footer>
+
+    <div id="garage-modal" class="modal" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>🔧 GARAGE</h2>
+          <div id="garage-coins" class="coin-pill"><span class="coin-dot"></span> 120</div>
+          <button id="garage-close" class="close-btn" type="button">✕</button>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="upgrades" type="button">UPGRADES</button>
+          <button class="tab-btn" data-tab="tracks" type="button">TRACKS</button>
+          <button class="tab-btn" data-tab="skins" type="button">SKINS</button>
+          <button class="tab-btn" data-tab="quests" type="button">QUESTS</button>
+        </div>
+        <div id="garage-body"></div>
+        <button id="garage-drive" class="btn-main" type="button">DRIVE NOW ▶</button>
+      </div>
+    </div>
+
+    <div id="end-modal" class="modal" hidden>
+      <div class="card" style="text-align:center;">
+        <h2 id="end-title" style="margin:0;font-size:25px;font-weight:900;">RUN COMPLETE!</h2>
+        <div id="end-stats" class="end-stats"></div>
+        <button id="btn-retry" class="btn-main" type="button">Drive Again ↻</button>
+        <button id="btn-end-garage" class="btn-alt" type="button">🔧 Upgrade Rickshaw</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
