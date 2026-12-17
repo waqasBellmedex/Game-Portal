@@ -161,7 +161,9 @@ function updateHud(snap) {
   dom.btnDrift.classList.toggle('active', Boolean(snap.driftModeActive));
   const nitroPct = Math.round((snap.nitro || 0) * 100);
   dom.boostPct.textContent = `${nitroPct}%`;
-  dom.btnBoost.classList.toggle('empty', nitroPct < 6);
+  const nitroReady = !snap.isBoosting && nitroPct >= 50;
+  dom.btnBoost.classList.toggle('ready', nitroReady);
+  dom.btnBoost.classList.toggle('empty', !snap.isBoosting && nitroPct < 50);
   dom.btnBoost.classList.toggle('active', Boolean(snap.isBoosting));
 }
 
@@ -390,7 +392,13 @@ function bindControls() {
   bindHold(dom.btnLeft, 'left');
   bindHold(dom.btnRight, 'right');
   bindHold(dom.btnDrift, 'handbrake');
-  bindHold(dom.btnBoost, 'boost');
+
+  // One-click NOS trigger (>= 50% required -> burns automatically to 0% -> then refills)
+  dom.btnBoost.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    startIfReady();
+    engine.triggerNitro();
+  });
 
   // Tap & hold anywhere on the 3D track screen activates DRIFT MODE (+ optional smooth drag steer!)
   dom.stage.addEventListener('pointerdown', (e) => {
@@ -434,7 +442,7 @@ function bindControls() {
       dom.btnDrift.classList.add('active');
     } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'ArrowUp' || e.code === 'KeyW') {
       startIfReady();
-      engine.setInput({ boost: true });
+      engine.triggerNitro();
     } else if (e.code === 'Escape' && engine.run.status === 'running') {
       engine.pauseRun();
       dom.pauseModal.hidden = false;
@@ -450,8 +458,6 @@ function bindControls() {
     } else if (e.code === 'Space') {
       engine.setInput({ handbrake: false });
       dom.btnDrift.classList.remove('active');
-    } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-      engine.setInput({ boost: false });
     }
   });
 

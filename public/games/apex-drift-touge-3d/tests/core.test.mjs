@@ -266,15 +266,38 @@ test('Garage upgrades, wheels, underglow, paint & Nitro boost work and persist c
   assert.equal(paintOk.ok, true);
   assert.equal(engine.save.selectedPaint, 'cobalt');
 
-  // Verify Nitro Boost raises speed and consumes nitro smoothly
+  // Verify One-Click Nitro Boost: blocked below 50%, latches >= 50%, burns to 0% without holding, then refills
   engine.loadLevel(1);
   engine.startRun();
+  engine.run.nitro = 0.45;
+  assert.equal(engine.triggerNitro(), false, 'NOS must not activate below 50%');
+  assert.equal(engine.run.isBoosting, false);
+
+  engine.run.nitro = 0.60;
   const speedBefore = engine.run.speed;
-  const nitroBefore = engine.run.nitro;
-  engine.setInput({ boost: true });
-  for (let i = 0; i < 20; i++) engine.step(0.03);
-  assert.ok(engine.run.speed > speedBefore + 8, 'NOS boost must increase speed noticeably');
-  assert.ok(engine.run.nitro < nitroBefore, 'NOS boost must consume nitro gauge');
+  assert.equal(engine.triggerNitro(), true, 'NOS must activate with one click at >= 50%');
+  assert.equal(engine.run.isBoosting, true);
+
+  // Release all inputs — NOS must keep burning all the way to 0%
+  engine.clearInputs();
+  let peakSpeed = speedBefore;
+  let reachedZero = false;
+  for (let i = 0; i < 120; i++) {
+    const res = engine.step(0.03);
+    if (res.snapshot.speed > peakSpeed) peakSpeed = res.snapshot.speed;
+    if (res.events.some((e) => e.type === 'nitro_end')) {
+      reachedZero = true;
+      break;
+    }
+  }
+  assert.ok(peakSpeed > speedBefore + 8, 'One-click NOS must surge speed noticeably');
+  assert.equal(reachedZero, true, 'One-click NOS must burn continuously down to 0%');
+  assert.equal(engine.run.isBoosting, false);
+  assert.equal(engine.run.nitro, 0);
+
+  // Subsequent ticks must start refilling from 0%
+  engine.step(0.05);
+  assert.ok(engine.run.nitro > 0, 'NOS must begin refilling after reaching 0%');
 
   // Reload from storage and verify persistence
   const reloaded = new DriftEngine(levelsData, upgradesData, mem);

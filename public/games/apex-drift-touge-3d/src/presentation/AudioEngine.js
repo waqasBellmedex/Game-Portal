@@ -17,7 +17,10 @@ export class AudioEngine {
 
     this.screechSource = null;
     this.screechFilter = null;
+    this.screechWarmth = null;
     this.screechGain = null;
+    this.driftHumOsc = null;
+    this.driftHumGain = null;
   }
 
   unlock() {
@@ -70,12 +73,17 @@ export class AudioEngine {
     this.engineOsc1.start(now);
     this.engineOsc2.start(now);
 
-    // Filtered noise buffer for tire drift screech
+    // Smooth pink-filtered warm rubber-slide wash (zero harsh white-noise static)
     const bufLen = this.ctx.sampleRate * 2;
     const noiseBuf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
     const data = noiseBuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
     for (let i = 0; i < bufLen; i++) {
-      data[i] = Math.random() * 2 - 1;
+      const white = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.950 * b2 + white * 0.048;
+      data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.018) * 1.8));
     }
     this.screechSource = this.ctx.createBufferSource();
     this.screechSource.buffer = noiseBuf;
@@ -83,16 +91,32 @@ export class AudioEngine {
 
     this.screechFilter = this.ctx.createBiquadFilter();
     this.screechFilter.type = 'bandpass';
-    this.screechFilter.frequency.setValueAtTime(1450, now);
-    this.screechFilter.Q.setValueAtTime(4.8, now);
+    this.screechFilter.frequency.setValueAtTime(640, now);
+    this.screechFilter.Q.setValueAtTime(1.35, now);
+
+    // Warm lowpass ceiling removes all piercing harsh frequencies above 1150 Hz
+    this.screechWarmth = this.ctx.createBiquadFilter();
+    this.screechWarmth.type = 'lowpass';
+    this.screechWarmth.frequency.setValueAtTime(1050, now);
 
     this.screechGain = this.ctx.createGain();
     this.screechGain.gain.setValueAtTime(0.0001, now);
 
     this.screechSource.connect(this.screechFilter);
-    this.screechFilter.connect(this.screechGain);
+    this.screechFilter.connect(this.screechWarmth);
+    this.screechWarmth.connect(this.screechGain);
     this.screechGain.connect(this.masterGain);
     this.screechSource.start(now);
+
+    // Subtle cool racing-slick tonal glide layer (warm low-mid rubber grip purr)
+    this.driftHumOsc = this.ctx.createOscillator();
+    this.driftHumOsc.type = 'triangle';
+    this.driftHumOsc.frequency.setValueAtTime(290, now);
+    this.driftHumGain = this.ctx.createGain();
+    this.driftHumGain.gain.setValueAtTime(0.0001, now);
+    this.driftHumOsc.connect(this.driftHumGain);
+    this.driftHumGain.connect(this.masterGain);
+    this.driftHumOsc.start(now);
 
     this.engineRunning = true;
   }
@@ -116,6 +140,7 @@ export class AudioEngine {
     if (!active || this.muted) {
       this.engineGain.gain.setTargetAtTime(0.0001, now, 0.08);
       this.screechGain.gain.setTargetAtTime(0.0001, now, 0.08);
+      this.driftHumGain.gain.setTargetAtTime(0.0001, now, 0.08);
       return;
     }
 
@@ -135,11 +160,17 @@ export class AudioEngine {
     );
     this.engineGain.gain.setTargetAtTime(0.065 + rpmNorm * 0.03 + (isBoosting ? 0.025 : 0), now, 0.1);
 
-    const screechLevel = isDrifting ? Math.min(0.16, 0.035 + slipRatio * 0.14) : 0.0001;
-    const screechPitch = isWet ? 1050 + slipRatio * 340 : 1420 + slipRatio * 480;
-    this.screechFilter.frequency.setTargetAtTime(screechPitch, now, 0.05);
-    this.screechFilter.Q.setTargetAtTime(isWet ? 2.2 : 5.2, now, 0.05);
-    this.screechGain.gain.setTargetAtTime(screechLevel, now, 0.06);
+    // Smooth, cool low-mid tire slide wash + subtle warm slick glide (never harsh)
+    const washLevel = isDrifting ? Math.min(0.072, 0.022 + slipRatio * 0.052) : 0.0001;
+    const washFreq = isWet ? 520 + slipRatio * 180 : 620 + slipRatio * 230;
+    this.screechFilter.frequency.setTargetAtTime(washFreq, now, 0.08);
+    this.screechFilter.Q.setTargetAtTime(isWet ? 1.0 : 1.45, now, 0.08);
+    this.screechWarmth.frequency.setTargetAtTime(isWet ? 880 : 1080, now, 0.08);
+    this.screechGain.gain.setTargetAtTime(washLevel, now, 0.11);
+
+    const humLevel = isDrifting ? Math.min(0.022, 0.007 + slipRatio * 0.016) : 0.0001;
+    this.driftHumOsc.frequency.setTargetAtTime(260 + slipRatio * 95, now, 0.09);
+    this.driftHumGain.gain.setTargetAtTime(humLevel, now, 0.12);
   }
 
   _playTone(freqStart, freqEnd, duration, type = 'sine', peak = 0.22, delay = 0) {

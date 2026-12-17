@@ -200,10 +200,27 @@ export class DriftEngine {
     if (typeof patch.left === 'boolean') this.input.left = patch.left;
     if (typeof patch.right === 'boolean') this.input.right = patch.right;
     if (typeof patch.handbrake === 'boolean') this.input.handbrake = patch.handbrake;
-    if (typeof patch.boost === 'boolean') this.input.boost = patch.boost;
+    if (typeof patch.boost === 'boolean') {
+      this.input.boost = patch.boost;
+      if (patch.boost) this.triggerNitro();
+    }
     if (typeof patch.analogSteer === 'number' && Number.isFinite(patch.analogSteer)) {
       this.input.analogSteer = Math.max(-1, Math.min(1, patch.analogSteer));
     }
+  }
+
+  /**
+   * One-click NOS activation: requires >= 50% nitro tank; once activated,
+   * stays latched and burns smoothly until 0%, then begins refilling.
+   */
+  triggerNitro() {
+    if (!this.run || this.run.status !== 'running') return false;
+    if (!this.run.isBoosting && this.run.nitro >= 0.5) {
+      this.run.isBoosting = true;
+      this.run._nitroJustTriggered = true;
+      return true;
+    }
+    return false;
   }
 
   clearInputs() {
@@ -336,17 +353,25 @@ export class DriftEngine {
     // Total visual yaw relative to road tangent (strictly clamped to prevent spin-out)
     r.slipAngle = Math.max(-MAX_SLIP_RAD, Math.min(MAX_SLIP_RAD, r.carHeading + r.driftSlip));
 
-    // 4. Nitro Boost (auto-recharges while drifting; optional surge button)
-    const canBoost = this.input.boost && r.nitro > 0.04;
-    if (canBoost) {
-      if (!r.isBoosting) {
-        events.push({ type: 'nitro_start' });
-      }
+    // 4. One-Click Latched Nitro Boost (>= 50% to activate -> burns to 0% -> then refills)
+    if (this.input.boost && !r.isBoosting && r.nitro >= 0.5) {
       r.isBoosting = true;
-      r.nitro = Math.max(0, r.nitro - 0.34 * dt);
+      r._nitroJustTriggered = true;
+    }
+    if (r._nitroJustTriggered) {
+      r._nitroJustTriggered = false;
+      events.push({ type: 'nitro_start' });
+    }
+    if (r.isBoosting) {
+      r.nitro = Math.max(0, r.nitro - 0.32 * dt);
+      if (r.nitro <= 0) {
+        r.nitro = 0;
+        r.isBoosting = false;
+        events.push({ type: 'nitro_end' });
+      }
     } else {
-      r.isBoosting = false;
-      r.nitro = Math.min(1, r.nitro + 0.035 * stats.nitroRecharge * dt);
+      // Only refills when NOT actively boosting
+      r.nitro = Math.min(1, r.nitro + 0.045 * stats.nitroRecharge * dt);
     }
 
     // 5. Smooth Auto-Throttle Speed (always moves automatically — no gas pedal needed!)
