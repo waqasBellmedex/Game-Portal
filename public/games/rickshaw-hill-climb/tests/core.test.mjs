@@ -92,16 +92,28 @@ test('Crossing 1,000m finish banner awards stars and unlocks next track', () => 
   assert.ok(e.unlockedTracks.includes('karakoram_pass'));
 });
 
-test('Pressing BRAKE recovers a backward-tilted rickshaw back onto the road without flipping', () => {
+test('Pressing BRAKE recovers a backward-tilted rickshaw; holding GAS recklessly flips and crashes', () => {
+  // 1. Pressing BRAKE reliably brings nose down
   const e = new RickshawEngine(tracks);
   e.car.x = 950;
   e.car.y = e.terrainY(950) - 52;
-  e.car.angle = -0.85; // nose tilted way up backward
+  e.car.angle = -0.95; // nose tilted way up backward
   e.car.vAngle = -1.2;
   e.setInput(false, true);
   for (let i = 0; i < 35; i++) e.step(0.05);
   assert.equal(e.status, 'playing', 'Brake recovery must prevent roof flip');
   assert.ok(e.car.angle > -0.45, `Expected nose to come back down, got angle=${e.car.angle}`);
+
+  // 2. Holding GAS recklessly when nose is already high MUST flip & crash (no fake auto-balance)
+  const e2 = new RickshawEngine(tracks);
+  e2.car.x = 950;
+  e2.car.y = e2.terrainY(950) - 52;
+  e2.car.angle = -1.15;
+  e2.car.vAngle = -1.4;
+  e2.setInput(true, false);
+  for (let i = 0; i < 40; i++) e2.step(0.05);
+  assert.equal(e2.status, 'gameover', 'Over-throttling a steep wheelie must crash');
+  assert.equal(e2.endReason, 'flipped');
 });
 
 test('EC-7: Corrupt save falls back safely', () => {
