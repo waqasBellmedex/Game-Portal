@@ -5,6 +5,8 @@ import {
   PegEngine,
   sanitizeSave,
   applyMoveToBands,
+  atomicEdges,
+  bandsMatchGoal,
   sameEdgeSets,
   dedupeEdges,
   COSTS,
@@ -158,7 +160,11 @@ test('EC-7: corrupt saves fall back safely', () => {
   assert.equal(sanitizeSave(null, 24).level, 1);
 });
 
-test('EC-8: goal matching ignores edge order and direction', () => {
+test('EC-8: goal matching ignores edge order, direction, and collinear splits', () => {
   assert.equal(sameEdgeSets([[1, 2], [3, 4]], [[4, 3], [2, 1]]), true);
   assert.equal(sameEdgeSets([[1, 2]], [[1, 3]]), false);
+  // Collinear split: [2, 14] visually equals [2, 6] + [6, 14] on a 4x4 grid
+  assert.deepEqual(atomicEdges([[2, 14]], 4), atomicEdges([[2, 6], [6, 14]], 4));
+  const lvl = { grid: 4, bands: [{ color: 'coral', goal: [[0, 14], [2, 6], [6, 14]] }] };
+  assert.equal(bandsMatchGoal([{ color: 'coral', edges: [[0, 14], [2, 14]] }], lvl), true);
 });

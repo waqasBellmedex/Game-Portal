@@ -122,8 +122,11 @@ export class PegScene3D {
     this.pegMeshes = [];
     this.segPool = [];
     this.jointPool = [];
+    this.wrapPool = [];
     this.segGeo = new THREE.CylinderGeometry(1, 1, 1, 14, 1, false);
     this.jointGeo = new THREE.SphereGeometry(1, 18, 14);
+    this.wrapGeo = new THREE.TorusGeometry(0.168, 0.056, 12, 24);
+    this.wrapGeo.rotateX(Math.PI / 2);
     this.bandMats = {};
     for (const [name, hex] of Object.entries(BAND_HEX)) {
       this.bandMats[name] = new THREE.MeshPhysicalMaterial({
@@ -573,7 +576,9 @@ export class PegScene3D {
     const up = new THREE.Vector3(0, 1, 0);
     let si = 0;
     let ji = 0;
+    let wi = 0;
     const jointSeen = new Set();
+    const wrapSeen = new Set();
     const lift = 0.12;
 
     const place = (list, geo, idx) => {
@@ -587,6 +592,21 @@ export class PegScene3D {
       return list[idx];
     };
 
+    const wrapPeg = (gx, gy, bi, lifted) => {
+      if (lifted) return;
+      const rx = Math.round(gx);
+      const ry = Math.round(gy);
+      if (Math.abs(gx - rx) > 1e-3 || Math.abs(gy - ry) > 1e-3) return;
+      const key = `${bi}|${rx}|${ry}`;
+      if (wrapSeen.has(key)) return;
+      wrapSeen.add(key);
+      const w = this._gridToWorld(rx, ry);
+      const m = place(this.wrapPool, this.wrapGeo, wi++);
+      m.material = this.bandMats[this.engine.bands[bi].color];
+      m.position.set(w.x, this._bandY(bi), w.z);
+      m.scale.setScalar(this.ps);
+    };
+
     const joint = (pt, bi, lifted) => {
       const key = `${bi}|${pt[0].toFixed(3)}|${pt[1].toFixed(3)}|${lifted ? 1 : 0}`;
       if (jointSeen.has(key)) return;
@@ -596,6 +616,7 @@ export class PegScene3D {
       m.material = this.bandMats[this.engine.bands[bi].color];
       m.position.set(w.x, this._bandY(bi) + (lifted ? lift : 0), w.z);
       m.scale.setScalar(r * 1.1);
+      wrapPeg(pt[0], pt[1], bi, lifted);
     };
 
     for (const e of edges) {
@@ -614,9 +635,27 @@ export class PegScene3D {
       m.scale.set(r, len, r);
       joint(e.p, e.bi, e.lift);
       joint(e.q, e.bi, e.lift);
+      // Wrap any intermediate collinear peg the wire passes through
+      if (!e.lift) {
+        const dx = Math.round(e.q[0] - e.p[0]);
+        const dy = Math.round(e.q[1] - e.p[1]);
+        let a = Math.abs(dx);
+        let b = Math.abs(dy);
+        while (b !== 0) {
+          const t = a % b;
+          a = b;
+          b = t;
+        }
+        if (a > 1) {
+          for (let k = 1; k < a; k++) {
+            wrapPeg(e.p[0] + (dx / a) * k, e.p[1] + (dy / a) * k, e.bi, false);
+          }
+        }
+      }
     }
     for (let k = si; k < this.segPool.length; k++) this.segPool[k].visible = false;
     for (let k = ji; k < this.jointPool.length; k++) this.jointPool[k].visible = false;
+    for (let k = wi; k < this.wrapPool.length; k++) this.wrapPool[k].visible = false;
   }
 
   _placeRing(ring, idx, color, pulse) {

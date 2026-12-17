@@ -121,8 +121,48 @@ export function listLegalMoves(bands, ctx) {
   return out;
 }
 
+function gcd(a, b) {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x || 1;
+}
+
+/**
+ * Splits every segment into elementary lattice unit steps so collinear splits
+ * (e.g. [2,6]+[6,14] vs [2,14]) compare geometrically equal.
+ * @param {Array<[number, number]>} edges
+ * @param {number} grid
+ */
+export function atomicEdges(edges, grid) {
+  const out = [];
+  for (const [a, b] of dedupeEdges(edges)) {
+    const ax = a % grid;
+    const ay = Math.floor(a / grid);
+    const bx = b % grid;
+    const by = Math.floor(b / grid);
+    const dx = bx - ax;
+    const dy = by - ay;
+    const g = gcd(dx, dy);
+    const sx = dx / g;
+    const sy = dy / g;
+    for (let k = 0; k < g; k++) {
+      const u = (ay + k * sy) * grid + (ax + k * sx);
+      const v = (ay + (k + 1) * sy) * grid + (ax + (k + 1) * sx);
+      out.push([u, v]);
+    }
+  }
+  return dedupeEdges(out);
+}
+
 export function bandsMatchGoal(bands, level) {
-  return level.bands.every((lb, i) => bands[i] && sameEdgeSets(bands[i].edges, lb.goal));
+  return level.bands.every(
+    (lb, i) => bands[i] && sameEdgeSets(atomicEdges(bands[i].edges, level.grid), atomicEdges(lb.goal, level.grid))
+  );
 }
 
 function movesEqual(a, b) {

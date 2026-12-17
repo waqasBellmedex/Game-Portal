@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {
   applyMoveToBands,
+  atomicEdges,
   bandsMatchGoal,
   dedupeEdges,
   listLegalMoves,
@@ -67,7 +68,12 @@ function buildLevel(id, rng) {
     for (let i = 0; i < k; i++) {
       const bi = i < nBands ? i : Math.floor(rng() * nBands);
       // Pure stretch (split) solutions so players never need to detach start anchor pegs
-      const splits = listLegalMoves(cur, ctx).filter((m) => m.band === bi && m.type === 'split');
+      const prevAtomic = atomicEdges(cur[bi].edges, grid);
+      const splits = listLegalMoves(cur, ctx).filter((m) => {
+        if (m.band !== bi || m.type !== 'split') return false;
+        const r = applyMoveToBands(cur, m, ctx);
+        return r.ok && !sameEdgeSets(atomicEdges(r.bands[bi].edges, grid), prevAtomic);
+      });
       if (splits.length === 0) break;
       const m = pick(splits);
       const norm = {
@@ -83,7 +89,7 @@ function buildLevel(id, rng) {
       solution.push(norm);
     }
     if (solution.length !== k) continue;
-    if (cur.some((bd, i) => sameEdgeSets(bd.edges, start[i].edges))) continue;
+    if (cur.some((bd, i) => sameEdgeSets(atomicEdges(bd.edges, grid), atomicEdges(start[i].edges, grid)))) continue;
 
     return {
       id,
