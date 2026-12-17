@@ -1,0 +1,2344 @@
+{
+  "version": 1,
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Golden Hour Foothills",
+      "theme": "golden_hour",
+      "grip": 1,
+      "rain": false,
+      "fogDensity": 0.0022
+    },
+    {
+      "id": 2,
+      "name": "Twilight Mountain Pass",
+      "theme": "twilight",
+      "grip": 0.94,
+      "rain": false,
+      "fogDensity": 0.0032
+    },
+    {
+      "id": 3,
+      "name": "Midnight Rain Viaduct",
+      "theme": "midnight_rain",
+      "grip": 0.78,
+      "rain": true,
+      "fogDensity": 0.0042
+    },
+    {
+      "id": 4,
+      "name": "Touge King Finals",
+      "theme": "touge_finals",
+      "grip": 0.82,
+      "rain": true,
+      "fogDensity": 0.0048
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "name": "Sunset Warmup",
+      "roadWidth": 13.5,
+      "baseSpeed": 33.5,
+      "timeLimit": 36,
+      "targetScore": 2200,
+      "silverScore": 4200,
+      "goldScore": 6800,
+      "coinReward": 150,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 90,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.0117,
+          "type": "mountain"
+        },
+        {
+          "length": 80,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": -0.0125,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.0133,
+          "type": "mountain"
+        },
+        {
+          "length": 90,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l1_a1",
+          "progressStart": 0.18,
+          "progressEnd": 0.3,
+          "side": "right",
+          "bonus": 500
+        },
+        {
+          "id": "l1_a2",
+          "progressStart": 0.5,
+          "progressEnd": 0.63,
+          "side": "left",
+          "bonus": 500
+        },
+        {
+          "id": "l1_a3",
+          "progressStart": 0.72,
+          "progressEnd": 0.84,
+          "side": "right",
+          "bonus": 500
+        }
+      ],
+      "chicanes": []
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "name": "Cedar S-Bends",
+      "roadWidth": 13.2,
+      "baseSpeed": 34.5,
+      "timeLimit": 38,
+      "targetScore": 3200,
+      "silverScore": 5800,
+      "goldScore": 9000,
+      "coinReward": 175,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 80,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": -0.0148,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": 0.0156,
+          "type": "mountain"
+        },
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": -0.0164,
+          "type": "mountain"
+        },
+        {
+          "length": 120,
+          "curvature": 0.014,
+          "type": "mountain"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l2_a1",
+          "progressStart": 0.14,
+          "progressEnd": 0.26,
+          "side": "left",
+          "bonus": 500
+        },
+        {
+          "id": "l2_a2",
+          "progressStart": 0.31,
+          "progressEnd": 0.43,
+          "side": "right",
+          "bonus": 500
+        },
+        {
+          "id": "l2_a3",
+          "progressStart": 0.57,
+          "progressEnd": 0.7,
+          "side": "left",
+          "bonus": 500
+        },
+        {
+          "id": "l2_a4",
+          "progressStart": 0.76,
+          "progressEnd": 0.87,
+          "side": "right",
+          "bonus": 500
+        }
+      ],
+      "chicanes": []
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "name": "Amber Overlook",
+      "roadWidth": 13,
+      "baseSpeed": 35.5,
+      "timeLimit": 40,
+      "targetScore": 4200,
+      "silverScore": 7200,
+      "goldScore": 11200,
+      "coinReward": 200,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 80,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": 0.0172,
+          "type": "mountain"
+        },
+        {
+          "length": 110,
+          "curvature": 0,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": -0.0187,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.0179,
+          "type": "mountain"
+        },
+        {
+          "length": 120,
+          "curvature": -0.0156,
+          "type": "mountain"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l3_a1",
+          "progressStart": 0.13,
+          "progressEnd": 0.25,
+          "side": "right",
+          "bonus": 500
+        },
+        {
+          "id": "l3_a2",
+          "progressStart": 0.45,
+          "progressEnd": 0.57,
+          "side": "left",
+          "bonus": 500
+        },
+        {
+          "id": "l3_a3",
+          "progressStart": 0.63,
+          "progressEnd": 0.74,
+          "side": "right",
+          "bonus": 500
+        },
+        {
+          "id": "l3_a4",
+          "progressStart": 0.79,
+          "progressEnd": 0.89,
+          "side": "left",
+          "bonus": 500
+        }
+      ],
+      "chicanes": []
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "name": "Ridge Sweepers",
+      "roadWidth": 12.8,
+      "baseSpeed": 36,
+      "timeLimit": 43,
+      "targetScore": 5200,
+      "silverScore": 8800,
+      "goldScore": 13500,
+      "coinReward": 225,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 75,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": -0.0195,
+          "type": "mountain"
+        },
+        {
+          "length": 135,
+          "curvature": 0.0195,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": -0.0203,
+          "type": "mountain"
+        },
+        {
+          "length": 110,
+          "curvature": 0.0094,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": 0.0211,
+          "type": "mountain"
+        },
+        {
+          "length": 110,
+          "curvature": -0.0172,
+          "type": "mountain"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l4_a1",
+          "progressStart": 0.11,
+          "progressEnd": 0.22,
+          "side": "left",
+          "bonus": 550
+        },
+        {
+          "id": "l4_a2",
+          "progressStart": 0.27,
+          "progressEnd": 0.37,
+          "side": "right",
+          "bonus": 550
+        },
+        {
+          "id": "l4_a3",
+          "progressStart": 0.42,
+          "progressEnd": 0.52,
+          "side": "left",
+          "bonus": 550
+        },
+        {
+          "id": "l4_a4",
+          "progressStart": 0.68,
+          "progressEnd": 0.79,
+          "side": "right",
+          "bonus": 550
+        }
+      ],
+      "chicanes": []
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "name": "Foothills Crown",
+      "roadWidth": 12.6,
+      "baseSpeed": 36.5,
+      "timeLimit": 46,
+      "targetScore": 6400,
+      "silverScore": 10600,
+      "goldScore": 16000,
+      "coinReward": 275,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 75,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.0211,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": -0.0218,
+          "type": "mountain"
+        },
+        {
+          "length": 120,
+          "curvature": 0.0187,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": -0.0226,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": 0.0218,
+          "type": "mountain"
+        },
+        {
+          "length": 135,
+          "curvature": -0.0187,
+          "type": "mountain"
+        },
+        {
+          "length": 90,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l5_a1",
+          "progressStart": 0.1,
+          "progressEnd": 0.2,
+          "side": "right",
+          "bonus": 600
+        },
+        {
+          "id": "l5_a2",
+          "progressStart": 0.24,
+          "progressEnd": 0.34,
+          "side": "left",
+          "bonus": 600
+        },
+        {
+          "id": "l5_a3",
+          "progressStart": 0.5,
+          "progressEnd": 0.61,
+          "side": "left",
+          "bonus": 600
+        },
+        {
+          "id": "l5_a4",
+          "progressStart": 0.66,
+          "progressEnd": 0.76,
+          "side": "right",
+          "bonus": 600
+        },
+        {
+          "id": "l5_a5",
+          "progressStart": 0.8,
+          "progressEnd": 0.89,
+          "side": "left",
+          "bonus": 600
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l5_c1",
+          "progress": 0.42,
+          "side": "right",
+          "lateralOffset": 3.4
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "name": "Dusk Switchback",
+      "roadWidth": 12.4,
+      "baseSpeed": 37,
+      "timeLimit": 46,
+      "targetScore": 7400,
+      "silverScore": 12000,
+      "goldScore": 18000,
+      "coinReward": 300,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 75,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 135,
+          "curvature": -0.0242,
+          "type": "mountain"
+        },
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.025,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": -0.0226,
+          "type": "mountain"
+        },
+        {
+          "length": 115,
+          "curvature": 0.0125,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.0257,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": -0.0211,
+          "type": "mountain"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l6_a1",
+          "progressStart": 0.1,
+          "progressEnd": 0.2,
+          "side": "left",
+          "bonus": 650
+        },
+        {
+          "id": "l6_a2",
+          "progressStart": 0.3,
+          "progressEnd": 0.41,
+          "side": "right",
+          "bonus": 650
+        },
+        {
+          "id": "l6_a3",
+          "progressStart": 0.45,
+          "progressEnd": 0.55,
+          "side": "left",
+          "bonus": 650
+        },
+        {
+          "id": "l6_a4",
+          "progressStart": 0.69,
+          "progressEnd": 0.8,
+          "side": "right",
+          "bonus": 650
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l6_c1",
+          "progress": 0.61,
+          "side": "left",
+          "lateralOffset": -3.3
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "name": "Twilight Pass",
+      "roadWidth": 12.2,
+      "baseSpeed": 37.5,
+      "timeLimit": 48,
+      "targetScore": 8600,
+      "silverScore": 14000,
+      "goldScore": 21000,
+      "coinReward": 325,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.0265,
+          "type": "mountain"
+        },
+        {
+          "length": 135,
+          "curvature": -0.0265,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": 0.0156,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": -0.0273,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": 0.0257,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": -0.0242,
+          "type": "mountain"
+        },
+        {
+          "length": 120,
+          "curvature": 0.0203,
+          "type": "mountain"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l7_a1",
+          "progressStart": 0.09,
+          "progressEnd": 0.19,
+          "side": "right",
+          "bonus": 700
+        },
+        {
+          "id": "l7_a2",
+          "progressStart": 0.22,
+          "progressEnd": 0.32,
+          "side": "left",
+          "bonus": 700
+        },
+        {
+          "id": "l7_a3",
+          "progressStart": 0.46,
+          "progressEnd": 0.56,
+          "side": "left",
+          "bonus": 700
+        },
+        {
+          "id": "l7_a4",
+          "progressStart": 0.6,
+          "progressEnd": 0.7,
+          "side": "right",
+          "bonus": 700
+        },
+        {
+          "id": "l7_a5",
+          "progressStart": 0.74,
+          "progressEnd": 0.84,
+          "side": "left",
+          "bonus": 700
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l7_c1",
+          "progress": 0.38,
+          "side": "right",
+          "lateralOffset": 3.2
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "name": "Cliffside Hairpins",
+      "roadWidth": 12,
+      "baseSpeed": 38,
+      "timeLimit": 50,
+      "targetScore": 9800,
+      "silverScore": 15800,
+      "goldScore": 23500,
+      "coinReward": 350,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 80,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": -0.0172,
+          "type": "viaduct"
+        },
+        {
+          "length": 140,
+          "curvature": 0.0265,
+          "type": "mountain"
+        },
+        {
+          "length": 120,
+          "curvature": -0.0234,
+          "type": "mountain"
+        },
+        {
+          "length": 80,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l8_a1",
+          "progressStart": 0.08,
+          "progressEnd": 0.17,
+          "side": "left",
+          "bonus": 750
+        },
+        {
+          "id": "l8_a2",
+          "progressStart": 0.2,
+          "progressEnd": 0.29,
+          "side": "right",
+          "bonus": 750
+        },
+        {
+          "id": "l8_a3",
+          "progressStart": 0.38,
+          "progressEnd": 0.48,
+          "side": "left",
+          "bonus": 750
+        },
+        {
+          "id": "l8_a4",
+          "progressStart": 0.51,
+          "progressEnd": 0.61,
+          "side": "right",
+          "bonus": 750
+        },
+        {
+          "id": "l8_a5",
+          "progressStart": 0.74,
+          "progressEnd": 0.84,
+          "side": "right",
+          "bonus": 750
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l8_c1",
+          "progress": 0.34,
+          "side": "left",
+          "lateralOffset": -3.1
+        },
+        {
+          "id": "l8_c2",
+          "progress": 0.66,
+          "side": "right",
+          "lateralOffset": 3.1
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "name": "Lantern Descent",
+      "roadWidth": 11.8,
+      "baseSpeed": 38.5,
+      "timeLimit": 51,
+      "targetScore": 11000,
+      "silverScore": 17600,
+      "goldScore": 26000,
+      "coinReward": 375,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 135,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 135,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 120,
+          "curvature": -0.0187,
+          "type": "viaduct"
+        },
+        {
+          "length": 140,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": -0.0273,
+          "type": "mountain"
+        },
+        {
+          "length": 120,
+          "curvature": 0.0234,
+          "type": "mountain"
+        },
+        {
+          "length": 80,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l9_a1",
+          "progressStart": 0.08,
+          "progressEnd": 0.17,
+          "side": "right",
+          "bonus": 800
+        },
+        {
+          "id": "l9_a2",
+          "progressStart": 0.2,
+          "progressEnd": 0.29,
+          "side": "left",
+          "bonus": 800
+        },
+        {
+          "id": "l9_a3",
+          "progressStart": 0.32,
+          "progressEnd": 0.41,
+          "side": "right",
+          "bonus": 800
+        },
+        {
+          "id": "l9_a4",
+          "progressStart": 0.53,
+          "progressEnd": 0.62,
+          "side": "left",
+          "bonus": 800
+        },
+        {
+          "id": "l9_a5",
+          "progressStart": 0.65,
+          "progressEnd": 0.74,
+          "side": "right",
+          "bonus": 800
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l9_c1",
+          "progress": 0.46,
+          "side": "right",
+          "lateralOffset": 3
+        },
+        {
+          "id": "l9_c2",
+          "progress": 0.82,
+          "side": "left",
+          "lateralOffset": -3
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "name": "Pass Guardian",
+      "roadWidth": 11.6,
+      "baseSpeed": 39,
+      "timeLimit": 54,
+      "targetScore": 12500,
+      "silverScore": 19800,
+      "goldScore": 29500,
+      "coinReward": 450,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": -0.0273,
+          "type": "viaduct"
+        },
+        {
+          "length": 135,
+          "curvature": 0.0265,
+          "type": "mountain"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l10_a1",
+          "progressStart": 0.08,
+          "progressEnd": 0.16,
+          "side": "left",
+          "bonus": 850
+        },
+        {
+          "id": "l10_a2",
+          "progressStart": 0.19,
+          "progressEnd": 0.28,
+          "side": "right",
+          "bonus": 850
+        },
+        {
+          "id": "l10_a3",
+          "progressStart": 0.41,
+          "progressEnd": 0.5,
+          "side": "right",
+          "bonus": 850
+        },
+        {
+          "id": "l10_a4",
+          "progressStart": 0.53,
+          "progressEnd": 0.62,
+          "side": "left",
+          "bonus": 850
+        },
+        {
+          "id": "l10_a5",
+          "progressStart": 0.65,
+          "progressEnd": 0.74,
+          "side": "right",
+          "bonus": 850
+        },
+        {
+          "id": "l10_a6",
+          "progressStart": 0.83,
+          "progressEnd": 0.91,
+          "side": "right",
+          "bonus": 850
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l10_c1",
+          "progress": 0.34,
+          "side": "left",
+          "lateralOffset": -2.9
+        },
+        {
+          "id": "l10_c2",
+          "progress": 0.77,
+          "side": "right",
+          "lateralOffset": 2.9
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "name": "Wet Tarmac Entry",
+      "roadWidth": 12.2,
+      "baseSpeed": 38.5,
+      "timeLimit": 50,
+      "targetScore": 13200,
+      "silverScore": 21000,
+      "goldScore": 31000,
+      "coinReward": 475,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 75,
+          "curvature": 0,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": 0.025,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": -0.0265,
+          "type": "viaduct"
+        },
+        {
+          "length": 130,
+          "curvature": 0.0218,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": -0.0273,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.0265,
+          "type": "viaduct"
+        },
+        {
+          "length": 140,
+          "curvature": -0.025,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": 0.0218,
+          "type": "viaduct"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "viaduct"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l11_a1",
+          "progressStart": 0.09,
+          "progressEnd": 0.19,
+          "side": "right",
+          "bonus": 900
+        },
+        {
+          "id": "l11_a2",
+          "progressStart": 0.22,
+          "progressEnd": 0.32,
+          "side": "left",
+          "bonus": 900
+        },
+        {
+          "id": "l11_a3",
+          "progressStart": 0.47,
+          "progressEnd": 0.57,
+          "side": "left",
+          "bonus": 900
+        },
+        {
+          "id": "l11_a4",
+          "progressStart": 0.6,
+          "progressEnd": 0.7,
+          "side": "right",
+          "bonus": 900
+        },
+        {
+          "id": "l11_a5",
+          "progressStart": 0.74,
+          "progressEnd": 0.84,
+          "side": "left",
+          "bonus": 900
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l11_c1",
+          "progress": 0.39,
+          "side": "right",
+          "lateralOffset": 3.1
+        },
+        {
+          "id": "l11_c2",
+          "progress": 0.87,
+          "side": "left",
+          "lateralOffset": -3.1
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "name": "Neon Skyway",
+      "roadWidth": 12,
+      "baseSpeed": 39,
+      "timeLimit": 52,
+      "targetScore": 14500,
+      "silverScore": 23000,
+      "goldScore": 34000,
+      "coinReward": 500,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 135,
+          "curvature": -0.0273,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.0273,
+          "type": "viaduct"
+        },
+        {
+          "length": 135,
+          "curvature": -0.0257,
+          "type": "viaduct"
+        },
+        {
+          "length": 120,
+          "curvature": 0.0218,
+          "type": "viaduct"
+        },
+        {
+          "length": 80,
+          "curvature": 0,
+          "type": "viaduct"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l12_a1",
+          "progressStart": 0.08,
+          "progressEnd": 0.17,
+          "side": "left",
+          "bonus": 950
+        },
+        {
+          "id": "l12_a2",
+          "progressStart": 0.2,
+          "progressEnd": 0.29,
+          "side": "right",
+          "bonus": 950
+        },
+        {
+          "id": "l12_a3",
+          "progressStart": 0.43,
+          "progressEnd": 0.52,
+          "side": "right",
+          "bonus": 950
+        },
+        {
+          "id": "l12_a4",
+          "progressStart": 0.55,
+          "progressEnd": 0.64,
+          "side": "left",
+          "bonus": 950
+        },
+        {
+          "id": "l12_a5",
+          "progressStart": 0.68,
+          "progressEnd": 0.77,
+          "side": "right",
+          "bonus": 950
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l12_c1",
+          "progress": 0.35,
+          "side": "left",
+          "lateralOffset": -3
+        },
+        {
+          "id": "l12_c2",
+          "progress": 0.81,
+          "side": "right",
+          "lateralOffset": 3
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "name": "Storm Chicanes",
+      "roadWidth": 11.8,
+      "baseSpeed": 39.5,
+      "timeLimit": 54,
+      "targetScore": 15800,
+      "silverScore": 25000,
+      "goldScore": 37000,
+      "coinReward": 525,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 130,
+          "curvature": 0.0265,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 140,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 130,
+          "curvature": -0.0265,
+          "type": "viaduct"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "viaduct"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l13_a1",
+          "progressStart": 0.08,
+          "progressEnd": 0.16,
+          "side": "right",
+          "bonus": 1000
+        },
+        {
+          "id": "l13_a2",
+          "progressStart": 0.19,
+          "progressEnd": 0.28,
+          "side": "left",
+          "bonus": 1000
+        },
+        {
+          "id": "l13_a3",
+          "progressStart": 0.42,
+          "progressEnd": 0.51,
+          "side": "left",
+          "bonus": 1000
+        },
+        {
+          "id": "l13_a4",
+          "progressStart": 0.54,
+          "progressEnd": 0.63,
+          "side": "right",
+          "bonus": 1000
+        },
+        {
+          "id": "l13_a5",
+          "progressStart": 0.66,
+          "progressEnd": 0.75,
+          "side": "left",
+          "bonus": 1000
+        },
+        {
+          "id": "l13_a6",
+          "progressStart": 0.78,
+          "progressEnd": 0.87,
+          "side": "right",
+          "bonus": 1000
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l13_c1",
+          "progress": 0.33,
+          "side": "right",
+          "lateralOffset": 2.9
+        },
+        {
+          "id": "l13_c2",
+          "progress": 0.6,
+          "side": "left",
+          "lateralOffset": -2.9
+        },
+        {
+          "id": "l13_c3",
+          "progress": 0.89,
+          "side": "right",
+          "lateralOffset": 2.9
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "name": "Downpour Drift",
+      "roadWidth": 11.6,
+      "baseSpeed": 40,
+      "timeLimit": 55,
+      "targetScore": 17200,
+      "silverScore": 27200,
+      "goldScore": 40000,
+      "coinReward": 563,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 140,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 140,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 135,
+          "curvature": 0.0273,
+          "type": "viaduct"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "viaduct"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l14_a1",
+          "progressStart": 0.08,
+          "progressEnd": 0.16,
+          "side": "left",
+          "bonus": 1050
+        },
+        {
+          "id": "l14_a2",
+          "progressStart": 0.19,
+          "progressEnd": 0.27,
+          "side": "right",
+          "bonus": 1050
+        },
+        {
+          "id": "l14_a3",
+          "progressStart": 0.3,
+          "progressEnd": 0.39,
+          "side": "left",
+          "bonus": 1050
+        },
+        {
+          "id": "l14_a4",
+          "progressStart": 0.42,
+          "progressEnd": 0.51,
+          "side": "right",
+          "bonus": 1050
+        },
+        {
+          "id": "l14_a5",
+          "progressStart": 0.55,
+          "progressEnd": 0.64,
+          "side": "left",
+          "bonus": 1050
+        },
+        {
+          "id": "l14_a6",
+          "progressStart": 0.68,
+          "progressEnd": 0.77,
+          "side": "right",
+          "bonus": 1050
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l14_c1",
+          "progress": 0.36,
+          "side": "right",
+          "lateralOffset": 2.8
+        },
+        {
+          "id": "l14_c2",
+          "progress": 0.63,
+          "side": "left",
+          "lateralOffset": -2.8
+        },
+        {
+          "id": "l14_c3",
+          "progress": 0.84,
+          "side": "right",
+          "lateralOffset": 2.8
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "name": "Viaduct Tempest",
+      "roadWidth": 11.4,
+      "baseSpeed": 40.5,
+      "timeLimit": 58,
+      "targetScore": 19000,
+      "silverScore": 30000,
+      "goldScore": 44000,
+      "coinReward": 650,
+      "rivalSpeed": 0,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 140,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 130,
+          "curvature": 0.0273,
+          "type": "viaduct"
+        },
+        {
+          "length": 85,
+          "curvature": 0,
+          "type": "viaduct"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l15_a1",
+          "progressStart": 0.07,
+          "progressEnd": 0.15,
+          "side": "right",
+          "bonus": 1100
+        },
+        {
+          "id": "l15_a2",
+          "progressStart": 0.18,
+          "progressEnd": 0.26,
+          "side": "left",
+          "bonus": 1100
+        },
+        {
+          "id": "l15_a3",
+          "progressStart": 0.29,
+          "progressEnd": 0.37,
+          "side": "right",
+          "bonus": 1100
+        },
+        {
+          "id": "l15_a4",
+          "progressStart": 0.4,
+          "progressEnd": 0.48,
+          "side": "left",
+          "bonus": 1100
+        },
+        {
+          "id": "l15_a5",
+          "progressStart": 0.59,
+          "progressEnd": 0.67,
+          "side": "left",
+          "bonus": 1100
+        },
+        {
+          "id": "l15_a6",
+          "progressStart": 0.7,
+          "progressEnd": 0.78,
+          "side": "right",
+          "bonus": 1100
+        },
+        {
+          "id": "l15_a7",
+          "progressStart": 0.81,
+          "progressEnd": 0.89,
+          "side": "left",
+          "bonus": 1100
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l15_c1",
+          "progress": 0.34,
+          "side": "left",
+          "lateralOffset": -2.7
+        },
+        {
+          "id": "l15_c2",
+          "progress": 0.54,
+          "side": "right",
+          "lateralOffset": 2.7
+        },
+        {
+          "id": "l15_c3",
+          "progress": 0.79,
+          "side": "left",
+          "lateralOffset": -2.7
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "chapter": 4,
+      "name": "Shadow Rival",
+      "roadWidth": 11.6,
+      "baseSpeed": 40.5,
+      "timeLimit": 58,
+      "targetScore": 20500,
+      "silverScore": 32500,
+      "goldScore": 47500,
+      "coinReward": 700,
+      "rivalSpeed": 38.5,
+      "segments": [
+        {
+          "length": 75,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 130,
+          "curvature": -0.0265,
+          "type": "mountain"
+        },
+        {
+          "length": 90,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l16_a1",
+          "progressStart": 0.07,
+          "progressEnd": 0.15,
+          "side": "left",
+          "bonus": 1200
+        },
+        {
+          "id": "l16_a2",
+          "progressStart": 0.18,
+          "progressEnd": 0.26,
+          "side": "right",
+          "bonus": 1200
+        },
+        {
+          "id": "l16_a3",
+          "progressStart": 0.39,
+          "progressEnd": 0.47,
+          "side": "right",
+          "bonus": 1200
+        },
+        {
+          "id": "l16_a4",
+          "progressStart": 0.5,
+          "progressEnd": 0.58,
+          "side": "left",
+          "bonus": 1200
+        },
+        {
+          "id": "l16_a5",
+          "progressStart": 0.69,
+          "progressEnd": 0.77,
+          "side": "left",
+          "bonus": 1200
+        },
+        {
+          "id": "l16_a6",
+          "progressStart": 0.8,
+          "progressEnd": 0.88,
+          "side": "right",
+          "bonus": 1200
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l16_c1",
+          "progress": 0.32,
+          "side": "right",
+          "lateralOffset": 2.8
+        },
+        {
+          "id": "l16_c2",
+          "progress": 0.63,
+          "side": "left",
+          "lateralOffset": -2.8
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "chapter": 4,
+      "name": "Mist Serpent",
+      "roadWidth": 11.4,
+      "baseSpeed": 41,
+      "timeLimit": 60,
+      "targetScore": 22500,
+      "silverScore": 35500,
+      "goldScore": 51500,
+      "coinReward": 750,
+      "rivalSpeed": 39.2,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 155,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 145,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 90,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l17_a1",
+          "progressStart": 0.07,
+          "progressEnd": 0.15,
+          "side": "right",
+          "bonus": 1250
+        },
+        {
+          "id": "l17_a2",
+          "progressStart": 0.18,
+          "progressEnd": 0.26,
+          "side": "left",
+          "bonus": 1250
+        },
+        {
+          "id": "l17_a3",
+          "progressStart": 0.29,
+          "progressEnd": 0.37,
+          "side": "right",
+          "bonus": 1250
+        },
+        {
+          "id": "l17_a4",
+          "progressStart": 0.49,
+          "progressEnd": 0.57,
+          "side": "right",
+          "bonus": 1250
+        },
+        {
+          "id": "l17_a5",
+          "progressStart": 0.6,
+          "progressEnd": 0.68,
+          "side": "left",
+          "bonus": 1250
+        },
+        {
+          "id": "l17_a6",
+          "progressStart": 0.79,
+          "progressEnd": 0.87,
+          "side": "left",
+          "bonus": 1250
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l17_c1",
+          "progress": 0.42,
+          "side": "left",
+          "lateralOffset": -2.7
+        },
+        {
+          "id": "l17_c2",
+          "progress": 0.72,
+          "side": "right",
+          "lateralOffset": 2.7
+        },
+        {
+          "id": "l17_c3",
+          "progress": 0.9,
+          "side": "left",
+          "lateralOffset": -2.7
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "chapter": 4,
+      "name": "Alpine Razor",
+      "roadWidth": 11.2,
+      "baseSpeed": 41.5,
+      "timeLimit": 63,
+      "targetScore": 24500,
+      "silverScore": 38500,
+      "goldScore": 56000,
+      "coinReward": 813,
+      "rivalSpeed": 39.8,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "viaduct"
+        },
+        {
+          "length": 155,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 155,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 135,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 90,
+          "curvature": 0,
+          "type": "mountain"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l18_a1",
+          "progressStart": 0.06,
+          "progressEnd": 0.14,
+          "side": "left",
+          "bonus": 1300
+        },
+        {
+          "id": "l18_a2",
+          "progressStart": 0.16,
+          "progressEnd": 0.24,
+          "side": "right",
+          "bonus": 1300
+        },
+        {
+          "id": "l18_a3",
+          "progressStart": 0.35,
+          "progressEnd": 0.43,
+          "side": "right",
+          "bonus": 1300
+        },
+        {
+          "id": "l18_a4",
+          "progressStart": 0.46,
+          "progressEnd": 0.54,
+          "side": "left",
+          "bonus": 1300
+        },
+        {
+          "id": "l18_a5",
+          "progressStart": 0.65,
+          "progressEnd": 0.73,
+          "side": "left",
+          "bonus": 1300
+        },
+        {
+          "id": "l18_a6",
+          "progressStart": 0.76,
+          "progressEnd": 0.84,
+          "side": "right",
+          "bonus": 1300
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l18_c1",
+          "progress": 0.29,
+          "side": "left",
+          "lateralOffset": -2.6
+        },
+        {
+          "id": "l18_c2",
+          "progress": 0.59,
+          "side": "right",
+          "lateralOffset": 2.6
+        },
+        {
+          "id": "l18_c3",
+          "progress": 0.87,
+          "side": "left",
+          "lateralOffset": -2.6
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "chapter": 4,
+      "name": "Midnight Duel",
+      "roadWidth": 11.2,
+      "baseSpeed": 42,
+      "timeLimit": 66,
+      "targetScore": 27000,
+      "silverScore": 42000,
+      "goldScore": 61000,
+      "coinReward": 900,
+      "rivalSpeed": 40.5,
+      "segments": [
+        {
+          "length": 70,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 160,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 155,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 155,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 150,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 140,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 95,
+          "curvature": 0,
+          "type": "viaduct"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l19_a1",
+          "progressStart": 0.06,
+          "progressEnd": 0.13,
+          "side": "right",
+          "bonus": 1400
+        },
+        {
+          "id": "l19_a2",
+          "progressStart": 0.16,
+          "progressEnd": 0.23,
+          "side": "left",
+          "bonus": 1400
+        },
+        {
+          "id": "l19_a3",
+          "progressStart": 0.26,
+          "progressEnd": 0.34,
+          "side": "right",
+          "bonus": 1400
+        },
+        {
+          "id": "l19_a4",
+          "progressStart": 0.45,
+          "progressEnd": 0.53,
+          "side": "right",
+          "bonus": 1400
+        },
+        {
+          "id": "l19_a5",
+          "progressStart": 0.56,
+          "progressEnd": 0.64,
+          "side": "left",
+          "bonus": 1400
+        },
+        {
+          "id": "l19_a6",
+          "progressStart": 0.67,
+          "progressEnd": 0.75,
+          "side": "right",
+          "bonus": 1400
+        },
+        {
+          "id": "l19_a7",
+          "progressStart": 0.84,
+          "progressEnd": 0.91,
+          "side": "left",
+          "bonus": 1400
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l19_c1",
+          "progress": 0.39,
+          "side": "right",
+          "lateralOffset": 2.6
+        },
+        {
+          "id": "l19_c2",
+          "progress": 0.78,
+          "side": "left",
+          "lateralOffset": -2.6
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "chapter": 4,
+      "name": "Touge King Finale",
+      "roadWidth": 11.2,
+      "baseSpeed": 42.5,
+      "timeLimit": 74,
+      "targetScore": 31000,
+      "silverScore": 48000,
+      "goldScore": 70000,
+      "coinReward": 1250,
+      "rivalSpeed": 41.2,
+      "segments": [
+        {
+          "length": 75,
+          "curvature": 0,
+          "type": "mountain"
+        },
+        {
+          "length": 160,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 160,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 160,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 160,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 160,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 160,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 155,
+          "curvature": -0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 155,
+          "curvature": 0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 150,
+          "curvature": -0.028,
+          "type": "mountain"
+        },
+        {
+          "length": 145,
+          "curvature": 0.028,
+          "type": "viaduct"
+        },
+        {
+          "length": 100,
+          "curvature": 0,
+          "type": "viaduct"
+        }
+      ],
+      "apexZones": [
+        {
+          "id": "l20_a1",
+          "progressStart": 0.05,
+          "progressEnd": 0.12,
+          "side": "left",
+          "bonus": 1500
+        },
+        {
+          "id": "l20_a2",
+          "progressStart": 0.14,
+          "progressEnd": 0.21,
+          "side": "right",
+          "bonus": 1500
+        },
+        {
+          "id": "l20_a3",
+          "progressStart": 0.29,
+          "progressEnd": 0.36,
+          "side": "right",
+          "bonus": 1500
+        },
+        {
+          "id": "l20_a4",
+          "progressStart": 0.38,
+          "progressEnd": 0.45,
+          "side": "left",
+          "bonus": 1500
+        },
+        {
+          "id": "l20_a5",
+          "progressStart": 0.54,
+          "progressEnd": 0.61,
+          "side": "left",
+          "bonus": 1500
+        },
+        {
+          "id": "l20_a6",
+          "progressStart": 0.63,
+          "progressEnd": 0.7,
+          "side": "right",
+          "bonus": 1500
+        },
+        {
+          "id": "l20_a7",
+          "progressStart": 0.78,
+          "progressEnd": 0.85,
+          "side": "right",
+          "bonus": 1500
+        },
+        {
+          "id": "l20_a8",
+          "progressStart": 0.86,
+          "progressEnd": 0.92,
+          "side": "left",
+          "bonus": 1500
+        }
+      ],
+      "chicanes": [
+        {
+          "id": "l20_c1",
+          "progress": 0.24,
+          "side": "left",
+          "lateralOffset": -2.6
+        },
+        {
+          "id": "l20_c2",
+          "progress": 0.49,
+          "side": "right",
+          "lateralOffset": 2.6
+        },
+        {
+          "id": "l20_c3",
+          "progress": 0.74,
+          "side": "left",
+          "lateralOffset": -2.6
+        }
+      ]
+    }
+  ]
+}

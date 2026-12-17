@@ -1,0 +1,151 @@
+{
+  "version": 2,
+  "upgrades": {
+    "engineSpeed": {
+      "label": "Twin-Turbo Engine",
+      "description": "Raises top speed (+12 km/h/tier) & launch thrust",
+      "maxTier": 5,
+      "costs": [120, 260, 480, 820, 1300],
+      "speedBonusPerTier": 3.3,
+      "accelBonusPerTier": 0.14
+    },
+    "wheelsGrip": {
+      "label": "Semi-Slick Tires",
+      "description": "Smoother cornering control & wet-tarmac grip",
+      "maxTier": 5,
+      "costs": [100, 240, 450, 780, 1250],
+      "gripBonusPerTier": 0.06,
+      "recoveryBonusPerTier": 0.12
+    },
+    "driftAngle": {
+      "label": "Pro Drift Suspension",
+      "description": "Higher drift score multiplier & deeper clean slides",
+      "maxTier": 5,
+      "costs": [120, 260, 480, 820, 1300],
+      "scoreBonusPerTier": 0.14,
+      "steerResponsePerTier": 0.07
+    },
+    "nitroBoost": {
+      "label": "NOS Nitrous Kit",
+      "description": "Stronger turbo boost surge & faster drift recharge",
+      "maxTier": 5,
+      "costs": [140, 300, 540, 900, 1450],
+      "boostSpeedPerTier": 2.4,
+      "rechargePerTier": 0.14
+    }
+  },
+  "paints": [
+    {
+      "id": "crimson",
+      "name": "Crimson Metallic",
+      "cost": 0,
+      "swatch": "#B91C1C",
+      "tint": "#FFFFFF",
+      "metalness": 0.48,
+      "roughness": 0.24,
+      "useOriginalMap": true
+    },
+    {
+      "id": "cobalt",
+      "name": "Midnight Cobalt",
+      "cost": 250,
+      "swatch": "#1D4ED8",
+      "tint": "#3B82F6",
+      "metalness": 0.62,
+      "roughness": 0.22,
+      "useOriginalMap": false
+    },
+    {
+      "id": "carbon",
+      "name": "Carbon Stealth",
+      "cost": 450,
+      "swatch": "#1E293B",
+      "tint": "#334155",
+      "metalness": 0.72,
+      "roughness": 0.30,
+      "useOriginalMap": false
+    },
+    {
+      "id": "gold",
+      "name": "Pearl Gold",
+      "cost": 750,
+      "swatch": "#D97706",
+      "tint": "#F59E0B",
+      "metalness": 0.68,
+      "roughness": 0.20,
+      "useOriginalMap": false
+    }
+  ],
+  "wheels": [
+    {
+      "id": "bronze_te37",
+      "name": "Bronze 6-Spoke",
+      "cost": 0,
+      "swatch": "#78573B",
+      "rimColor": "#8C6849",
+      "caliperColor": "#DC2626",
+      "metalness": 0.75,
+      "roughness": 0.28
+    },
+    {
+      "id": "chrome_mesh",
+      "name": "Chrome Deep-Dish",
+      "cost": 200,
+      "swatch": "#E2E8F0",
+      "rimColor": "#F1F5F9",
+      "caliperColor": "#EF4444",
+      "metalness": 0.92,
+      "roughness": 0.14
+    },
+    {
+      "id": "gold_bbs",
+      "name": "Motorsport Gold",
+      "cost": 400,
+      "swatch": "#EAB308",
+      "rimColor": "#FACC15",
+      "caliperColor": "#2563EB",
+      "metalness": 0.85,
+      "roughness": 0.20
+    },
+    {
+      "id": "crimson_forged",
+      "name": "Crimson Forged",
+      "cost": 650,
+      "swatch": "#DC2626",
+      "rimColor": "#EF4444",
+      "caliperColor": "#FDE047",
+      "metalness": 0.80,
+      "roughness": 0.22
+    }
+  ],
+  "underglow": [
+    {
+      "id": "none",
+      "name": "Factory Off",
+      "cost": 0,
+      "swatch": "#1E293B",
+      "color": null
+    },
+    {
+      "id": "cyan",
+      "name": "Ice Cyan Neon",
+      "cost": 300,
+      "swatch": "#38BDF8",
+      "color": "#38BDF8"
+    },
+    {
+      "id": "crimson",
+      "name": "Tokyo Red Neon",
+      "cost": 500,
+      "swatch": "#F43F5E",
+      "color": "#F43F5E"
+    },
+    {
+      "id": "amber",
+      "name": "Gold Rush Neon",
+      "cost": 750,
+      "swatch": "#FBBF24",
+      "color": "#FBBF24"
+    }
+  ]
+}

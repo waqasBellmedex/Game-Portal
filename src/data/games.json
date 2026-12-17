@@ -1,5 +1,21 @@
 [
   {
+    "slug": "apex-drift-touge-3d",
+    "title": "Apex Drift: Touge 3D",
+    "description": "Carve realistic 3D mountain switchbacks & rain-slicked viaducts, chain x5 drift combos, fire NOS boost, and tune your coupe across 20 stages!",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/apex-drift-touge-3d/thumb.jpg",
+    "entryUrl": "/games/apex-drift-touge-3d/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Hold Left/Right (or drag) to steer & drift • Tap DRIFT for deep slides • Fire NOS to boost",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "monkey-mango-siege",
     "title": "Monkey Mango Siege",
     "description": "Fling Flying Chappals, Bouncy Ladoos, Turbo Samosas & Phataka Bombs to topple cheeky sunglasses monkeys across 20 rooftop forts!",
