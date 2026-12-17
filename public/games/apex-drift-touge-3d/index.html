@@ -149,20 +149,15 @@
       100% { opacity: 0; transform: translateY(-34px) scale(0.95); }
     }
 
-    /* Ready / Launch Prompt */
+    /* Auto-drive subtle toast hint */
     #launch-banner {
       position: absolute; left: 50%; bottom: 132px; transform: translateX(-50%);
-      z-index: 15; pointer-events: auto; cursor: pointer;
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.92), rgba(217, 119, 6, 0.92));
-      border: 1.5px solid rgba(254, 240, 138, 0.75); border-radius: 999px;
-      padding: 11px 22px; font-size: 13px; font-weight: 900; letter-spacing: 0.08em;
-      color: #FFFFFF; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
-      animation: pulseLaunch 1.4s ease-in-out infinite;
-      white-space: nowrap;
-    }
-    @keyframes pulseLaunch {
-      0%, 100% { transform: translateX(-50%) scale(1); }
-      50% { transform: translateX(-50%) scale(1.05); }
+      z-index: 15; pointer-events: none;
+      background: rgba(10, 16, 30, 0.78); backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 999px;
+      padding: 8px 16px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+      color: #E0F2FE; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      white-space: nowrap; transition: opacity 400ms ease;
     }
 
     /* Bottom Touch Steer Controls (matching concept-art.jpg) */
@@ -375,7 +370,7 @@
 
     <div id="popup-feed"></div>
 
-    <button id="launch-banner" type="button">TAP OR STEER TO LAUNCH ▶</button>
+    <div id="launch-banner">AUTO-DRIVE • ◄/► STEER • TAP SCREEN TO DRIFT</div>
 
     <footer class="bottom-controls">
       <div class="left-cluster">

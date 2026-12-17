@@ -284,3 +284,19 @@ test('Garage upgrades, wheels, underglow, paint & Nitro boost work and persist c
   assert.equal(reloaded.save.selectedUnderglow, 'cyan');
   assert.equal(reloaded.save.selectedPaint, 'cobalt');
 });
+
+test('Heading-driven steering moves smoothly in exact travel direction without over-cutting or under-cutting', () => {
+  const engine = new DriftEngine(levelsData, upgradesData);
+  engine.loadLevel(1);
+  engine.startRun();
+
+  // Hold right steer smoothly for 0.55s on straight opening section
+  engine.setInput({ right: true });
+  let snap;
+  for (let i = 0; i < 66; i++) {
+    snap = engine.step(1 / 120).snapshot;
+  }
+  assert.ok(snap.carHeading > 0.12 && snap.carHeading < 0.36, `expected smooth right carve heading, got ${snap.carHeading}`);
+  assert.ok(snap.lateral > 1.8 && snap.lateral < 5.5, `expected balanced lane shift (1.8-5.5m), got ${snap.lateral}`);
+  assert.ok(snap.speedKmh >= 120, `expected brisk realistic cruise speed, got ${snap.speedKmh}`);
+});

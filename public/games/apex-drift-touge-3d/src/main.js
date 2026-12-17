@@ -68,8 +68,10 @@ const scene3d = new TougeScene3D(dom.stage);
 let engine = null;
 let lastTime = 0;
 let elapsedSec = 0;
+let simAccumulator = 0;
 let dragPointerId = null;
 let dragStartX = 0;
+const FIXED_DT = 1 / 120;
 
 function formatTime(sec) {
   const s = Math.max(0, Math.ceil(sec));
@@ -94,7 +96,21 @@ function startIfReady() {
   }
 }
 
-function loadAndBuildLevel(levelId) {
+let hintTimer = null;
+
+function showAutoDriveHint() {
+  if (hintTimer) clearTimeout(hintTimer);
+  dom.launchBanner.hidden = false;
+  dom.launchBanner.style.opacity = '1';
+  hintTimer = setTimeout(() => {
+    dom.launchBanner.style.opacity = '0';
+    setTimeout(() => {
+      dom.launchBanner.hidden = true;
+    }, 420);
+  }, 3200);
+}
+
+function loadAndBuildLevel(levelId, autoStart = true) {
   const snap = engine.loadLevel(levelId);
   scene3d.buildLevel(engine.track, snap.level, snap.chapter);
   scene3d.applyPaint(snap.paint);
@@ -105,8 +121,13 @@ function loadAndBuildLevel(levelId) {
   dom.pauseModal.hidden = true;
   dom.levelsModal.hidden = true;
   dom.garageModal.hidden = true;
-  dom.launchBanner.hidden = false;
-  updateHud(snap);
+  simAccumulator = 0;
+
+  if (autoStart) {
+    engine.startRun();
+    showAutoDriveHint();
+  }
+  updateHud(engine.getSnapshot());
 }
 
 function updateHud(snap) {
@@ -137,6 +158,7 @@ function updateHud(snap) {
   dom.progressFill.style.width = `${pct}%`;
 
   dom.speedChip.textContent = `${snap.speedKmh} KM/H`;
+  dom.btnDrift.classList.toggle('active', Boolean(snap.driftModeActive));
   const nitroPct = Math.round((snap.nitro || 0) * 100);
   dom.boostPct.textContent = `${nitroPct}%`;
   dom.btnBoost.classList.toggle('empty', nitroPct < 6);
@@ -370,22 +392,25 @@ function bindControls() {
   bindHold(dom.btnDrift, 'handbrake');
   bindHold(dom.btnBoost, 'boost');
 
-  // Optional smooth horizontal thumb-drag steering on the 3D stage
+  // Tap & hold anywhere on the 3D track screen activates DRIFT MODE (+ optional smooth drag steer!)
   dom.stage.addEventListener('pointerdown', (e) => {
     startIfReady();
     dragPointerId = e.pointerId;
     dragStartX = e.clientX;
+    engine.setInput({ handbrake: true });
+    dom.btnDrift.classList.add('active');
   });
   dom.stage.addEventListener('pointermove', (e) => {
     if (dragPointerId !== e.pointerId) return;
     const dx = e.clientX - dragStartX;
-    const steer = Math.max(-1, Math.min(1, dx / 52));
+    const steer = Math.max(-1, Math.min(1, dx / 48));
     engine.setInput({ analogSteer: steer });
   });
   const endDrag = (e) => {
     if (dragPointerId !== e.pointerId) return;
     dragPointerId = null;
-    engine.setInput({ analogSteer: 0 });
+    engine.setInput({ analogSteer: 0, handbrake: false });
+    dom.btnDrift.classList.remove('active');
   };
   dom.stage.addEventListener('pointerup', endDrag);
   dom.stage.addEventListener('pointercancel', endDrag);
@@ -521,15 +546,23 @@ function animate(ts) {
 
   const rawDt = lastTime ? (ts - lastTime) / 1000 : 0.016;
   lastTime = ts;
-  const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
-  elapsedSec += dt;
+  const frameDt = Math.min(Math.max(rawDt, 0.001), 0.05);
+  elapsedSec += frameDt;
 
-  const { events, snapshot } = engine.step(dt);
-  if (events.length > 0) {
-    handleEvents(events, snapshot);
+  // Fixed 120Hz physics sub-stepping eliminates variable-frame jitter completely!
+  simAccumulator = Math.min(0.06, simAccumulator + frameDt);
+  let snapshot = engine.getSnapshot();
+  while (simAccumulator >= FIXED_DT) {
+    simAccumulator -= FIXED_DT;
+    const stepRes = engine.step(FIXED_DT);
+    snapshot = stepRes.snapshot;
+    if (stepRes.events.length > 0) {
+      handleEvents(stepRes.events, snapshot);
+    }
   }
+
   updateHud(snapshot);
-  scene3d.render(snapshot, dt, elapsedSec);
+  scene3d.render(snapshot, frameDt, elapsedSec);
 
   const active = snapshot.status === 'running';
   const speedRatio = snapshot.speed / Math.max(1, snapshot.level.baseSpeed);
@@ -570,7 +603,7 @@ async function boot() {
 
     engine = new DriftEngine(levelsData, upgradesData, window.localStorage);
     bindControls();
-    loadAndBuildLevel(engine.save.unlockedLevel);
+    loadAndBuildLevel(engine.save.unlockedLevel, false);
 
     dom.splashFill.style.width = '100%';
     dom.splashLabel.textContent = 'READY TO DRIFT!';
@@ -580,6 +613,8 @@ async function boot() {
 
     setTimeout(() => {
       dom.splash.classList.add('fade-out');
+      engine.startRun();
+      showAutoDriveHint();
       setTimeout(() => {
         dom.splash.hidden = true;
       }, 400);

@@ -466,8 +466,11 @@ export class TougeScene3D {
     this.currentThemeName = null;
 
     this.cameraShake = 0;
-    this.camPosSmooth = new THREE.Vector3(0, 4, 10);
-    this.camLookSmooth = new THREE.Vector3(0, 1.2, -10);
+    this.camLatSmooth = 0;
+    this.camSwingSmooth = 0;
+    this.camLookLatSmooth = 0;
+    this.camHeadingSmooth = 0;
+    this.activeTrack = null;
 
     this._initLights();
     this._initSkyDome();
@@ -935,6 +938,7 @@ export class TougeScene3D {
 
   buildLevel(track, level, chapter) {
     this._clearWorld();
+    this.activeTrack = track;
     const theme = this._applyTheme(chapter.theme);
     const roadWidth = level.roadWidth;
     const halfW = roadWidth * 0.5;
@@ -977,7 +981,7 @@ export class TougeScene3D {
       normals[vi * 3 + 1] = 1;
       normals[(vi + 1) * 3 + 1] = 1;
 
-      const vCoord = s.s / 14.0;
+      const vCoord = s.s / 7.5;
       uvs[vi * 2] = 0;
       uvs[vi * 2 + 1] = vCoord;
       uvs[(vi + 1) * 2] = 1;
@@ -1243,17 +1247,10 @@ export class TougeScene3D {
       }
     }
 
-    const startPt = track.sampleAt(4.0);
-    this.camPosSmooth.set(
-      startPt.x - startPt.tangentX * 8.0,
-      startPt.y + 3.25,
-      startPt.z - startPt.tangentZ * 8.0
-    );
-    this.camLookSmooth.set(
-      startPt.x + startPt.tangentX * 15,
-      startPt.y + 1.05,
-      startPt.z + startPt.tangentZ * 15
-    );
+    this.camLatSmooth = 0;
+    this.camSwingSmooth = 0;
+    this.camLookLatSmooth = 0;
+    this.camHeadingSmooth = 0;
   }
 
   _placeFinishLineStrip(pt, roadWidth) {
@@ -1536,53 +1533,54 @@ export class TougeScene3D {
       }
     }
 
-    // 5. Smooth dynamic chase camera (extra punch when boosting!)
-    const chaseDist = 7.2 + (snapshot.speed / 45) * 1.1 + (snapshot.isBoosting ? 0.65 : 0);
-    const chaseHeight = 3.0;
-    const driftSwing = snapshot.slipAngle * 1.15;
-    const desiredCamX = wp.x - pt.tangentX * chaseDist + pt.rightX * driftSwing;
-    const desiredCamY = wp.y + chaseHeight;
-    const desiredCamZ = wp.z - pt.tangentZ * chaseDist + pt.rightZ * driftSwing;
+    // 5. Spline-locked zero-jitter chase camera (eliminates longitudinal rubber-band stutter!)
+    const chaseDist = 6.9 + Math.max(0, (snapshot.speed - 28) * 0.045) + (snapshot.isBoosting ? 0.55 : 0);
+    const chaseHeight = 2.85;
 
-    const camLerp = Math.min(1, 7.2 * dt);
-    this.camPosSmooth.x += (desiredCamX - this.camPosSmooth.x) * camLerp;
-    this.camPosSmooth.y += (desiredCamY - this.camPosSmooth.y) * camLerp;
-    this.camPosSmooth.z += (desiredCamZ - this.camPosSmooth.z) * camLerp;
+    // Frame-rate-independent smooth damping ONLY for lateral & drift sway
+    const latFollow = 1 - Math.exp(-7.5 * dt);
+    const swingFollow = 1 - Math.exp(-5.8 * dt);
+    const lookFollow = 1 - Math.exp(-9.0 * dt);
 
-    const lookAhead = 16.5;
-    const desiredLookX = wp.x + pt.tangentX * lookAhead + pt.rightX * (snapshot.slipAngle * 1.4);
-    const desiredLookY = wp.y + 1.05;
-    const desiredLookZ = wp.z + pt.tangentZ * lookAhead + pt.rightZ * (snapshot.slipAngle * 1.4);
+    this.camLatSmooth += (snapshot.lateral * 0.72 - this.camLatSmooth) * latFollow;
+    this.camSwingSmooth += (snapshot.driftSlip * 1.35 - this.camSwingSmooth) * swingFollow;
+    this.camLookLatSmooth += (snapshot.lateral * 0.85 + snapshot.carHeading * 4.5 - this.camLookLatSmooth) * lookFollow;
 
-    const lookLerp = Math.min(1, 10.0 * dt);
-    this.camLookSmooth.x += (desiredLookX - this.camLookSmooth.x) * lookLerp;
-    this.camLookSmooth.y += (desiredLookY - this.camLookSmooth.y) * lookLerp;
-    this.camLookSmooth.z += (desiredLookZ - this.camLookSmooth.z) * lookLerp;
+    const track = this.activeTrack;
+    const camS = Math.max(0, snapshot.distance - chaseDist);
+    const camPt = track ? track.sampleAt(camS) : pt;
+    const lookS = track ? Math.min(track.renderLength - 2, snapshot.distance + 18.0) : snapshot.distance;
+    const lookPt = track ? track.sampleAt(lookS) : pt;
+
+    const camLatTotal = this.camLatSmooth + this.camSwingSmooth;
+    const camX = camPt.x + camPt.rightX * camLatTotal;
+    const camY = camPt.y + chaseHeight;
+    const camZ = camPt.z + camPt.rightZ * camLatTotal;
+
+    const lookX = lookPt.x + lookPt.rightX * this.camLookLatSmooth;
+    const lookY = lookPt.y + 1.15;
+    const lookZ = lookPt.z + lookPt.rightZ * this.camLookLatSmooth;
 
     let shakeX = 0;
     let shakeY = 0;
     if (this.cameraShake > 0.005) {
-      shakeX = (Math.random() - 0.5) * this.cameraShake * 0.50;
-      shakeY = (Math.random() - 0.5) * this.cameraShake * 0.38;
-      this.cameraShake *= Math.max(0, 1 - 9.0 * dt);
+      shakeX = (Math.random() - 0.5) * this.cameraShake * 0.45;
+      shakeY = (Math.random() - 0.5) * this.cameraShake * 0.34;
+      this.cameraShake *= Math.exp(-9.5 * dt);
     } else {
       this.cameraShake = 0;
     }
 
-    this.camera.position.set(
-      this.camPosSmooth.x + shakeX,
-      this.camPosSmooth.y + shakeY,
-      this.camPosSmooth.z
-    );
-    this.camera.lookAt(this.camLookSmooth);
+    this.camera.position.set(camX + shakeX, camY + shakeY, camZ);
+    this.camera.lookAt(lookX, lookY, lookZ);
 
-    // Dynamic speed + Nitro FOV punch
+    // Dynamic speed + Nitro FOV sense of velocity (58° -> 72°!)
     const targetFov =
-      55 +
-      Math.min(11, Math.max(0, (snapshot.speed - 25) * 0.42)) +
-      (snapshot.isBoosting ? 7.5 : 0);
-    if (Math.abs(this.camera.fov - targetFov) > 0.05) {
-      this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, 5.5 * dt);
+      58 +
+      Math.min(10, Math.max(0, (snapshot.speed - 24) * 0.38)) +
+      (snapshot.isBoosting ? 7.0 : 0);
+    if (Math.abs(this.camera.fov - targetFov) > 0.04) {
+      this.camera.fov += (targetFov - this.camera.fov) * (1 - Math.exp(-6.5 * dt));
       this.camera.updateProjectionMatrix();
     }
 

@@ -1,7 +1,7 @@
 /**
  * Pure decoupled simulation engine for Apex Drift: Touge 3D.
- * Tuned for smooth, planted, realistic RWD drift physics, Nitro Boost,
- * and full Garage customization (Engine, Wheels, Drift Suspension, Nitro, Paints, Rims, Underglow).
+ * Uses true heading-driven vehicle kinematics (carHeading + velocity vector + rear drift slip)
+ * so 3D car orientation and road movement match 1-to-1 with silky-smooth realistic handling.
  * Zero DOM / Three.js imports — fully testable via Node's native test runner.
  */
 
@@ -18,12 +18,13 @@ const SAVE_KEY = 'apex_drift_touge_3d_save_v1';
 // Core physics & scoring constants
 const MAX_DT = 0.05;
 const CAR_HALF_WIDTH = 1.05;
-const MAX_SLIP_RAD = (58 * Math.PI) / 180; // Strictly clamped to prevent spin-out deadlock
+const MAX_HEADING_RAD = (34 * Math.PI) / 180; // Smooth max steering angle relative to road tangent
+const MAX_SLIP_RAD = (54 * Math.PI) / 180; // Strictly clamped to prevent spin-out deadlock
 const DRIFT_ENTER_RAD = (10 * Math.PI) / 180;
 const APEX_MIN_SLIP_RAD = (11 * Math.PI) / 180;
-const MIN_CRUISE_SPEED = 16.0;
-const COMBO_GRACE_SEC = 2.3;
-const WALL_KISS_MARGIN = 0.80;
+const MIN_CRUISE_SPEED = 20.0;
+const COMBO_GRACE_SEC = 2.4;
+const WALL_KISS_MARGIN = 0.85;
 const WALL_KISS_COOLDOWN = 1.0;
 const CHICANE_COOLDOWN = 0.85;
 const MAX_MULTIPLIER = 5.0;
@@ -91,7 +92,7 @@ export class DriftEngine {
       recoveryBonus: 1 + uSave.wheelsGrip * uCfg.wheelsGrip.recoveryBonusPerTier,
       scoreMultiplier: 1 + uSave.driftAngle * uCfg.driftAngle.scoreBonusPerTier,
       steerResponse: 1 + uSave.driftAngle * uCfg.driftAngle.steerResponsePerTier,
-      boostSpeed: 10.5 + uSave.nitroBoost * uCfg.nitroBoost.boostSpeedPerTier,
+      boostSpeed: 12.0 + uSave.nitroBoost * uCfg.nitroBoost.boostSpeedPerTier,
       nitroRecharge: 1 + uSave.nitroBoost * uCfg.nitroBoost.rechargePerTier,
     };
   }
@@ -129,7 +130,9 @@ export class DriftEngine {
   resetRun() {
     this.clearInputs();
     const stats = this.getUpgradeStats();
-    const startSpeed = Math.max(MIN_CRUISE_SPEED, this.level.baseSpeed * 0.72);
+    // Auto-cruising athletic highway base speed (~140-180 km/h stock, 200+ upgraded)
+    const targetSpeed = this.level.baseSpeed + 5.5 + stats.speedBonus;
+    const startSpeed = Math.max(MIN_CRUISE_SPEED, targetSpeed * 0.62);
 
     this.run = {
       status: 'ready', // 'ready' | 'running' | 'paused' | 'won' | 'lost'
@@ -140,14 +143,17 @@ export class DriftEngine {
       progress: 4.0 / this.track.totalLength,
       lateral: 0,
       lateralVel: 0,
+      carHeading: 0, // Actual travel direction angle relative to road tangent (rad)
+      driftSlip: 0, // Extra rear-end drift slip yaw on top of carHeading (rad)
+      slipAngle: 0, // Total visual body yaw relative to road tangent = carHeading + driftSlip
       speed: startSpeed,
-      targetSpeed: this.level.baseSpeed + stats.speedBonus,
-      slipAngle: 0,
+      targetSpeed,
       steerSmoothed: 0,
       wheelSpin: 0,
-      nitro: 0.55, // Start with half tank so player can feel boost right away
+      nitro: 0.60,
       isBoosting: false,
       isDrifting: false,
+      driftModeActive: false,
       driftDuration: 0,
       totalScore: 0,
       pendingDriftScore: 0,
@@ -244,13 +250,15 @@ export class DriftEngine {
   step(rawDt) {
     const events = [];
     if (this.run.status !== 'running') {
-      // Gently roll forward on cooldown road after winning so finish feels cinematic
+      // Smooth post-finish coast down the continuation highway
       if (this.run.status === 'won' && Number.isFinite(rawDt) && rawDt > 0) {
         const dtCoast = Math.min(rawDt, MAX_DT);
         const r = this.run;
-        r.speed = Math.max(10, r.speed * (1 - 0.6 * dtCoast));
-        r.distance = Math.min(this.track.renderLength - 18, r.distance + r.speed * dtCoast);
-        r.slipAngle *= Math.max(0, 1 - 4.5 * dtCoast);
+        r.speed = Math.max(14, r.speed * Math.exp(-0.45 * dtCoast));
+        r.distance = Math.min(this.track.renderLength - 20, r.distance + r.speed * dtCoast);
+        r.carHeading *= Math.exp(-4.5 * dtCoast);
+        r.driftSlip *= Math.exp(-5.0 * dtCoast);
+        r.slipAngle = r.carHeading + r.driftSlip;
         r.wheelSpin += (r.speed / 0.34) * dtCoast;
       }
       return { events, snapshot: this.getSnapshot() };
@@ -278,38 +286,57 @@ export class DriftEngine {
 
     const sample = this.track.sampleAt(r.distance);
     const rawSteer = this._resolveSteerInput();
-
-    // Progressive, silky-smooth steering (gentle tap = fine lane carve, hold = deep turn-in)
     const isSteering = Math.abs(rawSteer) > 0.02;
-    const steerRate = isSteering
-      ? 3.7 * stats.steerResponse
-      : 6.2 * stats.recoveryBonus;
-    r.steerSmoothed += (rawSteer - r.steerSmoothed) * Math.min(1, steerRate * dt);
 
-    // Realistic progressive RWD slip angle:
-    // Normal steering carves cleanly with mild sport slip; DRIFT (handbrake) deepens slide smoothly
-    const handbrakeBoost = this.input.handbrake ? 1.62 : 1.0;
-    const curveKick = sample.curvature * r.speed * 0.32;
-    const lowGripSlipGain = 1.0 + (1.0 - Math.min(1.0, grip)) * 0.65;
+    // 1. Frame-rate-independent smooth progressive steering input (responsive yet never twitchy)
+    const steerSmoothRate = isSteering ? 6.8 * stats.steerResponse : 9.2 * stats.recoveryBonus;
+    r.steerSmoothed += (rawSteer - r.steerSmoothed) * (1 - Math.exp(-steerSmoothRate * dt));
 
-    const targetSlip = isSteering || this.input.handbrake
-      ? Math.max(
-          -MAX_SLIP_RAD,
-          Math.min(
-            MAX_SLIP_RAD,
-            (r.steerSmoothed * 0.50 * handbrakeBoost + curveKick * 0.45) * lowGripSlipGain
-          )
-        )
-      : Math.max(-MAX_SLIP_RAD * 0.28, Math.min(MAX_SLIP_RAD * 0.28, curveKick * 0.22));
+    // 2. True Heading-Driven Track Kinematics:
+    //    - Steering smoothly sets desired travel heading relative to the road (responsive sweet spot: ~20° max carve!)
+    //    - Road curvature naturally applies gentle realistic turn-out if you don't steer with the bend
+    //    - Releasing steer smoothly aligns car parallel to the highway (natural caster stability)
+    const driftMode = Boolean(this.input.handbrake);
+    r.driftModeActive = driftMode;
 
-    const slipFollowRate = isSteering
-      ? (3.1 + (this.input.handbrake ? 2.1 : 0)) * stats.steerResponse
-      : 4.8 * stats.recoveryBonus * grip;
+    const maxCarveAngle = driftMode ? 0.36 : 0.30; // ~17° grip carve, ~20.5° drift carve
+    const roadBendDrift = -sample.curvature * r.speed * 0.14; // Realistic gentle outward bend force
+    const targetHeading = isSteering
+      ? r.steerSmoothed * maxCarveAngle + roadBendDrift * 0.45
+      : roadBendDrift * 0.65;
 
-    r.slipAngle += (targetSlip - r.slipAngle) * Math.min(1, slipFollowRate * dt);
-    r.slipAngle = Math.max(-MAX_SLIP_RAD, Math.min(MAX_SLIP_RAD, r.slipAngle));
+    const headingFollowRate = isSteering
+      ? (driftMode ? 5.6 : 6.4) * stats.steerResponse
+      : 5.2 * stats.recoveryBonus * grip;
+    r.carHeading += (targetHeading - r.carHeading) * (1 - Math.exp(-headingFollowRate * dt));
+    r.carHeading = Math.max(-MAX_HEADING_RAD, Math.min(MAX_HEADING_RAD, r.carHeading));
 
-    // Nitro Boost logic
+    // 3. Realistic Rear-End Drift Slip Yaw:
+    //    - Normal steering on straights = clean planted grip (car faces exact direction it travels!)
+    //    - Holding DRIFT (or tapping screen) OR carving hard into a curve smoothly swings the rear tail out!
+    const curveDir = Math.abs(sample.curvature) > 0.004 ? Math.sign(sample.curvature) : 0;
+    const driftDir = Math.abs(r.steerSmoothed) > 0.08 ? Math.sign(r.steerSmoothed) : curveDir;
+    const lowGripBonus = 1.0 + (1.0 - Math.min(1.0, grip)) * 0.55;
+
+    let targetDriftSlip = 0;
+    if (driftMode) {
+      // Active Drift Mode: kicks tail smoothly out in steer or curve direction for cinematic slides
+      const activeDir = driftDir !== 0 ? driftDir : (r.driftSlip >= 0 ? 1 : -1);
+      const steerFactor = Math.max(0.55, Math.abs(r.steerSmoothed));
+      targetDriftSlip = activeDir * (0.44 * steerFactor + Math.abs(sample.curvature) * 7.5) * lowGripBonus;
+    } else if (isSteering && Math.abs(sample.curvature) > 0.008) {
+      // Natural sport cornering slip when carving fast through mountain bends
+      targetDriftSlip = r.steerSmoothed * Math.min(0.24, Math.abs(sample.curvature) * 8.5) * lowGripBonus;
+    }
+
+    const slipRate = driftMode ? 4.8 * stats.steerResponse : 6.5 * stats.recoveryBonus * grip;
+    r.driftSlip += (targetDriftSlip - r.driftSlip) * (1 - Math.exp(-slipRate * dt));
+    r.driftSlip = Math.max(-0.62, Math.min(0.62, r.driftSlip));
+
+    // Total visual yaw relative to road tangent (strictly clamped to prevent spin-out)
+    r.slipAngle = Math.max(-MAX_SLIP_RAD, Math.min(MAX_SLIP_RAD, r.carHeading + r.driftSlip));
+
+    // 4. Nitro Boost (auto-recharges while drifting; optional surge button)
     const canBoost = this.input.boost && r.nitro > 0.04;
     if (canBoost) {
       if (!r.isBoosting) {
@@ -319,73 +346,68 @@ export class DriftEngine {
       r.nitro = Math.max(0, r.nitro - 0.34 * dt);
     } else {
       r.isBoosting = false;
-      // Passive slow trickle recharge + faster recharge while drifting
-      r.nitro = Math.min(1, r.nitro + 0.03 * stats.nitroRecharge * dt);
+      r.nitro = Math.min(1, r.nitro + 0.035 * stats.nitroRecharge * dt);
     }
 
-    // Speed dynamics (higher thrilling highway speeds + Nitro surge!)
-    const slipRatio = Math.abs(r.slipAngle) / MAX_SLIP_RAD;
-    const cornerDrag = slipRatio * (this.input.handbrake ? 4.2 : 2.1);
+    // 5. Smooth Auto-Throttle Speed (always moves automatically — no gas pedal needed!)
+    const slipRatio = Math.abs(r.driftSlip) / 0.62;
+    const cornerDrag = slipRatio * (driftMode ? 3.2 : 1.4);
     const boostAdd = r.isBoosting ? stats.boostSpeed : 0;
     const desiredSpeed = Math.max(MIN_CRUISE_SPEED, r.targetSpeed + boostAdd - cornerDrag);
     const accelRate = r.speed < desiredSpeed
-      ? (r.isBoosting ? 14.0 : 7.5) * stats.accelBonus
-      : 3.8;
-    r.speed += (desiredSpeed - r.speed) * Math.min(1, accelRate * dt);
+      ? (r.isBoosting ? 9.5 : 3.2) * stats.accelBonus
+      : 2.8;
+    r.speed += (desiredSpeed - r.speed) * (1 - Math.exp(-accelRate * dt));
     r.speed = Math.max(MIN_CRUISE_SPEED, r.speed);
 
-    // Realistic planted lateral velocity (eliminates twitchy left/right over-cutting!)
-    const centrifugalPush = -sample.curvature * r.speed * r.speed * 0.125;
-    const steerLatForce = r.steerSmoothed * (5.6 + r.speed * 0.088) * (0.82 + 0.18 * grip);
-    const slipAssist = Math.sin(r.slipAngle) * r.speed * 0.09;
-    const desiredLatVel = steerLatForce + slipAssist + centrifugalPush;
-
-    const latDamping = (5.4 + 2.6 * grip) * stats.recoveryBonus;
-    r.lateralVel += (desiredLatVel - r.lateralVel) * Math.min(1, latDamping * dt);
+    // 6. True Heading-Matched Road Velocity (graphics & movement match 1-to-1!)
+    //    Forward speed along highway = speed * cos(carHeading)
+    //    Lateral speed across highway = speed * sin(carHeading)
+    //    (At 40 m/s & 17° carve, lateral speed is ~11.7 m/s — smooth, responsive, crosses lane cleanly in ~0.75s!)
+    const forwardSpeed = Math.max(MIN_CRUISE_SPEED * 0.85, r.speed * Math.cos(r.carHeading));
+    r.lateralVel = r.speed * Math.sin(r.carHeading);
     r.lateral += r.lateralVel * dt;
-
-    // Advance forward along spline & spin wheels realistically
-    const forwardSpeed = Math.max(MIN_CRUISE_SPEED * 0.85, r.speed * Math.cos(r.slipAngle * 0.48));
     r.distance += forwardSpeed * dt;
     r.progress = Math.min(1, r.distance / this.track.totalLength);
     r.wheelSpin += (r.speed / 0.34) * dt;
 
-    // Advance Rival Pace Car (Chapter 4)
+    // 7. Advance Rival Pace Car (Chapter 4)
     if (this.level.rivalSpeed > 0 && r.rivalDistance >= 0) {
       const rivalSample = this.track.sampleAt(r.rivalDistance);
-      const rSpeed = this.level.rivalSpeed * (1 - Math.min(0.16, Math.abs(rivalSample.curvature) * 2.8));
+      const rSpeed = (this.level.rivalSpeed + 4.0) * (1 - Math.min(0.14, Math.abs(rivalSample.curvature) * 2.5));
       r.rivalDistance = Math.min(this.track.renderLength - 20, r.rivalDistance + rSpeed * dt);
       const desiredRivalLat = Math.max(
         -maxLateral * 0.6,
         Math.min(maxLateral * 0.6, rivalSample.curvature * 90)
       );
-      r.rivalLateral += (desiredRivalLat - r.rivalLateral) * Math.min(1, 2.8 * dt);
-      const desiredRivalSlip = Math.max(-0.55, Math.min(0.55, rivalSample.curvature * 14));
-      r.rivalSlipAngle += (desiredRivalSlip - r.rivalSlipAngle) * Math.min(1, 3.6 * dt);
+      r.rivalLateral += (desiredRivalLat - r.rivalLateral) * (1 - Math.exp(-2.8 * dt));
+      const desiredRivalSlip = Math.max(-0.50, Math.min(0.50, rivalSample.curvature * 14));
+      r.rivalSlipAngle += (desiredRivalSlip - r.rivalSlipAngle) * (1 - Math.exp(-3.6 * dt));
     }
 
-    // Track Bounds & Guardrail Collision (gentle realistic scrape rebound)
+    // 8. Smooth Guardrail Contact (gentle slide along steel barrier without violent pinball bounce)
     let hitWallThisTick = false;
     if (r.lateral > maxLateral) {
       r.lateral = maxLateral;
-      r.lateralVel = -Math.max(2.6, Math.abs(r.lateralVel) * 0.42);
+      if (r.carHeading > 0) r.carHeading = -Math.min(0.08, r.carHeading * 0.25);
       hitWallThisTick = 'right';
     } else if (r.lateral < -maxLateral) {
       r.lateral = -maxLateral;
-      r.lateralVel = Math.max(2.6, Math.abs(r.lateralVel) * 0.42);
+      if (r.carHeading < 0) r.carHeading = Math.min(0.08, -r.carHeading * 0.25);
       hitWallThisTick = 'left';
     }
 
     if (hitWallThisTick && r.wallScrapeTimer <= 0) {
-      r.wallScrapeTimer = 0.50;
+      r.wallScrapeTimer = 0.55;
       r.wallHits += 1;
-      r.speed = Math.max(MIN_CRUISE_SPEED, r.speed * 0.84);
-      r.slipAngle *= 0.45;
+      r.speed = Math.max(MIN_CRUISE_SPEED, r.speed * 0.88);
+      r.driftSlip *= 0.45;
+      r.slipAngle = r.carHeading + r.driftSlip;
       this._breakCombo(events, 'wall_hit');
       events.push({ type: 'wall_hit', side: hitWallThisTick, wallHits: r.wallHits });
     }
 
-    // Chicane (Tire Barrier) collision checks
+    // 9. Chicane (Tire Barrier) collision checks
     if (Array.isArray(this.level.chicanes)) {
       for (const ch of this.level.chicanes) {
         if (r.chicaneCooldowns.has(ch.id)) continue;
@@ -393,32 +415,32 @@ export class DriftEngine {
         if (Math.abs(r.distance - chDist) < 2.4 && Math.abs(r.lateral - ch.lateralOffset) < 1.85) {
           r.chicaneCooldowns.set(ch.id, CHICANE_COOLDOWN);
           r.wallHits += 1;
-          r.speed = Math.max(MIN_CRUISE_SPEED, r.speed * 0.80);
+          r.speed = Math.max(MIN_CRUISE_SPEED, r.speed * 0.82);
           const pushDir = ch.lateralOffset >= 0 ? -1 : 1;
-          r.lateral = Math.max(-maxLateral, Math.min(maxLateral, r.lateral + pushDir * 1.3));
-          r.lateralVel = pushDir * 5.2;
-          r.slipAngle *= 0.4;
+          r.lateral = Math.max(-maxLateral, Math.min(maxLateral, r.lateral + pushDir * 1.25));
+          r.carHeading = pushDir * 0.14;
+          r.driftSlip *= 0.4;
+          r.slipAngle = r.carHeading + r.driftSlip;
           this._breakCombo(events, 'chicane_hit');
           events.push({ type: 'chicane_hit', id: ch.id, side: ch.side });
         }
       }
     }
 
-    // Drift state & combo scoring
+    // 10. Drift state & combo scoring
     const absSlip = Math.abs(r.slipAngle);
-    const driftingNow = absSlip >= DRIFT_ENTER_RAD && !hitWallThisTick;
+    const driftingNow = (absSlip >= DRIFT_ENTER_RAD || (driftMode && Math.abs(r.driftSlip) >= 0.14)) && !hitWallThisTick;
     r.isDrifting = driftingNow;
 
     if (driftingNow) {
       r.driftDuration += dt;
       r.comboGraceTimer = COMBO_GRACE_SEC;
 
-      // Drifting actively charges Nitro gauge
       if (!r.isBoosting) {
         r.nitro = Math.min(1, r.nitro + (0.14 + (absSlip / MAX_SLIP_RAD) * 0.14) * stats.nitroRecharge * dt);
       }
 
-      const chargeRate = (0.42 + (absSlip / MAX_SLIP_RAD) * 0.70) * dt;
+      const chargeRate = (0.44 + (absSlip / MAX_SLIP_RAD) * 0.72) * dt;
       r.comboCharge += chargeRate;
       if (r.comboCharge >= 1.0 && r.multiplier < MAX_MULTIPLIER) {
         r.comboCharge -= 1.0;
@@ -427,9 +449,9 @@ export class DriftEngine {
         events.push({ type: 'multiplier_up', multiplier: r.multiplier });
       }
 
-      const angleFactor = 0.72 + (absSlip / MAX_SLIP_RAD) * 1.55;
-      const speedFactor = r.speed / 30.0;
-      const pts = 285 * angleFactor * speedFactor * r.multiplier * stats.scoreMultiplier * dt;
+      const angleFactor = 0.75 + (absSlip / MAX_SLIP_RAD) * 1.55;
+      const speedFactor = r.speed / 34.0;
+      const pts = 290 * angleFactor * speedFactor * r.multiplier * stats.scoreMultiplier * dt;
       r.pendingDriftScore += pts;
 
       // Wall-Kiss Bonus
@@ -577,9 +599,8 @@ export class DriftEngine {
     this.save.coins -= cost;
     this.save.upgrades[trackId] = currentTier + 1;
     this._persistSave();
-    // Refresh active targetSpeed immediately if in ready/paused state
     if (this.run) {
-      this.run.targetSpeed = this.level.baseSpeed + this.getUpgradeStats().speedBonus;
+      this.run.targetSpeed = this.level.baseSpeed + 5.5 + this.getUpgradeStats().speedBonus;
     }
     return { ok: true, tier: currentTier + 1, coins: this.save.coins };
   }
@@ -640,6 +661,8 @@ export class DriftEngine {
       lateral: r.lateral,
       speed: r.speed,
       speedKmh: Math.round(r.speed * 3.6),
+      carHeading: r.carHeading,
+      driftSlip: r.driftSlip,
       slipAngle: r.slipAngle,
       slipDeg: Math.round((Math.abs(r.slipAngle) * 180) / Math.PI),
       steerSmoothed: r.steerSmoothed,
@@ -647,6 +670,7 @@ export class DriftEngine {
       nitro: r.nitro,
       isBoosting: r.isBoosting,
       isDrifting: r.isDrifting,
+      driftModeActive: r.driftModeActive,
       totalScore: r.totalScore,
       pendingDriftScore: Math.round(r.pendingDriftScore),
       liveDisplayScore: r.totalScore + Math.round(r.pendingDriftScore),

@@ -46,18 +46,18 @@ export class AudioEngine {
     if (!this.ctx || this.engineRunning) return;
     const now = this.ctx.currentTime;
 
-    // Dual-oscillator JDM boxer/inline-6 engine rumble
+    // Smooth refined JDM inline-6 exhaust purr (warm triangle primary + soft filtered harmonic)
     this.engineOsc1 = this.ctx.createOscillator();
     this.engineOsc2 = this.ctx.createOscillator();
-    this.engineOsc1.type = 'sawtooth';
-    this.engineOsc2.type = 'triangle';
-    this.engineOsc1.frequency.setValueAtTime(68, now);
-    this.engineOsc2.frequency.setValueAtTime(102, now);
+    this.engineOsc1.type = 'triangle';
+    this.engineOsc2.type = 'sine';
+    this.engineOsc1.frequency.setValueAtTime(75, now);
+    this.engineOsc2.frequency.setValueAtTime(150, now);
 
     this.engineFilter = this.ctx.createBiquadFilter();
     this.engineFilter.type = 'lowpass';
-    this.engineFilter.frequency.setValueAtTime(280, now);
-    this.engineFilter.Q.setValueAtTime(2.4, now);
+    this.engineFilter.frequency.setValueAtTime(220, now);
+    this.engineFilter.Q.setValueAtTime(1.1, now);
 
     this.engineGain = this.ctx.createGain();
     this.engineGain.gain.setValueAtTime(0.0001, now);
@@ -119,17 +119,21 @@ export class AudioEngine {
       return;
     }
 
+    // Simulated 6-speed smooth sports transmission RPM curve (eliminates monotonous flat buzz)
     const clampedSpeed = Math.max(0, Math.min(1.8, speedRatio));
-    const boostPitch = isBoosting ? 34 : 0;
-    const baseFreq = 64 + clampedSpeed * 96 + slipRatio * 22 + boostPitch;
-    this.engineOsc1.frequency.setTargetAtTime(baseFreq, now, 0.06);
-    this.engineOsc2.frequency.setTargetAtTime(baseFreq * 1.505, now, 0.06);
+    const gearFloat = clampedSpeed * 4.2;
+    const gearFrac = gearFloat - Math.floor(gearFloat);
+    const rpmNorm = 0.35 + gearFrac * 0.65;
+    const boostPitch = isBoosting ? 28 : 0;
+    const baseFreq = 58 + rpmNorm * 66 + clampedSpeed * 22 + boostPitch;
+    this.engineOsc1.frequency.setTargetAtTime(baseFreq, now, 0.08);
+    this.engineOsc2.frequency.setTargetAtTime(baseFreq * 2.005, now, 0.08);
     this.engineFilter.frequency.setTargetAtTime(
-      260 + clampedSpeed * 560 + slipRatio * 260 + (isBoosting ? 420 : 0),
+      180 + rpmNorm * 240 + (isBoosting ? 240 : 0),
       now,
-      0.06
+      0.08
     );
-    this.engineGain.gain.setTargetAtTime(0.11 + clampedSpeed * 0.06 + (isBoosting ? 0.04 : 0), now, 0.08);
+    this.engineGain.gain.setTargetAtTime(0.065 + rpmNorm * 0.03 + (isBoosting ? 0.025 : 0), now, 0.1);
 
     const screechLevel = isDrifting ? Math.min(0.16, 0.035 + slipRatio * 0.14) : 0.0001;
     const screechPitch = isWet ? 1050 + slipRatio * 340 : 1420 + slipRatio * 480;
