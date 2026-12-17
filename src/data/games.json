@@ -1,5 +1,21 @@
 [
   {
+    "slug": "tactile-pegboard-3d",
+    "title": "Stretch Pegboard 3D",
+    "description": "Drag and stretch glossy rubber bands across a tactile 3D pegboard to match the goal shape before time runs out - 24 levels with stars and coins!",
+    "category": "Puzzle",
+    "thumbnail": "/games/tactile-pegboard-3d/thumb.jpg",
+    "entryUrl": "/games/tactile-pegboard-3d/index.html",
+    "orientation": "portrait",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag a band or corner onto another peg to bend it - match the GOAL shape before time runs out",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "range-master-3d",
     "title": "Range Master 3D",
     "description": "Aim your 3D tactical pistol, shatter glass bottles on shelves, moving rails, and spinning target wheels across 20 rounds!",

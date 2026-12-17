@@ -1,0 +1,2317 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": 1,
+      "grid": 4,
+      "blocked": [],
+      "timeLimit": 56,
+      "parMoves": 1,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            3,
+            9
+          ],
+          "start": [
+            [
+              3,
+              9
+            ]
+          ],
+          "goal": [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              9
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 3,
+          "b": 9,
+          "peg": 4
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "grid": 4,
+      "blocked": [],
+      "timeLimit": 56,
+      "parMoves": 1,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            2,
+            15
+          ],
+          "start": [
+            [
+              2,
+              15
+            ]
+          ],
+          "goal": [
+            [
+              2,
+              11
+            ],
+            [
+              11,
+              15
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 2,
+          "b": 15,
+          "peg": 11
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "grid": 4,
+      "blocked": [],
+      "timeLimit": 62,
+      "parMoves": 2,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            1,
+            9
+          ],
+          "start": [
+            [
+              1,
+              9
+            ]
+          ],
+          "goal": [
+            [
+              1,
+              14
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              3,
+              14
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 1,
+          "b": 9,
+          "peg": 14
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 9,
+          "b": 14,
+          "peg": 3
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "grid": 4,
+      "blocked": [],
+      "timeLimit": 62,
+      "parMoves": 2,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            0,
+            2
+          ],
+          "start": [
+            [
+              0,
+              2
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              14
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              6,
+              14
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 2,
+          "peg": 6
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 6,
+          "peg": 14
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "grid": 4,
+      "blocked": [],
+      "timeLimit": 68,
+      "parMoves": 3,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            10,
+            12
+          ],
+          "start": [
+            [
+              10,
+              12
+            ]
+          ],
+          "goal": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              9
+            ],
+            [
+              3,
+              10
+            ],
+            [
+              9,
+              12
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 10,
+          "b": 12,
+          "peg": 9
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 9,
+          "b": 10,
+          "peg": 2
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 2,
+          "b": 10,
+          "peg": 3
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "grid": 4,
+      "blocked": [],
+      "timeLimit": 68,
+      "parMoves": 3,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            3,
+            8
+          ],
+          "start": [
+            [
+              3,
+              8
+            ]
+          ],
+          "goal": [
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              4,
+              12
+            ],
+            [
+              8,
+              12
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 3,
+          "b": 8,
+          "peg": 4
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 3,
+          "b": 4,
+          "peg": 7
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 4,
+          "b": 8,
+          "peg": 12
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "grid": 5,
+      "blocked": [],
+      "timeLimit": 68,
+      "parMoves": 3,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            9,
+            15
+          ],
+          "start": [
+            [
+              9,
+              15
+            ]
+          ],
+          "goal": [
+            [
+              7,
+              9
+            ],
+            [
+              7,
+              15
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            1,
+            11
+          ],
+          "start": [
+            [
+              1,
+              11
+            ]
+          ],
+          "goal": [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              8
+            ],
+            [
+              8,
+              11
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 9,
+          "b": 15,
+          "peg": 7
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 1,
+          "b": 11,
+          "peg": 3
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 3,
+          "b": 11,
+          "peg": 8
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "grid": 5,
+      "blocked": [],
+      "timeLimit": 68,
+      "parMoves": 3,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            0,
+            19
+          ],
+          "start": [
+            [
+              0,
+              19
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              8
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              7,
+              19
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            3,
+            16
+          ],
+          "start": [
+            [
+              3,
+              16
+            ]
+          ],
+          "goal": [
+            [
+              3,
+              9
+            ],
+            [
+              9,
+              16
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 19,
+          "peg": 7
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 3,
+          "b": 16,
+          "peg": 9
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 7,
+          "peg": 8
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "grid": 5,
+      "blocked": [],
+      "timeLimit": 74,
+      "parMoves": 4,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            4,
+            7
+          ],
+          "start": [
+            [
+              4,
+              7
+            ]
+          ],
+          "goal": [
+            [
+              4,
+              17
+            ],
+            [
+              7,
+              17
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            15,
+            22
+          ],
+          "start": [
+            [
+              15,
+              22
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              9
+            ],
+            [
+              0,
+              22
+            ],
+            [
+              5,
+              9
+            ],
+            [
+              5,
+              15
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 4,
+          "b": 7,
+          "peg": 17
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 15,
+          "b": 22,
+          "peg": 9
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 9,
+          "b": 22,
+          "peg": 0
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 9,
+          "b": 15,
+          "peg": 5
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "grid": 5,
+      "blocked": [],
+      "timeLimit": 74,
+      "parMoves": 4,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            3,
+            5
+          ],
+          "start": [
+            [
+              3,
+              5
+            ]
+          ],
+          "goal": [
+            [
+              3,
+              23
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              12,
+              23
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            2,
+            21
+          ],
+          "start": [
+            [
+              2,
+              21
+            ]
+          ],
+          "goal": [
+            [
+              2,
+              9
+            ],
+            [
+              9,
+              21
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 3,
+          "b": 5,
+          "peg": 12
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 2,
+          "b": 21,
+          "peg": 9
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 5,
+          "b": 12,
+          "peg": 6
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 3,
+          "b": 12,
+          "peg": 23
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "grid": 5,
+      "blocked": [],
+      "timeLimit": 80,
+      "parMoves": 5,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            0,
+            21
+          ],
+          "start": [
+            [
+              0,
+              21
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              7,
+              21
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            6,
+            15
+          ],
+          "start": [
+            [
+              6,
+              15
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              15
+            ],
+            [
+              0,
+              20
+            ],
+            [
+              6,
+              24
+            ],
+            [
+              20,
+              24
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 21,
+          "peg": 1
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 6,
+          "b": 15,
+          "peg": 24
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 1,
+          "b": 21,
+          "peg": 7
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 15,
+          "b": 24,
+          "peg": 20
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 15,
+          "b": 20,
+          "peg": 0
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "grid": 5,
+      "blocked": [],
+      "timeLimit": 80,
+      "parMoves": 5,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            11,
+            20
+          ],
+          "start": [
+            [
+              11,
+              20
+            ]
+          ],
+          "goal": [
+            [
+              4,
+              11
+            ],
+            [
+              4,
+              21
+            ],
+            [
+              20,
+              21
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            6,
+            17
+          ],
+          "start": [
+            [
+              6,
+              17
+            ]
+          ],
+          "goal": [
+            [
+              6,
+              21
+            ],
+            [
+              9,
+              20
+            ],
+            [
+              9,
+              21
+            ],
+            [
+              17,
+              20
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 11,
+          "b": 20,
+          "peg": 4
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 6,
+          "b": 17,
+          "peg": 9
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 9,
+          "b": 17,
+          "peg": 20
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 4,
+          "b": 20,
+          "peg": 21
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 6,
+          "b": 9,
+          "peg": 21
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "grid": 5,
+      "blocked": [
+        9,
+        24
+      ],
+      "timeLimit": 74,
+      "parMoves": 4,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            3,
+            19
+          ],
+          "start": [
+            [
+              3,
+              19
+            ]
+          ],
+          "goal": [
+            [
+              3,
+              19
+            ],
+            [
+              19,
+              23
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            7,
+            14
+          ],
+          "start": [
+            [
+              7,
+              14
+            ]
+          ],
+          "goal": [
+            [
+              4,
+              7
+            ],
+            [
+              4,
+              23
+            ],
+            [
+              14,
+              23
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 3,
+          "b": 19,
+          "peg": 23
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 7,
+          "b": 14,
+          "peg": 23
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 3,
+          "b": 23,
+          "peg": 19
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 7,
+          "b": 23,
+          "peg": 4
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "grid": 5,
+      "blocked": [
+        1,
+        8
+      ],
+      "timeLimit": 74,
+      "parMoves": 4,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            10,
+            21
+          ],
+          "start": [
+            [
+              10,
+              21
+            ]
+          ],
+          "goal": [
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              21
+            ],
+            [
+              4,
+              10
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            6,
+            21
+          ],
+          "start": [
+            [
+              6,
+              21
+            ]
+          ],
+          "goal": [
+            [
+              3,
+              21
+            ],
+            [
+              6,
+              21
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 10,
+          "b": 21,
+          "peg": 4
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 6,
+          "b": 21,
+          "peg": 3
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 3,
+          "b": 6,
+          "peg": 21
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 4,
+          "b": 21,
+          "peg": 2
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "grid": 5,
+      "blocked": [
+        8,
+        15,
+        22
+      ],
+      "timeLimit": 80,
+      "parMoves": 5,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            0,
+            3
+          ],
+          "start": [
+            [
+              0,
+              3
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              13
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              7,
+              13
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            0,
+            2
+          ],
+          "start": [
+            [
+              0,
+              2
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              7
+            ],
+            [
+              2,
+              20
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              5,
+              20
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 3,
+          "peg": 7
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 0,
+          "b": 2,
+          "peg": 5
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 0,
+          "b": 5,
+          "peg": 7
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 7,
+          "peg": 13
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 2,
+          "b": 5,
+          "peg": 20
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "grid": 5,
+      "blocked": [
+        5,
+        7,
+        23
+      ],
+      "timeLimit": 80,
+      "parMoves": 5,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            12,
+            20
+          ],
+          "start": [
+            [
+              12,
+              20
+            ]
+          ],
+          "goal": [
+            [
+              2,
+              9
+            ],
+            [
+              2,
+              17
+            ],
+            [
+              9,
+              12
+            ],
+            [
+              17,
+              20
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            0,
+            2
+          ],
+          "start": [
+            [
+              0,
+              2
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              19
+            ],
+            [
+              2,
+              12
+            ],
+            [
+              12,
+              19
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 12,
+          "b": 20,
+          "peg": 2
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 0,
+          "b": 2,
+          "peg": 12
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 2,
+          "b": 12,
+          "peg": 9
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 2,
+          "b": 20,
+          "peg": 17
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 0,
+          "b": 12,
+          "peg": 19
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "grid": 5,
+      "blocked": [
+        1,
+        2,
+        3,
+        8
+      ],
+      "timeLimit": 86,
+      "parMoves": 6,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            10,
+            20
+          ],
+          "start": [
+            [
+              10,
+              20
+            ]
+          ],
+          "goal": [
+            [
+              5,
+              10
+            ],
+            [
+              5,
+              18
+            ],
+            [
+              13,
+              18
+            ],
+            [
+              13,
+              21
+            ],
+            [
+              20,
+              21
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            6,
+            21
+          ],
+          "start": [
+            [
+              6,
+              21
+            ]
+          ],
+          "goal": [
+            [
+              5,
+              13
+            ],
+            [
+              5,
+              21
+            ],
+            [
+              6,
+              13
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 10,
+          "b": 20,
+          "peg": 18
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 6,
+          "b": 21,
+          "peg": 5
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 18,
+          "b": 20,
+          "peg": 13
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 13,
+          "b": 20,
+          "peg": 21
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 10,
+          "b": 18,
+          "peg": 5
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 5,
+          "b": 6,
+          "peg": 13
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "grid": 5,
+      "blocked": [
+        2,
+        7,
+        13,
+        18
+      ],
+      "timeLimit": 86,
+      "parMoves": 6,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            16,
+            24
+          ],
+          "start": [
+            [
+              16,
+              24
+            ]
+          ],
+          "goal": [
+            [
+              6,
+              17
+            ],
+            [
+              6,
+              24
+            ],
+            [
+              16,
+              23
+            ],
+            [
+              17,
+              23
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            14,
+            15
+          ],
+          "start": [
+            [
+              14,
+              15
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              12
+            ],
+            [
+              0,
+              24
+            ],
+            [
+              12,
+              14
+            ],
+            [
+              15,
+              24
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 16,
+          "b": 24,
+          "peg": 6
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 14,
+          "b": 15,
+          "peg": 12
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 6,
+          "b": 16,
+          "peg": 23
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 12,
+          "b": 15,
+          "peg": 0
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 6,
+          "b": 23,
+          "peg": 17
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 0,
+          "b": 15,
+          "peg": 24
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "grid": 6,
+      "blocked": [
+        16,
+        22,
+        31
+      ],
+      "timeLimit": 80,
+      "parMoves": 5,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            23,
+            30
+          ],
+          "start": [
+            [
+              23,
+              30
+            ]
+          ],
+          "goal": [
+            [
+              13,
+              27
+            ],
+            [
+              13,
+              30
+            ],
+            [
+              23,
+              27
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            19,
+            32
+          ],
+          "start": [
+            [
+              19,
+              32
+            ]
+          ],
+          "goal": [
+            [
+              19,
+              28
+            ],
+            [
+              25,
+              28
+            ],
+            [
+              28,
+              32
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 23,
+          "b": 30,
+          "peg": 27
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 19,
+          "b": 32,
+          "peg": 28
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 27,
+          "b": 30,
+          "peg": 13
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 28,
+          "b": 32,
+          "peg": 25
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 25,
+          "b": 32,
+          "peg": 28
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "grid": 6,
+      "blocked": [
+        7,
+        11,
+        15
+      ],
+      "timeLimit": 86,
+      "parMoves": 6,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            8,
+            26
+          ],
+          "start": [
+            [
+              8,
+              26
+            ]
+          ],
+          "goal": [
+            [
+              8,
+              19
+            ],
+            [
+              19,
+              24
+            ],
+            [
+              24,
+              26
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            28,
+            31
+          ],
+          "start": [
+            [
+              28,
+              31
+            ]
+          ],
+          "goal": [
+            [
+              1,
+              27
+            ],
+            [
+              1,
+              28
+            ],
+            [
+              2,
+              18
+            ],
+            [
+              2,
+              27
+            ],
+            [
+              18,
+              31
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 8,
+          "b": 26,
+          "peg": 24
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 28,
+          "b": 31,
+          "peg": 27
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 27,
+          "b": 28,
+          "peg": 1
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 8,
+          "b": 24,
+          "peg": 19
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 27,
+          "b": 31,
+          "peg": 18
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 18,
+          "b": 27,
+          "peg": 2
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "grid": 6,
+      "blocked": [
+        6,
+        15,
+        19,
+        22
+      ],
+      "timeLimit": 86,
+      "parMoves": 6,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            18,
+            23
+          ],
+          "start": [
+            [
+              18,
+              23
+            ]
+          ],
+          "goal": [
+            [
+              8,
+              17
+            ],
+            [
+              8,
+              18
+            ],
+            [
+              17,
+              27
+            ],
+            [
+              23,
+              27
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            18,
+            29
+          ],
+          "start": [
+            [
+              18,
+              29
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              18
+            ],
+            [
+              0,
+              23
+            ],
+            [
+              7,
+              23
+            ],
+            [
+              7,
+              29
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 18,
+          "b": 23,
+          "peg": 8
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 18,
+          "b": 29,
+          "peg": 0
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 0,
+          "b": 29,
+          "peg": 7
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 8,
+          "b": 23,
+          "peg": 27
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 8,
+          "b": 27,
+          "peg": 17
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 0,
+          "b": 7,
+          "peg": 23
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "grid": 6,
+      "blocked": [
+        5,
+        22,
+        24,
+        35
+      ],
+      "timeLimit": 92,
+      "parMoves": 7,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            7,
+            21
+          ],
+          "start": [
+            [
+              7,
+              21
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              7
+            ],
+            [
+              2,
+              21
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            17,
+            26
+          ],
+          "start": [
+            [
+              17,
+              26
+            ]
+          ],
+          "goal": [
+            [
+              2,
+              23
+            ],
+            [
+              2,
+              26
+            ],
+            [
+              17,
+              23
+            ]
+          ]
+        },
+        {
+          "color": "green",
+          "anchors": [
+            10,
+            18
+          ],
+          "start": [
+            [
+              10,
+              18
+            ]
+          ],
+          "goal": [
+            [
+              3,
+              12
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              10,
+              26
+            ],
+            [
+              12,
+              26
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 7,
+          "b": 21,
+          "peg": 0
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 17,
+          "b": 26,
+          "peg": 23
+        },
+        {
+          "type": "split",
+          "band": 2,
+          "a": 10,
+          "b": 18,
+          "peg": 3
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 23,
+          "b": 26,
+          "peg": 2
+        },
+        {
+          "type": "split",
+          "band": 2,
+          "a": 3,
+          "b": 10,
+          "peg": 12
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 21,
+          "peg": 2
+        },
+        {
+          "type": "split",
+          "band": 2,
+          "a": 10,
+          "b": 12,
+          "peg": 26
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "grid": 6,
+      "blocked": [
+        0,
+        1,
+        15,
+        21,
+        29
+      ],
+      "timeLimit": 92,
+      "parMoves": 7,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            6,
+            10
+          ],
+          "start": [
+            [
+              6,
+              10
+            ]
+          ],
+          "goal": [
+            [
+              6,
+              30
+            ],
+            [
+              10,
+              30
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            13,
+            28
+          ],
+          "start": [
+            [
+              13,
+              28
+            ]
+          ],
+          "goal": [
+            [
+              13,
+              18
+            ],
+            [
+              18,
+              24
+            ],
+            [
+              24,
+              28
+            ]
+          ]
+        },
+        {
+          "color": "green",
+          "anchors": [
+            3,
+            22
+          ],
+          "start": [
+            [
+              3,
+              22
+            ]
+          ],
+          "goal": [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              11
+            ],
+            [
+              11,
+              22
+            ],
+            [
+              11,
+              32
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 6,
+          "b": 10,
+          "peg": 30
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 13,
+          "b": 28,
+          "peg": 18
+        },
+        {
+          "type": "split",
+          "band": 2,
+          "a": 3,
+          "b": 22,
+          "peg": 11
+        },
+        {
+          "type": "split",
+          "band": 2,
+          "a": 3,
+          "b": 11,
+          "peg": 32
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 18,
+          "b": 28,
+          "peg": 24
+        },
+        {
+          "type": "split",
+          "band": 2,
+          "a": 3,
+          "b": 32,
+          "peg": 11
+        },
+        {
+          "type": "split",
+          "band": 2,
+          "a": 3,
+          "b": 11,
+          "peg": 4
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "grid": 6,
+      "blocked": [
+        3,
+        5,
+        9,
+        12,
+        13
+      ],
+      "timeLimit": 95,
+      "parMoves": 8,
+      "bands": [
+        {
+          "color": "coral",
+          "anchors": [
+            0,
+            16
+          ],
+          "start": [
+            [
+              0,
+              16
+            ]
+          ],
+          "goal": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              27
+            ],
+            [
+              2,
+              30
+            ],
+            [
+              27,
+              30
+            ]
+          ]
+        },
+        {
+          "color": "blue",
+          "anchors": [
+            10,
+            29
+          ],
+          "start": [
+            [
+              10,
+              29
+            ]
+          ],
+          "goal": [
+            [
+              1,
+              29
+            ],
+            [
+              1,
+              33
+            ],
+            [
+              10,
+              33
+            ]
+          ]
+        },
+        {
+          "color": "green",
+          "anchors": [
+            16,
+            30
+          ],
+          "start": [
+            [
+              16,
+              30
+            ]
+          ],
+          "goal": [
+            [
+              11,
+              16
+            ],
+            [
+              11,
+              29
+            ],
+            [
+              29,
+              30
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 16,
+          "peg": 27
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 10,
+          "b": 29,
+          "peg": 1
+        },
+        {
+          "type": "split",
+          "band": 2,
+          "a": 16,
+          "b": 30,
+          "peg": 11
+        },
+        {
+          "type": "split",
+          "band": 2,
+          "a": 11,
+          "b": 30,
+          "peg": 29
+        },
+        {
+          "type": "split",
+          "band": 1,
+          "a": 1,
+          "b": 10,
+          "peg": 33
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 27,
+          "peg": 30
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 16,
+          "b": 27,
+          "peg": 1
+        },
+        {
+          "type": "split",
+          "band": 0,
+          "a": 0,
+          "b": 30,
+          "peg": 2
+        }
+      ]
+    }
+  ]
+}
