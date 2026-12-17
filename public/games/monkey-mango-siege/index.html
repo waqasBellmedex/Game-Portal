@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Monkey Mango Siege</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden; background: #38B6C7;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; color: #4A2C1D;
+      user-select: none; -webkit-user-select: none; touch-action: none;
+    }
+    #app { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
+    #stage-wrap { position: absolute; inset: 0; }
+    #game-canvas { display: block; width: 100%; height: 100%; }
+
+    .top-hud {
+      position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none;
+    }
+    .top-hud > * { pointer-events: auto; }
+    .hud-btn, .hud-pill {
+      background: linear-gradient(180deg, #FFF9E6, #FDE68A);
+      border: 3px solid #4A2C1D; border-radius: 999px;
+      padding: 6px 12px; font-weight: 900; font-size: 13px; color: #4A2C1D;
+      box-shadow: 0 3px 0 #4A2C1D; display: inline-flex; align-items: center; gap: 6px;
+      white-space: nowrap; font-family: inherit;
+    }
+    .hud-btn { cursor: pointer; }
+    .hud-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #4A2C1D; }
+    #level-btn { background: linear-gradient(180deg, #60A5FA, #2563EB); color: #FFFFFF; }
+    .hud-center { display: flex; align-items: center; gap: 6px; }
+    #stars-hud { font-size: 15px; letter-spacing: 2px; }
+    #stars-hud .on { color: #F59E0B; }
+    #stars-hud .off { color: #D6C3A5; }
+    .hud-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn { width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 16px; }
+
+    #ammo-banner {
+      position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+      z-index: 10; pointer-events: none;
+      background: rgba(74, 44, 29, 0.88); color: #FEF3C7; border: 2px solid #FBBF24;
+      border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 12px;
+      white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal {
+      position: absolute; inset: 0; z-index: 30; background: rgba(42, 24, 15, 0.55);
+      backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal[hidden] { display: none; }
+    .card {
+      width: 100%; max-width: 340px; background: #FFFBEB; border: 4px solid #4A2C1D;
+      border-radius: 26px; padding: 20px 18px; text-align: center;
+      box-shadow: 0 12px 0 rgba(74, 44, 29, 0.35); display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h2 { margin: 0; font-size: 26px; font-weight: 900; color: #4A2C1D; }
+    .card h2[data-state="win"] { color: #16A34A; }
+    .card h2[data-state="lose"] { color: #DC2626; }
+    .card .sub { font-size: 14px; font-weight: 800; color: #78533B; }
+    .big-stars { font-size: 38px; letter-spacing: 6px; }
+    .big-stars .on { color: #F59E0B; text-shadow: 0 2px 0 #92400E; }
+    .big-stars .off { color: #E2D4BC; }
+    .btn-main {
+      border: 3px solid #4A2C1D; border-radius: 16px; padding: 12px 16px; font-size: 16px; font-weight: 900;
+      font-family: inherit; color: #FFFFFF; cursor: pointer;
+      background: linear-gradient(180deg, #F97316, #DC2626); box-shadow: 0 4px 0 #4A2C1D;
+    }
+    .btn-alt {
+      border: 3px solid #4A2C1D; border-radius: 16px; padding: 10px 14px; font-size: 14px; font-weight: 800;
+      font-family: inherit; color: #4A2C1D; background: #FEF3C7; cursor: pointer;
+    }
+    .levels-head { display: flex; align-items: center; justify-content: space-between; }
+    .levels-head h3 { margin: 0; font-size: 18px; font-weight: 900; color: #4A2C1D; }
+    #levels-close {
+      border: 2px solid #4A2C1D; background: #FEF3C7; border-radius: 10px; padding: 4px 10px;
+      font-weight: 900; cursor: pointer; color: #4A2C1D;
+    }
+    #levels-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-height: 54dvh; overflow-y: auto; }
+    .lvl-btn {
+      border: 2.5px solid #4A2C1D; border-radius: 14px; padding: 8px 2px; background: #FFF;
+      font-weight: 900; font-size: 15px; color: #4A2C1D; cursor: pointer; font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .lvl-btn.active { background: linear-gradient(180deg, #FBBF24, #F59E0B); }
+    .lvl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .lvl-btn small { font-size: 10px; color: #D97706; min-height: 12px; }
+
+    #loading-splash {
+      position: absolute; inset: 0; z-index: 60;
+      background: #F59E0B url('./assets/loading.jpg') center / cover no-repeat;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding: 0 24px max(38px, env(safe-area-inset-bottom)); transition: opacity 340ms ease;
+    }
+    #loading-splash.fade-out { opacity: 0; pointer-events: none; }
+    .splash-bar-wrap {
+      width: 100%; max-width: 260px; height: 12px; border-radius: 999px;
+      background: rgba(74, 44, 29, 0.8); border: 2px solid #FDE047; overflow: hidden;
+    }
+    .splash-bar-fill {
+      height: 100%; width: 25%; border-radius: 999px;
+      background: linear-gradient(90deg, #FDE047, #F97316, #EF4444);
+      animation: splashLoad 1.05s ease-in-out infinite alternate;
+    }
+    .splash-label {
+      margin-top: 8px; font-size: 12px; font-weight: 900; letter-spacing: 0.14em;
+      color: #FFFBEB; text-shadow: 0 2px 6px rgba(74, 44, 29, 0.9);
+    }
+    @keyframes splashLoad { 0% { width: 20%; transform: translateX(0); } 100% { width: 75%; transform: translateX(34%); } }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div id="loading-splash">
+      <div class="splash-bar-wrap"><div class="splash-bar-fill"></div></div>
+      <div class="splash-label">LOADING MANGO FORT...</div>
+    </div>
+
+    <div id="stage-wrap"><canvas id="game-canvas"></canvas></div>
+
+    <header class="top-hud">
+      <button id="level-btn" class="hud-btn" type="button" title="Select Level">LV 1 ▾</button>
+      <div class="hud-center">
+        <div id="score-pill" class="hud-pill">SCORE 0</div>
+        <div id="stars-hud" class="hud-pill"><span class="off">★</span><span class="off">★</span><span class="off">★</span></div>
+      </div>
+      <div class="hud-right">
+        <button id="sound-btn" class="hud-btn icon-btn" type="button" aria-label="Toggle Sound">🔊</button>
+        <button id="restart-btn" class="hud-btn icon-btn" type="button" aria-label="Restart">↻</button>
+      </div>
+    </header>
+
+    <div id="ammo-banner">PULL SLINGSHOT TO AIM • TAP MID-AIR FOR POWER</div>
+
+    <div id="levels-modal" class="modal" hidden>
+      <div class="card">
+        <div class="levels-head"><h3>SELECT LEVEL</h3><button id="levels-close" type="button">✕</button></div>
+        <div id="levels-grid"></div>
+      </div>
+    </div>
+
+    <div id="end-modal" class="modal" hidden>
+      <div class="card">
+        <h2 id="end-title">STAGE CLEAR!</h2>
+        <div id="end-stars" class="big-stars"></div>
+        <div id="end-sub" class="sub"></div>
+        <button id="btn-primary" class="btn-main" type="button">Next Level ▶</button>
+        <button id="btn-secondary" class="btn-alt" type="button">Replay</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

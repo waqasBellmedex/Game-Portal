@@ -1,5 +1,21 @@
 [
   {
+    "slug": "monkey-mango-siege",
+    "title": "Monkey Mango Siege",
+    "description": "Fling Flying Chappals, Bouncy Ladoos, Turbo Samosas & Phataka Bombs to topple cheeky sunglasses monkeys across 20 rooftop forts!",
+    "category": "Arcade",
+    "thumbnail": "/games/monkey-mango-siege/thumb.jpg",
+    "entryUrl": "/games/monkey-mango-siege/index.html",
+    "orientation": "landscape",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag slingshot back to aim • Release to launch • Tap mid-air for special powers!",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "tactile-pegboard-3d",
     "title": "Stretch Pegboard 3D",
     "description": "Drag and stretch glossy rubber bands across a tactile 3D pegboard to match the goal shape before time runs out - 24 levels with stars and coins!",

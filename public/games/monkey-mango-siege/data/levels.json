@@ -1,0 +1,2079 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": 1,
+      "theme": "morning",
+      "name": "First Chappal",
+      "ammo": [
+        "chappal",
+        "chappal",
+        "ladoo"
+      ],
+      "blocks": [
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 805,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 915,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 860,
+          "y": 507,
+          "w": 152,
+          "h": 24
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 860,
+          "y": 472,
+          "w": 44,
+          "h": 46
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 860,
+          "y": 591
+        }
+      ],
+      "starScores": [
+        640,
+        2400,
+        3600
+      ]
+    },
+    {
+      "id": 2,
+      "theme": "morning",
+      "name": "Ladoo Split",
+      "ammo": [
+        "ladoo",
+        "chappal",
+        "ladoo"
+      ],
+      "blocks": [
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 731,
+          "y": 572,
+          "w": 28,
+          "h": 86
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 829,
+          "y": 572,
+          "w": 28,
+          "h": 86
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 780,
+          "y": 517,
+          "w": 140,
+          "h": 24
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 911,
+          "y": 572,
+          "w": 28,
+          "h": 86
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 1009,
+          "y": 572,
+          "w": 28,
+          "h": 86
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 960,
+          "y": 517,
+          "w": 140,
+          "h": 24
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 780,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 960,
+          "y": 591
+        }
+      ],
+      "starScores": [
+        1280,
+        3200,
+        4400
+      ]
+    },
+    {
+      "id": 3,
+      "theme": "morning",
+      "name": "Turbo Samosa",
+      "ammo": [
+        "samosa",
+        "chappal",
+        "ladoo"
+      ],
+      "blocks": [
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 760,
+          "y": 555,
+          "w": 32,
+          "h": 120
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 810,
+          "y": 555,
+          "w": 32,
+          "h": 120
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 875,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 985,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 930,
+          "y": 507,
+          "w": 152,
+          "h": 24
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 930,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 930,
+          "y": 471
+        }
+      ],
+      "starScores": [
+        1280,
+        3200,
+        4400
+      ]
+    },
+    {
+      "id": 4,
+      "theme": "morning",
+      "name": "Mango TNT",
+      "ammo": [
+        "chappal",
+        "ladoo",
+        "samosa",
+        "phataka"
+      ],
+      "blocks": [
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 758,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 862,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 810,
+          "y": 511,
+          "w": 146,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 913,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 1017,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 965,
+          "y": 511,
+          "w": 146,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 965,
+          "y": 582,
+          "w": 66,
+          "h": 66
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 965,
+          "y": 475,
+          "w": 46,
+          "h": 48
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 810,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 965,
+          "y": 427
+        }
+      ],
+      "starScores": [
+        1280,
+        3200,
+        4400
+      ]
+    },
+    {
+      "id": 5,
+      "theme": "morning",
+      "name": "Terrace Boss",
+      "ammo": [
+        "samosa",
+        "phataka",
+        "ladoo",
+        "chappal"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 775,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 905,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 840,
+          "y": 503,
+          "w": 172,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 792,
+          "y": 450,
+          "w": 28,
+          "h": 82
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 888,
+          "y": 450,
+          "w": 28,
+          "h": 82
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 840,
+          "y": 397,
+          "w": 138,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 725,
+          "y": 585,
+          "w": 60,
+          "h": 60
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "boss",
+          "x": 840,
+          "y": 585
+        },
+        {
+          "kind": "scout",
+          "x": 840,
+          "y": 467
+        }
+      ],
+      "starScores": [
+        1600,
+        3600,
+        4800
+      ]
+    },
+    {
+      "id": 6,
+      "theme": "noon",
+      "name": "Clay Archway",
+      "ammo": [
+        "ladoo",
+        "ladoo",
+        "chappal",
+        "samosa"
+      ],
+      "blocks": [
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 714,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 806,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 760,
+          "y": 511,
+          "w": 134,
+          "h": 24
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 854,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 946,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 900,
+          "y": 511,
+          "w": 134,
+          "h": 24
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 994,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 1086,
+          "y": 569,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1040,
+          "y": 511,
+          "w": 134,
+          "h": 24
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 760,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 900,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 1040,
+          "y": 591
+        }
+      ],
+      "starScores": [
+        1920,
+        4000,
+        5200
+      ]
+    },
+    {
+      "id": 7,
+      "theme": "noon",
+      "name": "Twin Towers",
+      "ammo": [
+        "samosa",
+        "phataka",
+        "ladoo",
+        "chappal"
+      ],
+      "blocks": [
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 741,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 839,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 790,
+          "y": 507,
+          "w": 140,
+          "h": 24
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 752,
+          "y": 457,
+          "w": 28,
+          "h": 76
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 828,
+          "y": 457,
+          "w": 28,
+          "h": 76
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 790,
+          "y": 407,
+          "w": 118,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 941,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 1039,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 990,
+          "y": 507,
+          "w": 140,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 952,
+          "y": 457,
+          "w": 28,
+          "h": 76
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1028,
+          "y": 457,
+          "w": 28,
+          "h": 76
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 990,
+          "y": 407,
+          "w": 118,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 890,
+          "y": 584,
+          "w": 62,
+          "h": 62
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 790,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 990,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 990,
+          "y": 471
+        }
+      ],
+      "starScores": [
+        1920,
+        4000,
+        5200
+      ]
+    },
+    {
+      "id": 8,
+      "theme": "noon",
+      "name": "Pot Pyramid",
+      "ammo": [
+        "ladoo",
+        "chappal",
+        "phataka",
+        "samosa"
+      ],
+      "blocks": [
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 760,
+          "y": 588,
+          "w": 52,
+          "h": 54
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 840,
+          "y": 588,
+          "w": 52,
+          "h": 54
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 920,
+          "y": 588,
+          "w": 52,
+          "h": 54
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 1000,
+          "y": 588,
+          "w": 52,
+          "h": 54
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 880,
+          "y": 550,
+          "w": 300,
+          "h": 22
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 820,
+          "y": 495,
+          "w": 28,
+          "h": 88
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 940,
+          "y": 495,
+          "w": 28,
+          "h": 88
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 880,
+          "y": 439,
+          "w": 162,
+          "h": 24
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "boss",
+          "x": 880,
+          "y": 509
+        },
+        {
+          "kind": "scout",
+          "x": 775,
+          "y": 515
+        },
+        {
+          "kind": "scout",
+          "x": 985,
+          "y": 515
+        }
+      ],
+      "starScores": [
+        2240,
+        4400,
+        5600
+      ]
+    },
+    {
+      "id": 9,
+      "theme": "noon",
+      "name": "Stone Wall",
+      "ammo": [
+        "phataka",
+        "samosa",
+        "chappal",
+        "ladoo"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 730,
+          "y": 552,
+          "w": 38,
+          "h": 126
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 730,
+          "y": 441,
+          "w": 38,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 813,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 927,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 870,
+          "y": 507,
+          "w": 156,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 968,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1072,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1020,
+          "y": 507,
+          "w": 146,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 870,
+          "y": 466,
+          "w": 58,
+          "h": 58
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 870,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 1020,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 1020,
+          "y": 471
+        }
+      ],
+      "starScores": [
+        1920,
+        4000,
+        5200
+      ]
+    },
+    {
+      "id": 10,
+      "theme": "noon",
+      "name": "Bazaar King",
+      "ammo": [
+        "samosa",
+        "ladoo",
+        "phataka",
+        "chappal",
+        "phataka"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 722,
+          "y": 568,
+          "w": 28,
+          "h": 94
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 818,
+          "y": 568,
+          "w": 28,
+          "h": 94
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 770,
+          "y": 509,
+          "w": 138,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 857,
+          "y": 563,
+          "w": 28,
+          "h": 104
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 973,
+          "y": 563,
+          "w": 28,
+          "h": 104
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 915,
+          "y": 499,
+          "w": 158,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1012,
+          "y": 568,
+          "w": 28,
+          "h": 94
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1108,
+          "y": 568,
+          "w": 28,
+          "h": 94
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1060,
+          "y": 509,
+          "w": 138,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 915,
+          "y": 456,
+          "w": 62,
+          "h": 62
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 770,
+          "y": 591
+        },
+        {
+          "kind": "boss",
+          "x": 915,
+          "y": 585
+        },
+        {
+          "kind": "scout",
+          "x": 1060,
+          "y": 591
+        }
+      ],
+      "starScores": [
+        2240,
+        4400,
+        5600
+      ]
+    },
+    {
+      "id": 11,
+      "theme": "sunset",
+      "name": "High Perch",
+      "ammo": [
+        "ladoo",
+        "samosa",
+        "phataka",
+        "chappal"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 817,
+          "y": 564,
+          "w": 28,
+          "h": 102
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 943,
+          "y": 564,
+          "w": 28,
+          "h": 102
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 880,
+          "y": 501,
+          "w": 168,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 826,
+          "y": 443,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 934,
+          "y": 443,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 880,
+          "y": 385,
+          "w": 150,
+          "h": 24
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 838,
+          "y": 334,
+          "w": 28,
+          "h": 78
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 922,
+          "y": 334,
+          "w": 28,
+          "h": 78
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 880,
+          "y": 283,
+          "w": 126,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 880,
+          "y": 584,
+          "w": 62,
+          "h": 62
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 880,
+          "y": 465
+        },
+        {
+          "kind": "scout",
+          "x": 880,
+          "y": 349
+        },
+        {
+          "kind": "scout",
+          "x": 1040,
+          "y": 591
+        }
+      ],
+      "starScores": [
+        1920,
+        4000,
+        5200
+      ]
+    },
+    {
+      "id": 12,
+      "theme": "sunset",
+      "name": "Domino Crates",
+      "ammo": [
+        "samosa",
+        "chappal",
+        "ladoo",
+        "phataka"
+      ],
+      "blocks": [
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 720,
+          "y": 545,
+          "w": 30,
+          "h": 140
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 810,
+          "y": 545,
+          "w": 30,
+          "h": 140
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 900,
+          "y": 545,
+          "w": 30,
+          "h": 140
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 990,
+          "y": 545,
+          "w": 30,
+          "h": 140
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 1070,
+          "y": 583,
+          "w": 64,
+          "h": 64
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 765,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 855,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 945,
+          "y": 591
+        },
+        {
+          "kind": "boss",
+          "x": 1070,
+          "y": 521
+        }
+      ],
+      "starScores": [
+        2880,
+        5200,
+        6400
+      ]
+    },
+    {
+      "id": 13,
+      "theme": "sunset",
+      "name": "Split Bunker",
+      "ammo": [
+        "ladoo",
+        "phataka",
+        "samosa",
+        "chappal",
+        "ladoo"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 723,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 827,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 775,
+          "y": 507,
+          "w": 146,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 963,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 1067,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 1015,
+          "y": 507,
+          "w": 146,
+          "h": 24
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 895,
+          "y": 587,
+          "w": 54,
+          "h": 56
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 895,
+          "y": 530,
+          "w": 58,
+          "h": 58
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 775,
+          "y": 591
+        },
+        {
+          "kind": "boss",
+          "x": 1015,
+          "y": 585
+        },
+        {
+          "kind": "scout",
+          "x": 775,
+          "y": 471
+        }
+      ],
+      "starScores": [
+        2240,
+        4400,
+        5600
+      ]
+    },
+    {
+      "id": 14,
+      "theme": "sunset",
+      "name": "Minaret Bridge",
+      "ammo": [
+        "phataka",
+        "samosa",
+        "ladoo",
+        "chappal",
+        "samosa"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 723,
+          "y": 560,
+          "w": 28,
+          "h": 110
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 817,
+          "y": 560,
+          "w": 28,
+          "h": 110
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 770,
+          "y": 493,
+          "w": 136,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 963,
+          "y": 560,
+          "w": 28,
+          "h": 110
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 1057,
+          "y": 560,
+          "w": 28,
+          "h": 110
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1010,
+          "y": 493,
+          "w": 136,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 890,
+          "y": 469,
+          "w": 170,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 890,
+          "y": 428,
+          "w": 58,
+          "h": 58
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 770,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 1010,
+          "y": 591
+        },
+        {
+          "kind": "boss",
+          "x": 890,
+          "y": 585
+        }
+      ],
+      "starScores": [
+        2240,
+        4400,
+        5600
+      ]
+    },
+    {
+      "id": 15,
+      "theme": "sunset",
+      "name": "Sunset Citadel",
+      "ammo": [
+        "samosa",
+        "phataka",
+        "ladoo",
+        "phataka",
+        "chappal"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 730,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 830,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 780,
+          "y": 507,
+          "w": 142,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 872,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 988,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 930,
+          "y": 507,
+          "w": 158,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 884,
+          "y": 453,
+          "w": 28,
+          "h": 84
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 976,
+          "y": 453,
+          "w": 28,
+          "h": 84
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 930,
+          "y": 399,
+          "w": 134,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 1065,
+          "y": 584,
+          "w": 62,
+          "h": 62
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 780,
+          "y": 470,
+          "w": 48,
+          "h": 50
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 780,
+          "y": 591
+        },
+        {
+          "kind": "boss",
+          "x": 930,
+          "y": 585
+        },
+        {
+          "kind": "scout",
+          "x": 930,
+          "y": 471
+        },
+        {
+          "kind": "scout",
+          "x": 1065,
+          "y": 529
+        }
+      ],
+      "starScores": [
+        2880,
+        5200,
+        6400
+      ]
+    },
+    {
+      "id": 16,
+      "theme": "dusk",
+      "name": "Courtyard Gate",
+      "ammo": [
+        "samosa",
+        "ladoo",
+        "phataka",
+        "chappal",
+        "samosa"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 710,
+          "y": 550,
+          "w": 36,
+          "h": 130
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 765,
+          "y": 586,
+          "w": 58,
+          "h": 58
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 827,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 943,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 885,
+          "y": 503,
+          "w": 158,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 992,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1088,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1040,
+          "y": 503,
+          "w": 138,
+          "h": 24
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "boss",
+          "x": 885,
+          "y": 585
+        },
+        {
+          "kind": "scout",
+          "x": 1040,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 885,
+          "y": 467
+        }
+      ],
+      "starScores": [
+        2240,
+        4400,
+        5600
+      ]
+    },
+    {
+      "id": 17,
+      "theme": "dusk",
+      "name": "Triple Vault",
+      "ammo": [
+        "phataka",
+        "ladoo",
+        "samosa",
+        "phataka",
+        "chappal"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 705,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 795,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 750,
+          "y": 507,
+          "w": 132,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 847,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 943,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 895,
+          "y": 507,
+          "w": 138,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 995,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 1085,
+          "y": 567,
+          "w": 28,
+          "h": 96
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1040,
+          "y": 507,
+          "w": 132,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 895,
+          "y": 465,
+          "w": 60,
+          "h": 60
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 750,
+          "y": 591
+        },
+        {
+          "kind": "boss",
+          "x": 895,
+          "y": 585
+        },
+        {
+          "kind": "scout",
+          "x": 1040,
+          "y": 591
+        },
+        {
+          "kind": "scout",
+          "x": 1040,
+          "y": 471
+        }
+      ],
+      "starScores": [
+        2880,
+        5200,
+        6400
+      ]
+    },
+    {
+      "id": 18,
+      "theme": "dusk",
+      "name": "Sky Fortress",
+      "ammo": [
+        "samosa",
+        "phataka",
+        "ladoo",
+        "samosa",
+        "phataka"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 792,
+          "y": 563,
+          "w": 28,
+          "h": 104
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 928,
+          "y": 563,
+          "w": 28,
+          "h": 104
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 860,
+          "y": 499,
+          "w": 178,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 805,
+          "y": 441,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 915,
+          "y": 441,
+          "w": 28,
+          "h": 92
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 860,
+          "y": 383,
+          "w": 152,
+          "h": 24
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 818,
+          "y": 332,
+          "w": 28,
+          "h": 78
+        },
+        {
+          "material": "clay",
+          "shape": "pot",
+          "x": 902,
+          "y": 332,
+          "w": 28,
+          "h": 78
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 860,
+          "y": 281,
+          "w": 126,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 740,
+          "y": 585,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 980,
+          "y": 585,
+          "w": 60,
+          "h": 60
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "boss",
+          "x": 860,
+          "y": 585
+        },
+        {
+          "kind": "scout",
+          "x": 860,
+          "y": 463
+        },
+        {
+          "kind": "scout",
+          "x": 860,
+          "y": 347
+        }
+      ],
+      "starScores": [
+        2240,
+        4400,
+        5600
+      ]
+    },
+    {
+      "id": 19,
+      "theme": "dusk",
+      "name": "Double Boss Keep",
+      "ammo": [
+        "phataka",
+        "samosa",
+        "ladoo",
+        "phataka",
+        "samosa",
+        "chappal"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 730,
+          "y": 564,
+          "w": 28,
+          "h": 102
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 840,
+          "y": 564,
+          "w": 28,
+          "h": 102
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 785,
+          "y": 501,
+          "w": 152,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 940,
+          "y": 564,
+          "w": 28,
+          "h": 102
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 1050,
+          "y": 564,
+          "w": 28,
+          "h": 102
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 995,
+          "y": 501,
+          "w": 152,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 890,
+          "y": 583,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 890,
+          "y": 478,
+          "w": 170,
+          "h": 22
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "boss",
+          "x": 785,
+          "y": 585
+        },
+        {
+          "kind": "boss",
+          "x": 995,
+          "y": 585
+        },
+        {
+          "kind": "scout",
+          "x": 890,
+          "y": 443
+        }
+      ],
+      "starScores": [
+        2560,
+        4800,
+        6000
+      ]
+    },
+    {
+      "id": 20,
+      "theme": "dusk",
+      "name": "Royal Mango Throne",
+      "ammo": [
+        "phataka",
+        "samosa",
+        "ladoo",
+        "phataka",
+        "samosa",
+        "chappal"
+      ],
+      "blocks": [
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 703,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 797,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 750,
+          "y": 503,
+          "w": 136,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 842,
+          "y": 561,
+          "w": 28,
+          "h": 108
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 968,
+          "y": 561,
+          "w": 28,
+          "h": 108
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 905,
+          "y": 495,
+          "w": 168,
+          "h": 24
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 857,
+          "y": 440,
+          "w": 28,
+          "h": 86
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 953,
+          "y": 440,
+          "w": 28,
+          "h": 86
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 905,
+          "y": 385,
+          "w": 138,
+          "h": 24
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 1013,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "stone",
+          "shape": "box",
+          "x": 1107,
+          "y": 565,
+          "w": 28,
+          "h": 100
+        },
+        {
+          "material": "wood",
+          "shape": "box",
+          "x": 1060,
+          "y": 503,
+          "w": 136,
+          "h": 24
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 750,
+          "y": 462,
+          "w": 58,
+          "h": 58
+        },
+        {
+          "material": "tnt",
+          "shape": "box",
+          "x": 1060,
+          "y": 462,
+          "w": 58,
+          "h": 58
+        }
+      ],
+      "monkeys": [
+        {
+          "kind": "scout",
+          "x": 750,
+          "y": 591
+        },
+        {
+          "kind": "boss",
+          "x": 905,
+          "y": 585
+        },
+        {
+          "kind": "boss",
+          "x": 905,
+          "y": 453
+        },
+        {
+          "kind": "scout",
+          "x": 1060,
+          "y": 591
+        }
+      ],
+      "starScores": [
+        3200,
+        5600,
+        6800
+      ]
+    }
+  ]
+}
