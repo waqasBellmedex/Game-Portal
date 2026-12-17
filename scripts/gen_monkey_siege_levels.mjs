@@ -16,19 +16,21 @@ const box = (material, x, baseY, w, h, shape) => ({
 const monkey = (x, baseY, kind = 'scout') => ({
   kind,
   x,
-  y: baseY - (kind === 'boss' ? 30 : 24),
+  y: baseY - (kind === 'boss' ? 42 : 34),
 });
 
-// Helper to build a clean 2-pillar + roof bay
+// Helper to build a clean 2-pillar + roof bay sized for larger cartoon monkeys
 function bay(cx, baseY, span, pillarH, pillarMat, roofMat, inner = null) {
-  const pw = 28;
-  const rh = 24;
+  const pw = 32;
+  const rh = 26;
+  const effSpan = Math.max(span, inner === 'boss' ? 128 : 112);
+  const effH = Math.max(pillarH, inner === 'boss' ? 114 : 102);
   const blocks = [
-    box(pillarMat, cx - span / 2, baseY, pw, pillarH),
-    box(pillarMat, cx + span / 2, baseY, pw, pillarH),
-    box(roofMat, cx, baseY - pillarH, span + pw + 14, rh),
+    box(pillarMat, cx - effSpan / 2, baseY, pw, effH),
+    box(pillarMat, cx + effSpan / 2, baseY, pw, effH),
+    box(roofMat, cx, baseY - effH, effSpan + pw + 16, rh),
   ];
-  const topY = baseY - pillarH - rh;
+  const topY = baseY - effH - rh;
   const monkeys = inner ? [monkey(cx, baseY, inner)] : [];
   return { blocks, monkeys, topY };
 }

@@ -82,6 +82,12 @@ export class SiegeRenderer {
     this.rings = [];
     this.shake = 0;
     this.camX = 0;
+    this.userZoom = 1.12;
+    this.targetZoom = 1.12;
+    this.manualPanX = null;
+    this.panPid = null;
+    this.panLastX = 0;
+    this.baseScale = 1;
     this.viewScale = 1;
     this.viewOffX = 0;
     this.viewOffY = 0;
@@ -105,12 +111,35 @@ export class SiegeRenderer {
     this.cssH = h;
     this.dpr = dpr;
 
-    // Fit full 1280x720 world cleanly on both desktop and portrait mobile so slingshot + fort are always visible
+    // Base scale fits 1280x720; userZoom scales up/down smoothly around the action
     const fitW = w / WORLD_W;
     const fitH = h / WORLD_H;
-    this.viewScale = Math.min(fitW, fitH);
-    this.viewOffX = (w - WORLD_W * this.viewScale) * 0.5;
-    this.viewOffY = w < h * 0.85 ? (h - WORLD_H * this.viewScale) * 0.58 : (h - WORLD_H * this.viewScale) * 0.52;
+    this.baseScale = Math.min(fitW, fitH);
+    this._applyZoomLayout();
+  }
+
+  _applyZoomLayout() {
+    this.viewScale = this.baseScale * this.userZoom;
+    const visW = this.cssW / this.viewScale;
+    const maxCam = Math.max(0, WORLD_W - visW);
+    if (maxCam <= 2) {
+      this.camX = 0;
+      this.viewOffX = (this.cssW - WORLD_W * this.viewScale) * 0.5;
+    } else {
+      this.camX = Math.max(0, Math.min(maxCam, this.camX));
+      this.viewOffX = 0;
+    }
+    const groundTargetY = this.cssH * (this.cssW < this.cssH * 0.85 ? 0.68 : 0.86);
+    this.viewOffY = groundTargetY - GROUND_Y * this.viewScale;
+  }
+
+  zoomBy(delta) {
+    this.targetZoom = Math.max(0.8, Math.min(1.85, +(this.targetZoom + delta).toFixed(2)));
+  }
+
+  resetZoom() {
+    this.targetZoom = 1.12;
+    this.manualPanX = null;
   }
 
   _clientToWorld(e) {
@@ -136,10 +165,20 @@ export class SiegeRenderer {
       }
 
       // Grab near slingshot pouch to pull
-      if (this.engine.loadedAmmo && Math.hypot(pt.x - SLING_X, pt.y - SLING_Y) < 150) {
+      if (this.engine.loadedAmmo && Math.hypot(pt.x - SLING_X, pt.y - SLING_Y) < 155) {
         this.activePid = e.pointerId;
+        this.manualPanX = null;
         this.engine.beginPull(pt.x, pt.y);
         this.hooks.audio.playStretch();
+        try {
+          this.canvas.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+      } else {
+        // Drag sky to pan camera horizontally when zoomed in
+        this.panPid = e.pointerId;
+        this.panLastX = e.clientX;
         try {
           this.canvas.setPointerCapture(e.pointerId);
         } catch {
@@ -149,12 +188,26 @@ export class SiegeRenderer {
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== this.activePid) return;
-      const pt = this._clientToWorld(e);
-      this.engine.updatePull(pt.x, pt.y);
+      if (e.pointerId === this.activePid) {
+        const pt = this._clientToWorld(e);
+        this.engine.updatePull(pt.x, pt.y);
+      } else if (e.pointerId === this.panPid) {
+        const dx = e.clientX - this.panLastX;
+        this.panLastX = e.clientX;
+        const visW = this.cssW / this.viewScale;
+        const maxCam = Math.max(0, WORLD_W - visW);
+        if (maxCam > 2) {
+          this.camX = Math.max(0, Math.min(maxCam, this.camX - dx / this.viewScale));
+          this.manualPanX = this.camX;
+        }
+      }
     });
 
     const onRelease = (e, cancel) => {
+      if (e.pointerId === this.panPid) {
+        this.panPid = null;
+        return;
+      }
       if (e.pointerId !== this.activePid) return;
       this.activePid = null;
       if (cancel) this.engine.cancelPull();
@@ -166,8 +219,17 @@ export class SiegeRenderer {
 
     this.canvas.addEventListener('pointerup', (e) => onRelease(e, false));
     this.canvas.addEventListener('pointercancel', (e) => onRelease(e, true));
+    this.canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        this.zoomBy(e.deltaY < 0 ? 0.15 : -0.15);
+      },
+      { passive: false }
+    );
     window.addEventListener('blur', () => {
       this.activePid = null;
+      this.panPid = null;
       this.engine.cancelPull();
     });
     window.addEventListener('resize', () => this.resize());
@@ -175,6 +237,7 @@ export class SiegeRenderer {
 
   resetCamera() {
     this.camX = 0;
+    this.manualPanX = null;
     this.particles = [];
     this.popups = [];
     this.rings = [];
@@ -264,24 +327,29 @@ export class SiegeRenderer {
       this._handleEvents();
     }
 
-    // Smooth camera pan on portrait mobile
+    // Smooth zoom & camera pan
+    if (Math.abs(this.targetZoom - this.userZoom) > 0.002) {
+      this.userZoom += (this.targetZoom - this.userZoom) * Math.min(1, dt * 9);
+    } else {
+      this.userZoom = this.targetZoom;
+    }
+    this._applyZoomLayout();
+
     const visibleWorldW = this.cssW / this.viewScale;
     const maxCamX = Math.max(0, WORLD_W - visibleWorldW);
-    let targetCamX = 0;
-    if (maxCamX > 5) {
+    if (maxCamX > 5 && this.panPid === null) {
+      let targetCamX = this.manualPanX !== null ? this.manualPanX : maxCamX * 0.22;
       if (this.engine.projectiles.length > 0) {
         const lead = this.engine.projectiles.find((p) => p.alive);
-        if (lead) targetCamX = Math.max(0, Math.min(maxCamX, lead.x - visibleWorldW * 0.42));
+        if (lead) {
+          this.manualPanX = null;
+          targetCamX = Math.max(0, Math.min(maxCamX, lead.x - visibleWorldW * 0.42));
+        }
       } else if (this.engine.pull) {
+        this.manualPanX = null;
         targetCamX = 0;
-      } else {
-        targetCamX = maxCamX * 0.32; // balanced view of slingshot + fort
       }
       this.camX += (targetCamX - this.camX) * Math.min(1, dt * 5.5);
-      this.viewOffX = 0;
-    } else {
-      this.camX = 0;
-      this.viewOffX = (this.cssW - WORLD_W * this.viewScale) * 0.5;
     }
 
     this.shake = Math.max(0, this.shake - dt);
@@ -767,8 +835,8 @@ export class SiegeRenderer {
 
     // Loaded projectile in pouch
     if (this.engine.loadedAmmo) {
-      const st = { chappal: 24, ladoo: 21, samosa: 23, phataka: 24 };
-      this._drawAmmoSprite(ctx, this.engine.loadedAmmo, px, py, st[this.engine.loadedAmmo] || 22, 0);
+      const st = { chappal: 32, ladoo: 28, samosa: 30, phataka: 31 };
+      this._drawAmmoSprite(ctx, this.engine.loadedAmmo, px, py, st[this.engine.loadedAmmo] || 28, 0);
     }
 
     // Front wooden fork
@@ -798,9 +866,9 @@ export class SiegeRenderer {
 
     // Waiting ammo queue lined up on the rooftop
     this.engine.ammoQueue.forEach((kind, idx) => {
-      const qx = SLING_X - 72 - idx * 48;
+      const qx = SLING_X - 78 - idx * 54;
       const bounce = Math.abs(Math.sin(this.time * 3 + idx * 1.4)) * 5;
-      this._drawAmmoSprite(ctx, kind, Math.max(34, qx), GROUND_Y - 22 - bounce, 18, 0);
+      this._drawAmmoSprite(ctx, kind, Math.max(34, qx), GROUND_Y - 26 - bounce, 23, 0);
     });
   }
 

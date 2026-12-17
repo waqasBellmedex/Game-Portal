@@ -17,10 +17,10 @@ export const MATERIAL_STATS = {
 };
 
 export const AMMO_STATS = {
-  chappal: { r: 24, mass: 2.3, dmg: 1.45, name: 'Flying Chappal', power: 'Heavy Smasher' },
-  ladoo: { r: 21, mass: 1.4, dmg: 1.0, name: 'Bouncy Ladoo', power: 'Tap: 3x Split' },
-  samosa: { r: 23, mass: 1.75, dmg: 1.35, name: 'Turbo Samosa', power: 'Tap: Rocket Dash' },
-  phataka: { r: 24, mass: 2.1, dmg: 1.25, name: 'Phataka Bomb', power: 'Tap: Blast!' },
+  chappal: { r: 32, mass: 2.3, dmg: 1.45, name: 'Flying Chappal', power: 'Heavy Smasher' },
+  ladoo: { r: 28, mass: 1.4, dmg: 1.0, name: 'Bouncy Ladoo', power: 'Tap: 3x Split' },
+  samosa: { r: 30, mass: 1.75, dmg: 1.35, name: 'Turbo Samosa', power: 'Tap: Rocket Dash' },
+  phataka: { r: 31, mass: 2.1, dmg: 1.25, name: 'Phataka Bomb', power: 'Tap: Blast!' },
 };
 
 /**
@@ -187,7 +187,7 @@ export class SiegeEngine {
       kind: m.kind || 'scout',
       x: m.x,
       y: m.y,
-      r: m.kind === 'boss' ? 30 : 24,
+      r: m.kind === 'boss' ? 42 : 34,
       vx: 0,
       vy: 0,
       hp: m.kind === 'boss' ? 85 : 36,
@@ -269,7 +269,7 @@ export class SiegeEngine {
         this.projectiles.push({
           ...main,
           id: this.nextId++,
-          r: 17,
+          r: 23,
           mass: 1.05,
           vx: Math.cos(baseAngle + da) * speed * 1.04,
           vy: Math.sin(baseAngle + da) * speed * 1.04,

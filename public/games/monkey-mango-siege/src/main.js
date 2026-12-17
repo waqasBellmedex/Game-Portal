@@ -50,6 +50,8 @@ async function boot() {
     starsHud: $('stars-hud'),
     soundBtn: $('sound-btn'),
     restartBtn: $('restart-btn'),
+    zoomInBtn: $('zoom-in-btn'),
+    zoomOutBtn: $('zoom-out-btn'),
     ammoBanner: $('ammo-banner'),
     levelsModal: $('levels-modal'),
     levelsGrid: $('levels-grid'),
@@ -168,6 +170,8 @@ async function boot() {
     renderer.paused = false;
   });
   els.restartBtn.addEventListener('click', () => loadLevel(engine.level.id));
+  els.zoomInBtn.addEventListener('click', () => renderer.zoomBy(0.22));
+  els.zoomOutBtn.addEventListener('click', () => renderer.zoomBy(-0.22));
   els.soundBtn.addEventListener('click', () => {
     engine.muted = !engine.muted;
     audio.muted = engine.muted;
