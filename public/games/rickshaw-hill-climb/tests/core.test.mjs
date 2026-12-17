@@ -92,6 +92,18 @@ test('Crossing 1,000m finish banner awards stars and unlocks next track', () => 
   assert.ok(e.unlockedTracks.includes('karakoram_pass'));
 });
 
+test('Pressing BRAKE recovers a backward-tilted rickshaw back onto the road without flipping', () => {
+  const e = new RickshawEngine(tracks);
+  e.car.x = 950;
+  e.car.y = e.terrainY(950) - 52;
+  e.car.angle = -0.85; // nose tilted way up backward
+  e.car.vAngle = -1.2;
+  e.setInput(false, true);
+  for (let i = 0; i < 35; i++) e.step(0.05);
+  assert.equal(e.status, 'playing', 'Brake recovery must prevent roof flip');
+  assert.ok(e.car.angle > -0.45, `Expected nose to come back down, got angle=${e.car.angle}`);
+});
+
 test('EC-7: Corrupt save falls back safely', () => {
   const s = sanitizeSave({ coins: -10, upgrades: { engine: 99, tires: -2 }, unlockedTracks: ['bad'], muted: 'no' }, tracks);
   assert.equal(s.coins, 120);

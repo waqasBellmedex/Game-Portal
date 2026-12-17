@@ -419,7 +419,7 @@ export class RickshawEngine {
     const accelPower = (470 + (u.engine - 1) * 44) * tr.grip * (1 + (u.tires - 1) * 0.045);
     const maxSpeed = 480 + (u.engine - 1) * 42;
     const brakePower = 420 + (u.brakes - 1) * 45;
-    const airTorque = 4.6 + (u.brakes - 1) * 0.42;
+    const airTorque = 6.2 + (u.brakes - 1) * 0.55;
     const suspStiff = 28 + (u.suspension - 1) * 2.2;
     const suspDamp = 6.2 + (u.suspension - 1) * 0.55;
     const fuelDrainRate = 4.8 / (1 + (u.fuel - 1) * 0.14);
@@ -458,39 +458,47 @@ export class RickshawEngine {
     c.rearComp = Math.max(0, Math.min(18, rearPen));
     c.frontComp = Math.max(0, Math.min(18, frontPen));
 
-    // Spring-damper ground contact
+    // Spring-damper ground contact (rear push rotates clockwise/+angle nose-down; front push rotates -angle nose-up)
     if (c.rearOnGround) {
       c.vy -= (rearPen * suspStiff + Math.max(0, c.vy) * suspDamp * 0.15) * dt;
-      c.vAngle -= rearPen * 0.14 * dt;
+      c.vAngle += rearPen * 0.16 * dt;
     }
     if (c.frontOnGround) {
       c.vy -= (frontPen * suspStiff + Math.max(0, c.vy) * suspDamp * 0.15) * dt;
-      c.vAngle += frontPen * 0.14 * dt;
+      c.vAngle -= frontPen * 0.16 * dt;
     }
 
     const onGround = c.rearOnGround || c.frontOnGround;
     if (onGround) {
       const slope = this.terrainSlope(c.x);
       const slopeAngle = Math.atan(slope);
-      // Gentle alignment torque when both wheels touch
+      const diff = Math.atan2(Math.sin(slopeAngle - c.angle), Math.cos(slopeAngle - c.angle));
+
       if (c.rearOnGround && c.frontOnGround) {
-        const diff = Math.atan2(Math.sin(slopeAngle - c.angle), Math.cos(slopeAngle - c.angle));
-        c.vAngle += diff * 14 * dt;
-        c.vAngle *= 0.92;
+        c.vAngle += diff * 16 * dt;
+        c.vAngle *= 0.9;
+      } else {
+        // Natural front-weight gravity pulls single-wheel tilt gently back toward the road slope
+        c.vAngle += diff * 5.2 * dt;
+        c.vAngle *= 0.96;
       }
 
       // Apply throttle / brake along slope (EC-1: brake wins if both pressed)
       if (brakeActive) {
         c.vx -= brakePower * dt;
         if (c.vx < -210) c.vx = -210;
-        if (!c.rearOnGround || !c.frontOnGround) c.vAngle += 1.6 * dt;
+        // Strong recovery: BRAKE immediately brings a lifted front wheel back down onto the road
+        if (!c.frontOnGround) {
+          if (c.vAngle < 0) c.vAngle *= 0.65;
+          c.vAngle += (7.5 + (u.brakes - 1) * 0.5) * dt;
+        }
       } else if (gasActive || c.turboTimer > 0) {
         const boost = c.turboTimer > 0 ? 1.55 : 1.0;
         c.vx += Math.cos(slopeAngle) * accelPower * boost * dt;
         c.vy += Math.sin(slopeAngle) * accelPower * boost * 0.55 * dt;
-        // Fun wheelie torque on throttle
-        if (c.rearOnGround && !c.frontOnGround) {
-          c.vAngle -= 1.2 * dt;
+        // Mild wheelie lift only when accelerating up a crest
+        if (c.rearOnGround && !c.frontOnGround && c.angle > -0.55) {
+          c.vAngle -= 1.1 * dt;
         }
       }
 
