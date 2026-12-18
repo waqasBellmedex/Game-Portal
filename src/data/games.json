@@ -1,5 +1,21 @@
 [
   {
+    "slug": "quetta-chai-rush",
+    "title": "Quetta Chai Rush",
+    "description": "Brew steaming Doodh Patti, flip sizzling Lacha Parathas, dash to Chacha's Paan & Tuck Shop, and juggle impatient office-break customers & Chotu's fiery mood across 20 shifts!",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/quetta-chai-rush/thumb.jpg",
+    "entryUrl": "/games/quetta-chai-rush/index.html",
+    "orientation": "any",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Tap Chai, Tawa, or Paan Shop to grab items • Tap customer tables to serve or calm arguments!",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "auntys-watching",
     "title": "Aunty's Watching",
     "description": "Run while Aunty's back is turned and freeze when she shouts! Dodge flying chappals, hide behind rickshaws, thaw frozen friends, and earn stars across 4 neighbourhoods.",
