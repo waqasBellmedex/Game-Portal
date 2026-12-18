@@ -73,6 +73,7 @@ async function boot() {
   const edgeFx = $('edge-fx');
   const bannerEl = $('event-banner');
   let bannerTimer = null;
+  let tauntActiveUntil = 0;
 
   function showBanner(text, kind = 'gold', dur = 2400) {
     bannerEl.textContent = text;
@@ -421,14 +422,17 @@ async function boot() {
       } else if (ev.type === 'self_paan_start') {
         audio.fx('argue');
         world.shake = 0.3;
-        showBanner(ev.line, 'gold', 2600);
+        tauntActiveUntil = performance.now() + 2600;
+        showBanner(ev.line, 'gold', 2200);
       } else if (ev.type === 'self_paan_got') {
         audio.fx('tuck');
-        spawnFloat('KHUD LE LIYA! (NO TIP)', ev.x, 2.2, ev.z, '#ffb81c');
+        tauntActiveUntil = performance.now() + 1400;
+        spawnFloat('Khud le liya!', ev.x, 2.2, ev.z, '#ffb81c');
       } else if (ev.type === 'self_paan_empty') {
         audio.fx('burn');
         world.shake = 0.5;
-        spawnFloat(ev.line || 'DUKAAN KHALI!', ev.x, 2.3, ev.z, '#ff4d3d');
+        tauntActiveUntil = performance.now() + 1800;
+        spawnFloat(ev.line || 'Dukaan khali?!', ev.x, 2.3, ev.z, '#ff4d3d');
       } else if (ev.type === 'plate_slide') {
         audio.fx('plate_slide');
         world.shake = 0.55;
@@ -585,13 +589,21 @@ async function boot() {
     tipEl.textContent = tip;
     tipEl.classList.toggle('on', !!tip);
 
+    // Hide Chai & Tawa stall badges whenever a Paan taunt / self-service walk-up is active so the taunt is 100% clear!
+    const anySelfPaanWalk = engine.tables.some(
+      (t) => t.customer && (t.customer.state === 'walking_to_paan' || t.customer.state === 'at_paan' || t.customer.state === 'walking_back')
+    );
+    const hideKitchenBadges = anySelfPaanWalk || performance.now() < tauntActiveUntil;
+
     // 3D-projected station badges lifted cleanly above counter so zero back-table bubbles ever cover them!
+    stationBadges.chai.hidden = hideKitchenBadges;
     const chaiPt = world.projectToScreen(STATIONS.chai.x - 0.25, 2.65, STATIONS.chai.z - 0.35);
     stationBadges.chai.style.left = `${chaiPt.x}px`;
     stationBadges.chai.style.top = `${chaiPt.y}px`;
     stationBadges.chai.className = `st-badge${chaiGold ? ' gold' : ''}`;
     stationBadges.chai.innerHTML = `<span class="st-ico">${ITEM_SVGS.chai}</span><b>${chaiGold ? 'PHENTA!' : `${engine.chaiStation.cups}/${engine.chaiStation.maxCups}`}</b>`;
 
+    stationBadges.tawa.hidden = hideKitchenBadges;
     const tawaPt = world.projectToScreen(STATIONS.tawa.x + 0.15, 2.38, STATIONS.tawa.z - 0.38);
     stationBadges.tawa.style.left = `${tawaPt.x}px`;
     stationBadges.tawa.style.top = `${tawaPt.y}px`;
@@ -641,6 +653,7 @@ async function boot() {
       el.style.left = `${Math.max(72, Math.min(world.width - 72, pt.x))}px`;
       el.style.top = `${Math.max(82, Math.min(world.height - 110, pt.y))}px`;
       el.classList.toggle('impatient', (cust.frustrationStage === 1 && !cust.arguing) || isSelfWalk);
+      el.classList.toggle('self-taunt', Boolean(isSelfWalk));
       el.classList.toggle('arguing', cust.arguing);
 
       const spEl = el.querySelector('.ob-speech');

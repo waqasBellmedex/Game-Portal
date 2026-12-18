@@ -31,20 +31,20 @@
     }
   },
   "selfServiceLines": [
-    "Yar Khan, main khud hi le aata hoon!",
-    "Apne mare bina jannat nahi milti!",
-    "Main apey le aasan, chaddo yar!",
-    "Khud hi chala jata hoon yar!",
-    "Chotu rehne do, main khud le leta hoon!"
+    "Rehne de yar!",
+    "Main khud jata!",
+    "Apey le aasan!",
+    "Chaddo yar!",
+    "Khud hi jata!"
   ],
   "chotuReplies": [
-    "Haan bhai le aao, bill idhar dena!",
-    "Gussa na karo ustad!",
-    "Chacha se khud le lo bhai!"
+    "Bill de jana!",
+    "Le aao bhai!",
+    "Gussa na karo!"
   ],
   "emptyShopLines": [
-    "Dukaan bhi khali hai?!",
-    "Chacha kidhar gaya?!"
+    "Dukaan khali?!",
+    "Chacha kidhar?!"
   ],
   "archetypes": {
     "driver": {

@@ -949,7 +949,7 @@ export class CafeEngine {
     cust.arguing = false;
     cust.frustrationStage = 0;
     cust.happyTimer = 0.75;
-    cust.speech = cust.selfServedPaan ? 'Khud hi kaam chalana para!' : isClutch ? 'Bach gaya break!' : this._pick(arch.lines.happy);
+    cust.speech = cust.selfServedPaan ? 'Khud hi le liya!' : isClutch ? 'Bach gaya!' : this._pick(arch.lines.happy);
     cust.speechTimer = 1.4;
 
     this._emit('serve', {
@@ -1295,9 +1295,9 @@ export class CafeEngine {
     }
 
     // Update seated + self-service Paan walking customers!
-    const selfLines = this.config.selfServiceLines || ['Yar Khan, main khud hi le aata hoon!'];
-    const chotuReplies = this.config.chotuReplies || ['Haan bhai le aao, bill idhar dena!'];
-    const emptyLines = this.config.emptyShopLines || ['Dukaan bhi khali hai?!'];
+    const selfLines = this.config.selfServiceLines || ['Rehne de yar!'];
+    const chotuReplies = this.config.chotuReplies || ['Bill de jana!'];
+    const emptyLines = this.config.emptyShopLines || ['Dukaan khali?!'];
 
     for (const tbl of this.tables) {
       const cust = tbl.customer;
@@ -1350,8 +1350,8 @@ export class CafeEngine {
             cust.patience = Math.min(cust.maxPatience, cust.patience + cust.maxPatience * 0.25);
             cust.arguing = false;
             cust.frustrationStage = 0;
-            cust.speech = 'Chalo khud hi le liya!';
-            cust.speechTimer = 2.0;
+            cust.speech = 'Khud le liya!';
+            cust.speechTimer = 1.8;
             this._emit('self_paan_got', { tableId: tbl.id, x: cust.x, z: cust.z });
           } else {
             // Shopkeeper not hired -> empty Paan counter! Customer fumes!
