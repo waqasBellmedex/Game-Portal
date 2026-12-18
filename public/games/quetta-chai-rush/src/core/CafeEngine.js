@@ -1,6 +1,8 @@
 /**
- * Pure decoupled game simulation core for Quetta Chai Rush (Crisp v2).
- * Zero DOM or Three.js imports; deterministic fixed-timestep simulation.
+ * Pure decoupled game simulation core for Quetta Chai Rush (Crisp v3).
+ * Features: 1->4 Tray, Auto-Pickup near ready stations, Multi-Paan Stock,
+ * Hireable Chacha Shopkeeper + Direct Paan Walk-Up Customers, and
+ * hilarious "Main Khud Le Aata Hoon!" self-service Paan walk-ups.
  */
 
 export const SAVE_VERSION = 1;
@@ -10,6 +12,7 @@ export const MAX_QUEUE = 3;
 export const MAX_HEARTS = 3;
 export const LAST_SPAWN_CUTOFF = 8;
 export const GARAM_SLIDE_RANGE = 1.95;
+export const AUTO_PICKUP_RANGE = 1.25;
 
 export const STATIONS = {
   chai: { id: 'chai', x: -2.4, z: -2.75 },
@@ -17,6 +20,8 @@ export const STATIONS = {
   tuck: { id: 'tuck', x: 3.15, z: -2.35 },
   bin: { id: 'bin', x: -3.95, z: -2.5 },
 };
+
+export const PAAN_WINDOW = { x: 3.25, z: -1.35 };
 
 export const TABLE_POSITIONS = [
   { id: 0, x: -2.65, z: 0.15, standX: -1.65, standZ: 0.15 },
@@ -40,7 +45,7 @@ export function createDefaultSave() {
     lastShift: 0,
     outfit: 'classic',
     ownedOutfits: ['classic'],
-    upgrades: { tray: 0, chappals: 0, tawa: 0, samovar: 0, dimagh: 0, tuck: 0 },
+    upgrades: { tray: 0, shopkeeper: 0, tuck: 0, chappals: 0, tawa: 0, samovar: 0, dimagh: 0 },
     sound: 1,
     music: 1,
     tutStep: 0,
@@ -108,7 +113,6 @@ export function totalStars(save) {
   return Object.values(save.stars || {}).reduce((acc, m) => acc + countBits(m), 0);
 }
 
-/** Normalize hand entry ({ id, special } or legacy string) */
 export function normalizeHandItem(entry) {
   if (typeof entry === 'string') return { id: entry, special: null };
   return { id: entry.id, special: entry.special || null };
@@ -152,9 +156,9 @@ export class CafeEngine {
     this.comboTimer = 0;
     this.calmsDone = 0;
     this.clutchSaves = 0;
+    this.paanWalkupsServed = 0;
     this.result = null;
 
-    // Crisp feel & street event timers
     this.hitstop = 0;
     this.slowMo = 0;
     this.loadShedding = 0;
@@ -163,11 +167,14 @@ export class CafeEngine {
 
     this.chotu = this._makeChotu();
     this.chaiStation = { cups: 2, maxCups: 2, brewProgress: 0, goldTimer: 0, goldCooldown: 5.5 };
+    this.paanStation = { stock: 1, maxStock: 1, prepProgress: 0 };
     this.tawaSlots = [];
     this.tables = [];
     this.queue = [];
     this.stormingOut = [];
+    this.paanWalkups = [];
     this.spawnTimer = 1.0;
+    this.paanWalkupTimer = 7.0;
 
     this.startShift(0);
   }
@@ -181,12 +188,13 @@ export class CafeEngine {
       facing: 0,
       run: 0,
       phase: 0,
-      hands: [], // array of { id: 'chai'|'paratha'|'tuck', special: null|'karak'|'crispy'|'lucky_paan' }
+      hands: [],
       target: null,
       mood: 15,
       moodState: 'neutral',
       garamTimer: 0,
       busyTimer: 0,
+      autoPickupCooldown: 0,
       anim: 'idle',
       animTimer: 0,
       speech: '',
@@ -209,7 +217,22 @@ export class CafeEngine {
     return this.save.upgrades || createDefaultSave().upgrades;
   }
 
-  /** Tray starts at 1 item by default; Big Dhaba Tray upgrades 1 -> 2 -> 3 -> 4! */
+  hasShopkeeper() {
+    return (this.getUpgrades().shopkeeper || 0) >= 1;
+  }
+
+  getPaanMaxStock() {
+    const up = this.getUpgrades();
+    const base = 1 + Math.min(2, Math.floor(((up.tuck || 0) + 1) / 2)) + (this.hasShopkeeper() ? 1 : 0);
+    return clamp(base, 1, 3);
+  }
+
+  getPaanPrepTime() {
+    const up = this.getUpgrades();
+    const base = this.hasShopkeeper() ? 1.8 : 3.2;
+    return Math.max(0.7, base * (1 - 0.1 * (up.tuck || 0)));
+  }
+
   getTrayCapacity() {
     const up = this.getUpgrades();
     return clamp(BASE_TRAY_CAPACITY + (up.tray || 0), BASE_TRAY_CAPACITY, MAX_TRAY_CAPACITY);
@@ -235,7 +258,8 @@ export class CafeEngine {
 
   getTuckPrepTime() {
     const up = this.getUpgrades();
-    return Math.max(0.05, this.config.items.tuck.prepTime * (1 - 0.16 * (up.tuck || 0)));
+    if (this.hasShopkeeper()) return 0.05;
+    return Math.max(0.08, this.config.items.tuck.prepTime * (1 - 0.14 * (up.tuck || 0)));
   }
 
   getTipMultiplier() {
@@ -263,6 +287,7 @@ export class CafeEngine {
     this.comboTimer = 0;
     this.calmsDone = 0;
     this.clutchSaves = 0;
+    this.paanWalkupsServed = 0;
     this.result = null;
     this.events = [];
 
@@ -283,10 +308,17 @@ export class CafeEngine {
       goldCooldown: 4.5,
     };
 
+    const maxPaan = this.getPaanMaxStock();
+    this.paanStation = {
+      stock: maxPaan,
+      maxStock: maxPaan,
+      prepProgress: 0,
+    };
+
     const slotCount = (up.tawa || 0) >= 1 ? 2 : 1;
     this.tawaSlots = Array.from({ length: slotCount }, (_, i) => ({
       id: i,
-      state: 'empty', // empty | cooking | ready | burnt
+      state: 'empty',
       progress: 0,
       readyTimer: 0,
       flipped: false,
@@ -304,7 +336,9 @@ export class CafeEngine {
     }));
     this.queue = [];
     this.stormingOut = [];
+    this.paanWalkups = [];
     this.spawnTimer = 0.7;
+    this.paanWalkupTimer = 5.5;
 
     this.spawnCustomer();
     this._emit('shift_start', { shiftIndex: safeIdx });
@@ -314,7 +348,7 @@ export class CafeEngine {
     return arr[Math.floor(this.rng() * arr.length) % arr.length];
   }
 
-  spawnCustomer(forcedArchetype = null) {
+  spawnCustomer(forcedArchetype = null, forcedOrder = null) {
     if (this.timeLeft <= LAST_SPAWN_CUTOFF) return null;
     const emptyTable = this.tables.find((t) => !t.customer);
     if (!emptyTable && this.queue.length >= MAX_QUEUE) return null;
@@ -323,13 +357,18 @@ export class CafeEngine {
     const arch = this.config.archetypes[archId] || this.config.archetypes.driver;
     const allowed = this.shift.items;
 
-    const wantTwo = this.rng() < this.shift.doubleChance;
-    const first = this._pick(allowed);
-    const order = [first];
-    if (wantTwo) {
-      let second = this._pick(allowed);
-      if (second === 'tuck' && first === 'tuck') second = 'chai';
-      order.push(second);
+    let order;
+    if (Array.isArray(forcedOrder) && forcedOrder.length > 0) {
+      order = [...forcedOrder];
+    } else {
+      const wantTwo = this.rng() < this.shift.doubleChance;
+      const first = this._pick(allowed);
+      order = [first];
+      if (wantTwo) {
+        let second = this._pick(allowed);
+        if (second === 'tuck' && first === 'tuck') second = 'chai';
+        order.push(second);
+      }
     }
 
     const maxPatience = arch.patience * this.shift.patienceScale;
@@ -341,10 +380,13 @@ export class CafeEngine {
       served: [],
       patience: maxPatience,
       maxPatience,
-      frustrationStage: 0, // 0 calm, 1 impatient (<50%), 2 furious meltdown (<25%)
+      frustrationStage: 0,
       arguing: false,
       calmCooldown: 0,
       calmedOnce: false,
+      fetchedPaanSelf: false,
+      selfServedPaan: false,
+      paanWaitTimer: 0,
       state: emptyTable ? 'walking_in' : 'queued',
       tableId: emptyTable ? emptyTable.id : -1,
       x: -4.8,
@@ -365,6 +407,28 @@ export class CafeEngine {
     }
     this._emit('spawn', { customerId: customer.id, archetype: arch.id });
     return customer;
+  }
+
+  /** Spawns a direct walk-up customer straight to Chacha's Paan Shop once shopkeeper is hired! */
+  spawnPaanWalkup() {
+    if (!this.hasShopkeeper() || this.paanWalkups.length >= 2 || this.timeLeft <= LAST_SPAWN_CUTOFF) return null;
+    const archId = this._pick(['driver', 'friends', 'office', 'vip']);
+    const walker = {
+      id: this.nextCustomerId++,
+      archetype: archId,
+      state: 'walking_in', // walking_in -> buying -> leaving
+      x: 5.4,
+      z: 3.4,
+      facing: -Math.PI * 0.75,
+      walkPhase: 0,
+      waitTimer: 1.5,
+      speech: 'Chacha meetha paan!',
+      speechTimer: 2.0,
+      skinTone: Math.floor(this.rng() * 4),
+    };
+    this.paanWalkups.push(walker);
+    this._emit('paan_walkup_spawn', { id: walker.id });
+    return walker;
   }
 
   _layoutQueue() {
@@ -430,6 +494,56 @@ export class CafeEngine {
     return true;
   }
 
+  /**
+   * Auto-pickup ready items when Chotu walks close to Tawa (paratha), Samovar (chai), or Paan counter!
+   */
+  _tryAutoPickupNear() {
+    const c = this.chotu;
+    const cap = this.getTrayCapacity();
+    if (c.autoPickupCooldown > 0 || c.busyTimer > 0 || c.hands.length >= cap) return false;
+
+    // 1. Auto-scoop READY golden paratha when near Tawa! (Primary user request!)
+    const tawaDist = Math.hypot(c.x - STATIONS.tawa.x, c.z - (STATIONS.tawa.z + 0.85));
+    if (tawaDist <= AUTO_PICKUP_RANGE) {
+      const readySlot = this.tawaSlots.find((s) => s.state === 'ready');
+      if (readySlot) {
+        const wasCrispy = readySlot.crispy;
+        readySlot.state = 'empty';
+        readySlot.progress = 0;
+        readySlot.readyTimer = 0;
+        readySlot.flipped = false;
+        readySlot.crispy = false;
+        readySlot.flipWindow = false;
+        c.hands.push({ id: 'paratha', special: wasCrispy ? 'crispy' : null });
+        c.autoPickupCooldown = 0.55;
+        c.anim = 'flip';
+        c.animTimer = 0.3;
+        this._setChotuSpeech(wasCrispy ? 'Crispy Scoop!' : 'Garam Paratha!', 1.0);
+        if (this.save.tutStep === 0) this.save.tutStep = 1;
+        this._emit('auto_pickup', { item: 'paratha', crispy: wasCrispy, x: STATIONS.tawa.x, z: STATIONS.tawa.z });
+        return true;
+      }
+    }
+
+    // 2. Auto-scoop ready Paan when walking right up to Paan Counter!
+    const tuckDist = Math.hypot(c.x - STATIONS.tuck.x, c.z - (STATIONS.tuck.z + 0.85));
+    if (tuckDist <= AUTO_PICKUP_RANGE && this.paanStation.stock > 0 && this.chachaLuckyTimer <= 0) {
+      // Only auto-scoop Paan if Chotu isn't actively heading elsewhere with a non-tuck target
+      if (!c.target || c.target.id === 'tuck') {
+        this.paanStation.stock--;
+        c.hands.push({ id: 'tuck', special: null });
+        c.autoPickupCooldown = 0.55;
+        c.anim = 'tuck';
+        c.animTimer = 0.28;
+        this._setChotuSpeech('Meetha Paan!', 0.9);
+        this._emit('auto_pickup', { item: 'tuck', x: STATIONS.tuck.x, z: STATIONS.tuck.z });
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   _interactStation(stationId) {
     const c = this.chotu;
     const cap = this.getTrayCapacity();
@@ -460,6 +574,7 @@ export class CafeEngine {
           this.hitstop = 0.04;
         }
         c.hands.push({ id: 'chai', special: isKarak ? 'karak' : null });
+        c.autoPickupCooldown = 0.4;
         c.anim = 'pour';
         c.animTimer = 0.38;
         this._setChotuSpeech(isKarak ? 'Special Phenta!' : 'Chai aayi!', 1.1);
@@ -473,7 +588,7 @@ export class CafeEngine {
     }
 
     if (stationId === 'tawa') {
-      // Priority 1: Clear any burnt slot immediately (never deadlocks even if tray full!)
+      // Priority 1: Clear any burnt slot immediately
       const burntSlot = this.tawaSlots.find((s) => s.state === 'burnt');
       if (burntSlot) {
         burntSlot.state = 'empty';
@@ -521,6 +636,7 @@ export class CafeEngine {
         readySlot.crispy = false;
         readySlot.flipWindow = false;
         c.hands.push({ id: 'paratha', special: wasCrispy ? 'crispy' : null });
+        c.autoPickupCooldown = 0.45;
         c.anim = 'flip';
         c.animTimer = 0.35;
         this._setChotuSpeech(wasCrispy ? 'Crispy Paratha!' : 'Garam paratha!', 1.1);
@@ -547,7 +663,7 @@ export class CafeEngine {
     }
 
     if (stationId === 'tuck') {
-      // Special Chacha Lucky Paan Bell! Instantly calms ALL tables & cools Garam mood!
+      // Special Chacha Lucky Paan Bell!
       if (this.chachaLuckyTimer > 0) {
         this.chachaLuckyTimer = 0;
         this.hitstop = 0.05;
@@ -578,24 +694,47 @@ export class CafeEngine {
         this._emit('hands_full', { capacity: cap });
         return false;
       }
-      c.busyTimer = this.getTuckPrepTime();
+
+      // Multi-Paan Scoop! Grab ready Paan(s) from stock (or prep 1 if stock is 0)
+      const freeSlots = cap - c.hands.length;
+      if (this.paanStation.stock > 0) {
+        const takeCount = Math.min(freeSlots, this.paanStation.stock);
+        this.paanStation.stock -= takeCount;
+        for (let i = 0; i < takeCount; i++) c.hands.push({ id: 'tuck', special: null });
+        c.busyTimer = this.getTuckPrepTime();
+        c.autoPickupCooldown = 0.5;
+        c.anim = 'tuck';
+        c.animTimer = 0.35;
+        this._setChotuSpeech(takeCount > 1 ? `${takeCount} Paan utha liye!` : 'Chacha se le aaya!', 1.1);
+        this._emit('tuck', { x: STATIONS.tuck.x, z: STATIONS.tuck.z, count: takeCount });
+        return true;
+      }
+
+      // If counter stock is 0, prep 1 fresh Paan directly (slower without shopkeeper!)
+      c.busyTimer = this.hasShopkeeper() ? 0.2 : 0.65;
       c.hands.push({ id: 'tuck', special: null });
+      c.autoPickupCooldown = 0.5;
       c.anim = 'tuck';
       c.animTimer = 0.35;
-      this._setChotuSpeech('Chacha se le aaya!', 1.1);
-      this._emit('tuck', { x: STATIONS.tuck.x, z: STATIONS.tuck.z });
+      this._setChotuSpeech('Taza Paan banaya!', 1.1);
+      this._emit('tuck', { x: STATIONS.tuck.x, z: STATIONS.tuck.z, count: 1 });
       return true;
     }
 
     return false;
   }
 
-  _hasMatchingHandItem(cust) {
+  _remainingOrder(cust) {
     const remaining = [...cust.order];
     for (const s of cust.served) {
       const idx = remaining.indexOf(s);
       if (idx !== -1) remaining.splice(idx, 1);
     }
+    return remaining;
+  }
+
+  _hasMatchingHandItem(cust) {
+    const remaining = this._remainingOrder(cust);
     return this.chotu.hands.some((h) => remaining.includes(normalizeHandItem(h).id));
   }
 
@@ -603,18 +742,13 @@ export class CafeEngine {
     const tbl = this.tables.find((t) => t.id === tableId);
     if (!tbl) return false;
 
-    // Always sweep waiting tip coins if present
     if (tbl.tipCoins > 0) this._sweepTable(tbl);
 
     const cust = tbl.customer;
     if (!cust || cust.state !== 'seated') return false;
 
     const c = this.chotu;
-    const remaining = [...cust.order];
-    for (const s of cust.served) {
-      const idx = remaining.indexOf(s);
-      if (idx !== -1) remaining.splice(idx, 1);
-    }
+    const remaining = this._remainingOrder(cust);
 
     let deliveredCount = 0;
     let specialBonusMult = 1.0;
@@ -651,12 +785,7 @@ export class CafeEngine {
         this.hitstop = 0.055;
         this._setChotuSpeech('LO BHAI PAKRO!', 1.3);
         this._emit('plate_slide', {
-          tableId,
-          fromX: c.x,
-          fromZ: c.z,
-          toX: tbl.x,
-          toZ: tbl.z,
-          item: slidItemId,
+          tableId, fromX: c.x, fromZ: c.z, toX: tbl.x, toZ: tbl.z, item: slidItemId,
         });
       }
 
@@ -673,7 +802,6 @@ export class CafeEngine {
       return true;
     }
 
-    // No matching item: if customer is arguing/impatient, try to calm OR argue back if Garam!
     if (cust.arguing || cust.frustrationStage >= 1) {
       if (c.moodState === 'garam') {
         c.anim = 'argue';
@@ -720,22 +848,22 @@ export class CafeEngine {
     }
 
     const speedRatio = clamp(cust.patience / cust.maxPatience, 0, 1);
-    const isClutch = speedRatio > 0 && speedRatio <= 0.18;
-    const fastTip = speedRatio > 0.55 ? Math.round(base * 0.32 * arch.tipBonus) : 0;
+    const isClutch = !cust.selfServedPaan && speedRatio > 0 && speedRatio <= 0.18;
+    // If customer had to get up and fetch their own Paan, they skip tips (base price only)!
+    const fastTip = cust.selfServedPaan ? 0 : (speedRatio > 0.55 ? Math.round(base * 0.32 * arch.tipBonus) : 0);
     const clutchBonus = isClutch ? Math.round(base * 0.45) : 0;
     this.combo++;
     this.comboTimer = 8.5;
 
-    const totalEarned = Math.max(
-      6,
-      Math.round((base + fastTip + clutchBonus) * specialBonusMult * this.getTipMultiplier())
-    );
-    // Split: 75% instant pay + 25% glittering tip stack on table to sweep!
+    const totalEarned = cust.selfServedPaan
+      ? Math.max(6, Math.round(base))
+      : Math.max(6, Math.round((base + fastTip + clutchBonus) * specialBonusMult * this.getTipMultiplier()));
+
     const instantPay = Math.round(totalEarned * 0.75);
-    const tableTip = Math.max(2, totalEarned - instantPay);
+    const tableTip = cust.selfServedPaan ? 0 : Math.max(2, totalEarned - instantPay);
 
     this.coinsEarned += instantPay;
-    tbl.tipCoins += tableTip;
+    if (tableTip > 0) tbl.tipCoins += tableTip;
     tbl.dirtyCups = Math.min(3, tbl.dirtyCups + 1);
     this.ordersServed++;
     if (this.save.tutStep < 3) this.save.tutStep = 3;
@@ -755,7 +883,7 @@ export class CafeEngine {
       this.chotu.garamTimer = 0;
       if (!viaSlide) this._setChotuSpeech('Lo bhai, thanda ho gaya!', 1.2);
       this._emit('mood_change', { from: 'garam', to: 'neutral', reason: 'clean_serve' });
-    } else {
+    } else if (!cust.selfServedPaan) {
       this._changeMood(speedRatio > 0.5 || hadKarak || hadCrispy ? 22 : 13, 'serve');
       if (!viaSlide) this._setChotuSpeech(this.chotu.moodState === 'khush' ? 'Khush raho bhai!' : 'Shukriya!', 1.1);
     }
@@ -764,8 +892,8 @@ export class CafeEngine {
     cust.arguing = false;
     cust.frustrationStage = 0;
     cust.happyTimer = 0.75;
-    cust.speech = isClutch ? 'Bach gaya break!' : this._pick(arch.lines.happy);
-    cust.speechTimer = 1.3;
+    cust.speech = cust.selfServedPaan ? 'Khud hi kaam chalana para!' : isClutch ? 'Bach gaya break!' : this._pick(arch.lines.happy);
+    cust.speechTimer = 1.4;
 
     this._emit('serve', {
       tableId: tbl.id,
@@ -778,6 +906,7 @@ export class CafeEngine {
       hadKarak,
       hadCrispy,
       isClutch,
+      selfServed: cust.selfServedPaan,
       blackout: this.loadShedding > 0,
     });
   }
@@ -805,9 +934,7 @@ export class CafeEngine {
     }
     if (kind === 'officeRush') {
       let spawned = 0;
-      for (let i = 0; i < 3; i++) {
-        if (this.spawnCustomer('office')) spawned++;
-      }
+      for (let i = 0; i < 3; i++) if (this.spawnCustomer('office')) spawned++;
       if (spawned > 0) {
         this._emit('office_rush', { count: spawned });
         return true;
@@ -844,33 +971,25 @@ export class CafeEngine {
       this.loadShedding = Math.max(0, this.loadShedding - dt);
       if (this.loadShedding === 0) this._emit('load_shedding_end');
     }
-    if (this.chachaLuckyTimer > 0) {
-      this.chachaLuckyTimer = Math.max(0, this.chachaLuckyTimer - dt);
-    }
+    if (this.chachaLuckyTimer > 0) this.chachaLuckyTimer = Math.max(0, this.chachaLuckyTimer - dt);
+
     this.streetEventCooldown -= dt;
     const allowedEvents = this.shift.events || [];
     if (this.streetEventCooldown <= 0 && this.timeLeft > 14 && allowedEvents.length > 0) {
-      const ev = this._pick(allowedEvents);
-      this.triggerStreetEvent(ev);
+      this.triggerStreetEvent(this._pick(allowedEvents));
       this.streetEventCooldown = 18 + this.rng() * 8;
     }
 
-    // Combo decay
     if (this.comboTimer > 0) {
       this.comboTimer -= dt;
       if (this.comboTimer <= 0) this.combo = 0;
     }
 
     const c = this.chotu;
-    if (c.speechTimer > 0) {
-      c.speechTimer -= dt;
-      if (c.speechTimer <= 0) c.speech = '';
-    }
-    if (c.animTimer > 0) {
-      c.animTimer -= dt;
-      if (c.animTimer <= 0) c.anim = 'idle';
-    }
+    if (c.speechTimer > 0) { c.speechTimer -= dt; if (c.speechTimer <= 0) c.speech = ''; }
+    if (c.animTimer > 0) { c.animTimer -= dt; if (c.animTimer <= 0) c.anim = 'idle'; }
     if (c.busyTimer > 0) c.busyTimer = Math.max(0, c.busyTimer - dt);
+    if (c.autoPickupCooldown > 0) c.autoPickupCooldown = Math.max(0, c.autoPickupCooldown - dt);
 
     if (c.moodState === 'garam') {
       c.garamTimer -= dt;
@@ -888,7 +1007,7 @@ export class CafeEngine {
       }
     }
 
-    // Chai station auto-brew + Golden Phenta Bubble window
+    // Chai auto-brew + Golden Phenta Bubble
     if (this.chaiStation.cups < this.chaiStation.maxCups) {
       this.chaiStation.brewProgress += dt / this.getChaiBrewTime();
       if (this.chaiStation.brewProgress >= 1) {
@@ -908,7 +1027,66 @@ export class CafeEngine {
       }
     }
 
-    // Tawa cooking, active Crispy Flip window & burn progression
+    // Multi-Paan Counter auto-stocking
+    this.paanStation.maxStock = this.getPaanMaxStock();
+    if (this.paanStation.stock < this.paanStation.maxStock) {
+      this.paanStation.prepProgress += dt / this.getPaanPrepTime();
+      if (this.paanStation.prepProgress >= 1) {
+        this.paanStation.prepProgress = 0;
+        this.paanStation.stock++;
+        this._emit('paan_ready', { x: STATIONS.tuck.x, z: STATIONS.tuck.z, stock: this.paanStation.stock });
+      }
+    }
+
+    // Direct Walk-Up Paan Shop Customers (when Chacha Shopkeeper is hired!)
+    if (this.hasShopkeeper() && this.timeLeft > LAST_SPAWN_CUTOFF) {
+      this.paanWalkupTimer -= dt;
+      if (this.paanWalkupTimer <= 0) {
+        this.spawnPaanWalkup();
+        this.paanWalkupTimer = 7.5 + this.rng() * 4.5;
+      }
+    }
+    for (let i = this.paanWalkups.length - 1; i >= 0; i--) {
+      const w = this.paanWalkups[i];
+      if (w.speechTimer > 0) { w.speechTimer -= dt; if (w.speechTimer <= 0) w.speech = ''; }
+      if (w.state === 'walking_in') {
+        const dx = PAAN_WINDOW.x - w.x;
+        const dz = PAAN_WINDOW.z - w.z;
+        const d = Math.hypot(dx, dz);
+        if (d <= 0.16) {
+          w.x = PAAN_WINDOW.x;
+          w.z = PAAN_WINDOW.z;
+          w.state = 'buying';
+          w.facing = Math.PI;
+          w.waitTimer = 1.4;
+        } else {
+          w.x += (dx / d) * Math.min(d, 2.9 * dt);
+          w.z += (dz / d) * Math.min(d, 2.9 * dt);
+          w.facing = Math.atan2(dx, dz);
+          w.walkPhase += dt * 8;
+        }
+      } else if (w.state === 'buying') {
+        w.waitTimer -= dt;
+        if (w.waitTimer <= 0) {
+          w.state = 'leaving';
+          const up = this.getUpgrades();
+          const pay = Math.round(15 * (1 + 0.14 * (up.tuck || 0)));
+          this.coinsEarned += pay;
+          this.paanWalkupsServed++;
+          w.speech = 'Shukriya Chacha!';
+          w.speechTimer = 1.5;
+          this._emit('paan_walkup_served', { x: PAAN_WINDOW.x, z: PAAN_WINDOW.z, coins: pay });
+        }
+      } else if (w.state === 'leaving') {
+        w.x += 3.2 * dt;
+        w.z += 1.6 * dt;
+        w.facing = Math.atan2(3.2, 1.6);
+        w.walkPhase += dt * 8;
+        if (w.x > 6.2) this.paanWalkups.splice(i, 1);
+      }
+    }
+
+    // Tawa cooking, active Crispy Flip window & burn
     const cookTime = this.getTawaCookTime();
     const readyWindow = this.config.items.paratha.readyWindow;
     for (const slot of this.tawaSlots) {
@@ -917,7 +1095,6 @@ export class CafeEngine {
         slot.progress += dt / cookTime;
         slot.flipWindow = !slot.flipped && slot.progress >= 0.36 && slot.progress <= 0.74;
         if (!slot.flipped && slot.progress > 0.74) {
-          // Auto-flip fallback so casual players never get blocked
           slot.flipped = true;
           slot.flipWindow = false;
           slot.flipAnim = 1.0;
@@ -941,14 +1118,13 @@ export class CafeEngine {
       }
     }
 
-    // Move Chotu toward target (with Garam Mode Plate-Slide trigger!)
+    // Move Chotu toward target + Garam Plate-Slide + Auto-Pickup near ready stations!
     if (c.target && c.busyTimer <= 0) {
       const dx = c.target.x - c.x;
       const dz = c.target.z - c.z;
       const dist = Math.hypot(dx, dz);
       const speed = this.getChotuSpeed();
 
-      // Garam Mode Plate-Slide: throw/slide plate smoothly from 1.95m away!
       if (c.target.kind === 'table' && c.moodState === 'garam' && dist <= GARAM_SLIDE_RANGE && dist > 0.4) {
         const tbl = this.tables.find((t) => t.id === c.target.id);
         if (tbl && tbl.customer && tbl.customer.state === 'seated' && this._hasMatchingHandItem(tbl.customer)) {
@@ -991,6 +1167,9 @@ export class CafeEngine {
       c.run = Math.max(0, c.run - dt * 8);
     }
 
+    // Smooth auto-pickup when near ready Paratha / Paan!
+    this._tryAutoPickupNear();
+
     // Auto-sweep waiting coin tips whenever Chotu zooms close to a table
     for (const tbl of this.tables) {
       if (tbl.chairKnocked > 0) tbl.chairKnocked = Math.max(0, tbl.chairKnocked - dt);
@@ -1003,19 +1182,15 @@ export class CafeEngine {
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.timeLeft > LAST_SPAWN_CUTOFF) {
       const seatedCount = this.tables.filter((t) => t.customer).length;
-      if (seatedCount < this.tables.length || this.queue.length < MAX_QUEUE) {
-        this.spawnCustomer();
-      }
+      if (seatedCount < this.tables.length || this.queue.length < MAX_QUEUE) this.spawnCustomer();
       this.spawnTimer = this.shift.spawnEvery * (0.85 + this.rng() * 0.3);
     }
 
-    // Count furious arguing tables for cross-table stress
     let arguingCount = 0;
     for (const tbl of this.tables) {
       if (tbl.customer && tbl.customer.state === 'seated' && tbl.customer.arguing) arguingCount++;
     }
 
-    // Update sidewalk queue walking
     for (const q of this.queue) {
       if (q.targetX !== undefined) {
         const dx = q.targetX - q.x;
@@ -1030,7 +1205,6 @@ export class CafeEngine {
       }
     }
 
-    // Update dramatic storming-out customers marching off the street!
     for (let i = this.stormingOut.length - 1; i >= 0; i--) {
       const s = this.stormingOut[i];
       s.x -= 3.8 * dt;
@@ -1041,14 +1215,15 @@ export class CafeEngine {
       if (s.happyTimer <= 0 || s.x < -6.2) this.stormingOut.splice(i, 1);
     }
 
-    // Update seated/walking customers (3-stage escalating frustration!)
+    // Update seated + self-service Paan walking customers!
+    const selfLines = this.config.selfServiceLines || ['Yar Khan, main khud hi le aata hoon!'];
+    const chotuReplies = this.config.chotuReplies || ['Haan bhai le aao, bill idhar dena!'];
+    const emptyLines = this.config.emptyShopLines || ['Dukaan bhi khali hai?!'];
+
     for (const tbl of this.tables) {
       const cust = tbl.customer;
       if (!cust) continue;
-      if (cust.speechTimer > 0) {
-        cust.speechTimer -= dt;
-        if (cust.speechTimer <= 0) cust.speech = '';
-      }
+      if (cust.speechTimer > 0) { cust.speechTimer -= dt; if (cust.speechTimer <= 0) cust.speech = ''; }
 
       if (cust.state === 'walking_in') {
         const dx = tbl.x - cust.x;
@@ -1065,6 +1240,72 @@ export class CafeEngine {
           cust.facing = Math.atan2(dx, dz);
           cust.walkPhase += dt * 8;
         }
+      } else if (cust.state === 'walking_to_paan') {
+        // Customer got up saying "Main khud hi le aata hoon!" and walks to Chacha's Paan Shop!
+        cust.patience = Math.max(1, cust.patience - dt * 0.3);
+        const tx = PAAN_WINDOW.x - 0.35;
+        const tz = PAAN_WINDOW.z + 0.1;
+        const dx = tx - cust.x;
+        const dz = tz - cust.z;
+        const d = Math.hypot(dx, dz);
+        if (d <= 0.18) {
+          cust.x = tx;
+          cust.z = tz;
+          cust.facing = Math.PI;
+          cust.state = 'at_paan';
+          cust.paanWaitTimer = 0.9;
+        } else {
+          cust.x += (dx / d) * Math.min(d, 3.2 * dt);
+          cust.z += (dz / d) * Math.min(d, 3.2 * dt);
+          cust.facing = Math.atan2(dx, dz);
+          cust.walkPhase += dt * 9;
+        }
+      } else if (cust.state === 'at_paan') {
+        cust.paanWaitTimer -= dt;
+        if (cust.paanWaitTimer <= 0) {
+          if (this.hasShopkeeper()) {
+            // Chacha hands them their own Paan — saves your heart, but skips tip!
+            const rem = this._remainingOrder(cust);
+            if (rem.includes('tuck')) cust.served.push('tuck');
+            cust.selfServedPaan = true;
+            cust.patience = Math.min(cust.maxPatience, cust.patience + cust.maxPatience * 0.25);
+            cust.arguing = false;
+            cust.frustrationStage = 0;
+            cust.speech = 'Chalo khud hi le liya!';
+            cust.speechTimer = 2.0;
+            this._emit('self_paan_got', { tableId: tbl.id, x: cust.x, z: cust.z });
+          } else {
+            // Shopkeeper not hired -> empty Paan counter! Customer fumes!
+            cust.patience = Math.max(1.5, cust.patience - cust.maxPatience * 0.18);
+            cust.arguing = true;
+            cust.frustrationStage = 2;
+            const line = this._pick(emptyLines);
+            cust.speech = line;
+            cust.speechTimer = 2.2;
+            this._emit('self_paan_empty', { tableId: tbl.id, x: cust.x, z: cust.z, line });
+          }
+          cust.state = 'walking_back';
+        }
+      } else if (cust.state === 'walking_back') {
+        cust.patience = Math.max(1, cust.patience - dt * 0.3);
+        const dx = tbl.x - cust.x;
+        const dz = tbl.z - cust.z;
+        const d = Math.hypot(dx, dz);
+        if (d <= 0.16) {
+          cust.x = tbl.x;
+          cust.z = tbl.z;
+          cust.state = 'seated';
+          cust.facing = tbl.x < 0 ? Math.PI * 0.3 : -Math.PI * 0.3;
+          // If Paan was their ONLY item and they fetched it themselves, finish cleanly at base price!
+          if (this._remainingOrder(cust).length === 0) {
+            this._completeOrder(tbl, cust, 1.0, false, false, false);
+          }
+        } else {
+          cust.x += (dx / d) * Math.min(d, 3.2 * dt);
+          cust.z += (dz / d) * Math.min(d, 3.2 * dt);
+          cust.facing = Math.atan2(dx, dz);
+          cust.walkPhase += dt * 9;
+        }
       } else if (cust.state === 'seated') {
         const arch = this.config.archetypes[cust.archetype] || this.config.archetypes.driver;
         if (cust.calmCooldown > 0) cust.calmCooldown = Math.max(0, cust.calmCooldown - dt);
@@ -1072,7 +1313,20 @@ export class CafeEngine {
         cust.patience -= dt * stress;
 
         const ratio = cust.patience / cust.maxPatience;
-        // Stage 1: Impatient (<50%)
+
+        // Hilarious "Yar Khan, main khud hi le aata hoon!" self-service Paan walk-up!
+        const remOrder = this._remainingOrder(cust);
+        if (!cust.fetchedPaanSelf && remOrder.includes('tuck') && ratio <= 0.42 && ratio > 0.12) {
+          cust.fetchedPaanSelf = true;
+          cust.state = 'walking_to_paan';
+          const line = this._pick(selfLines);
+          cust.speech = line;
+          cust.speechTimer = 3.2;
+          this._setChotuSpeech(this._pick(chotuReplies), 2.2);
+          this._emit('self_paan_start', { tableId: tbl.id, x: tbl.x, z: tbl.z, line });
+          continue;
+        }
+
         if (cust.frustrationStage === 0 && ratio < 0.5 && cust.calmCooldown <= 0) {
           cust.frustrationStage = 1;
           if (arch.lines.impatient) {
@@ -1081,7 +1335,6 @@ export class CafeEngine {
           }
           this._emit('impatient', { tableId: tbl.id, x: tbl.x, z: tbl.z });
         }
-        // Stage 2: Furious Meltdown (< arguesAt / 25-32%) — STANDS UP & SLAMS TABLE!
         if (!cust.arguing && cust.calmCooldown <= 0 && ratio <= arch.arguesAt) {
           cust.arguing = true;
           cust.frustrationStage = 2;
@@ -1094,7 +1347,6 @@ export class CafeEngine {
         }
 
         if (cust.patience <= 0) {
-          // Dramatic walkout: knocks chair back & storms off down the street!
           cust.state = 'storming_out';
           cust.arguing = false;
           cust.happyTimer = 1.6;
@@ -1125,7 +1377,6 @@ export class CafeEngine {
     }
 
     if (this.timeLeft <= 0) {
-      // Auto-sweep remaining table tips so player never loses earned coins at shift bell
       for (const tbl of this.tables) this._sweepTable(tbl);
       const won = this.ordersServed >= this.shift.goalOrders || this.coinsEarned >= this.shift.goalCoins;
       this._finishShift(won, won ? 'complete' : 'quota');
@@ -1159,6 +1410,7 @@ export class CafeEngine {
       goalCoins: this.shift.goalCoins,
       walkouts: this.walkouts,
       clutchSaves: this.clutchSaves,
+      paanWalkupsServed: this.paanWalkupsServed,
       shiftIndex: this.shiftIndex,
     };
     this._emit(won ? 'shift_win' : 'shift_fail', this.result);
@@ -1173,6 +1425,12 @@ export class CafeEngine {
     if (this.save.coins < cost) return false;
     this.save.coins -= cost;
     this.save.upgrades[upgradeId] = lvl + 1;
+    // Live-apply shopkeeper & paan max stock immediately if upgraded mid-shift!
+    this.paanStation.maxStock = this.getPaanMaxStock();
+    if (upgradeId === 'shopkeeper') {
+      this.paanStation.stock = this.paanStation.maxStock;
+      this._emit('shopkeeper_hired', { x: STATIONS.tuck.x, z: STATIONS.tuck.z });
+    }
     return true;
   }
 

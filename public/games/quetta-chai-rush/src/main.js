@@ -251,7 +251,13 @@ async function boot() {
         const maxed = lvl >= up.maxLevel;
         const cost = upgradeCost(up, lvl);
         const canBuy = !maxed && engine.save.coins >= cost;
-        const extra = up.id === 'tray' ? ` (Now: ${engine.getTrayCapacity()} slot${engine.getTrayCapacity() > 1 ? 's' : ''})` : '';
+        const extra = up.id === 'tray'
+          ? ` (Now: ${engine.getTrayCapacity()} slot${engine.getTrayCapacity() > 1 ? 's' : ''})`
+          : up.id === 'shopkeeper'
+            ? (engine.hasShopkeeper() ? ' (HIRED!)' : '')
+            : up.id === 'tuck'
+              ? ` (Stock: ${engine.getPaanMaxStock()})`
+              : '';
         const row = document.createElement('div');
         row.className = 'hub-row';
         row.innerHTML = `
@@ -382,9 +388,35 @@ async function boot() {
         spawnFloat(ev.crispy ? 'CRISPY تیار!' : 'پراٹھا تیار!', ev.x, 1.9, ev.z, '#ffdf6b');
       } else if (ev.type === 'pickup_paratha') {
         audio.fx('tap');
+      } else if (ev.type === 'auto_pickup') {
+        audio.fx('ready');
+        world.puff(ev.x, 1.4, ev.z, 8, ['#ffcf3d', '#06d6a0', '#ffffff'], 1.6, 0.15, 2.0, 0.5);
+        spawnFloat(ev.crispy ? 'CRISPY SCOOP!' : 'AUTO SCOOP!', ev.x, 2.0, ev.z, '#06d6a0');
       } else if (ev.type === 'tuck') {
         audio.fx('tuck');
         world.puff(ev.x, 1.4, ev.z, 6, ['#2fa84f', '#ffe066'], 1.4, 0.16, 1.8, 0.5);
+        if (ev.count > 1) spawnFloat(`+${ev.count} PAAN!`, ev.x, 2.1, ev.z, '#4ade80');
+      } else if (ev.type === 'shopkeeper_hired') {
+        audio.fx('clutch_save');
+        world.puff(ev.x, 1.6, ev.z, 16, ['#2fa84f', '#ffd43b', '#ffffff'], 2.4, 0.18, 2.5, 0.7);
+        showBanner('CHACHA PAANWALA HIRED!', 'go', 2200);
+      } else if (ev.type === 'paan_walkup_served') {
+        audio.fx('sweep_coins');
+        world.spawnFlyingCoins(ev.x, 1.3, ev.z, 4);
+        world.puff(ev.x, 1.3, ev.z, 8, ['#ffd43b', '#4ade80'], 1.8, 0.15, 2.0, 0.5);
+        spawnFloat(`CHACHA +${ev.coins}`, ev.x, 2.2, ev.z, '#4ade80');
+        syncScoreBridge();
+      } else if (ev.type === 'self_paan_start') {
+        audio.fx('argue');
+        world.shake = 0.3;
+        showBanner(ev.line, 'gold', 2600);
+      } else if (ev.type === 'self_paan_got') {
+        audio.fx('tuck');
+        spawnFloat('KHUD LE LIYA! (NO TIP)', ev.x, 2.2, ev.z, '#ffb81c');
+      } else if (ev.type === 'self_paan_empty') {
+        audio.fx('burn');
+        world.shake = 0.5;
+        spawnFloat(ev.line || 'DUKAAN KHALI!', ev.x, 2.3, ev.z, '#ff4d3d');
       } else if (ev.type === 'plate_slide') {
         audio.fx('plate_slide');
         world.shake = 0.55;
@@ -521,6 +553,10 @@ async function boot() {
 
     const tuckBtn = document.querySelector('[data-quick="tuck"]');
     tuckBtn.classList.toggle('gold-glow', engine.chachaLuckyTimer > 0);
+    const paanBadge = $('q-paan-badge');
+    if (paanBadge) {
+      paanBadge.textContent = engine.chachaLuckyTimer > 0 ? 'BELL' : `${engine.paanStation.stock}`;
+    }
 
     // Contextual one-line tip
     let tip = '';
@@ -561,7 +597,10 @@ async function boot() {
     stationBadges.tuck.style.left = `${tuckPt.x}px`;
     stationBadges.tuck.style.top = `${tuckPt.y}px`;
     stationBadges.tuck.className = `st-badge${engine.chachaLuckyTimer > 0 ? ' good' : ''}`;
-    stationBadges.tuck.innerHTML = `<span class="st-ico">${ITEM_SVGS.tuck}</span><b>${engine.chachaLuckyTimer > 0 ? 'LUCKY PAAN!' : 'PAAN'}</b>`;
+    const paanLbl = engine.chachaLuckyTimer > 0
+      ? 'LUCKY PAAN!'
+      : `PAAN ${engine.paanStation.stock}/${engine.paanStation.maxStock}`;
+    stationBadges.tuck.innerHTML = `<span class="st-ico">${ITEM_SVGS.tuck}</span><b>${paanLbl}</b>`;
 
     // 3D-projected Customer Order Bubbles + Waiting Table Tip Pills
     engine.tables.forEach((tbl, idx) => {
@@ -579,14 +618,16 @@ async function boot() {
       const el = tableNodes[idx];
       if (!el) return;
       const cust = tbl.customer;
-      if (!cust || cust.state !== 'seated') { el.hidden = true; return; }
-      const seatX = tbl.x < 0 ? tbl.x - 0.6 : tbl.x + 0.6;
-      const pt = world.projectToScreen(seatX, 2.05, tbl.z);
+      const isSelfWalk = cust && (cust.state === 'walking_to_paan' || cust.state === 'at_paan' || cust.state === 'walking_back');
+      if (!cust || (cust.state !== 'seated' && !isSelfWalk)) { el.hidden = true; return; }
+      const seatX = isSelfWalk ? cust.x : (tbl.x < 0 ? tbl.x - 0.6 : tbl.x + 0.6);
+      const seatZ = isSelfWalk ? cust.z : tbl.z;
+      const pt = world.projectToScreen(seatX, 2.05, seatZ);
       if (!pt.visible) { el.hidden = true; return; }
       el.hidden = false;
-      el.style.left = `${Math.max(66, Math.min(world.width - 66, pt.x))}px`;
+      el.style.left = `${Math.max(72, Math.min(world.width - 72, pt.x))}px`;
       el.style.top = `${Math.max(82, Math.min(world.height - 110, pt.y))}px`;
-      el.classList.toggle('impatient', cust.frustrationStage === 1 && !cust.arguing);
+      el.classList.toggle('impatient', (cust.frustrationStage === 1 && !cust.arguing) || isSelfWalk);
       el.classList.toggle('arguing', cust.arguing);
 
       const spEl = el.querySelector('.ob-speech');

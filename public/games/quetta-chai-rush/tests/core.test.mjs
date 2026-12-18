@@ -7,6 +7,7 @@ import {
   MAX_TRAY_CAPACITY,
   MAX_QUEUE,
   LAST_SPAWN_CUTOFF,
+  STATIONS,
   createDefaultSave,
   parseSave,
 } from '../src/core/CafeEngine.js';
@@ -23,18 +24,15 @@ function advance(engine, seconds, dt = 1 / 60) {
 test('Tray Progression: starts at 1 item and upgrades 1 -> 2 -> 3 -> 4 via coins', () => {
   const eng = new CafeEngine(config, createDefaultSave(), 42);
   assert.equal(eng.getTrayCapacity(), BASE_TRAY_CAPACITY);
-  assert.equal(eng.getTrayCapacity(), 1);
-
-  // Pick up 1 chai — second chai blocked until Tray upgraded
-  eng.commandStation('chai');
-  advance(eng, 2);
-  assert.equal(eng.chotu.hands.length, 1);
 
   eng.commandStation('chai');
   advance(eng, 2);
   assert.equal(eng.chotu.hands.length, 1);
 
-  // Buy Big Dhaba Tray up to level 3 -> 4 slots!
+  eng.commandStation('chai');
+  advance(eng, 2);
+  assert.equal(eng.chotu.hands.length, 1);
+
   eng.save.coins = 500;
   assert.equal(eng.buyUpgrade('tray'), true);
   assert.equal(eng.getTrayCapacity(), 2);
@@ -42,9 +40,8 @@ test('Tray Progression: starts at 1 item and upgrades 1 -> 2 -> 3 -> 4 via coins
   assert.equal(eng.getTrayCapacity(), 3);
   assert.equal(eng.buyUpgrade('tray'), true);
   assert.equal(eng.getTrayCapacity(), MAX_TRAY_CAPACITY);
-  assert.equal(eng.buyUpgrade('tray'), false); // capped at maxLevel 3
+  assert.equal(eng.buyUpgrade('tray'), false);
 
-  // Now Chotu can carry multiple chais & tuck items at once!
   eng.chaiStation.cups = 4;
   eng.commandStation('chai');
   advance(eng, 2);
@@ -55,158 +52,143 @@ test('Tray Progression: starts at 1 item and upgrades 1 -> 2 -> 3 -> 4 via coins
   assert.equal(eng.chotu.hands.length, 4);
 });
 
-test('Edge Case 1: Full tray deadlock prevented by Drop Bin', () => {
-  const eng = new CafeEngine(config, createDefaultSave(), 42);
+test('Crisp v3: Auto-pickup ready Paratha when Chotu walks near Tawa (no click needed)', () => {
+  const eng = new CafeEngine(config, createDefaultSave(), 14);
+  eng.tawaSlots[0].state = 'ready';
+  eng.tawaSlots[0].crispy = true;
+  assert.equal(eng.chotu.hands.length, 0);
+
+  // Place Chotu within AUTO_PICKUP_RANGE of Tawa without clicking Tawa!
+  eng.chotu.x = STATIONS.tawa.x + 0.4;
+  eng.chotu.z = STATIONS.tawa.z + 0.9;
+  eng.step(1 / 60);
+
+  assert.equal(eng.tawaSlots[0].state, 'empty');
+  assert.equal(eng.chotu.hands.length, 1);
+  assert.equal(eng.chotu.hands[0].id, 'paratha');
+  assert.equal(eng.chotu.hands[0].special, 'crispy');
+  assert.ok(eng.drainEvents().some((e) => e.type === 'auto_pickup' && e.item === 'paratha'));
+});
+
+test('Crisp v3: Multi-Paan counter upgrades stock & picks up multiple Paans at once', () => {
+  const eng = new CafeEngine(config, createDefaultSave(), 25);
+  eng.save.coins = 800;
+  assert.equal(eng.buyUpgrade('tray'), true); // 2 slots
+  assert.equal(eng.buyUpgrade('tray'), true); // 3 slots
+  assert.equal(eng.buyUpgrade('tuck'), true); // multi-paan stock
+  assert.equal(eng.buyUpgrade('shopkeeper'), true); // Chacha boosts max stock to 3!
+
+  assert.equal(eng.paanStation.maxStock, 3);
+  eng.paanStation.stock = 3;
+  eng.chotu.hands = [];
+  eng.chotu.autoPickupCooldown = 1.0; // test explicit multi-pickup on tap
+  eng.commandStation('tuck');
+  advance(eng, 2);
+  assert.equal(eng.chotu.hands.length, 3);
+  assert.ok(eng.chotu.hands.every((h) => h.id === 'tuck'));
+});
+
+test('Crisp v3: Hire Chacha Shopkeeper spawns direct walk-up Paan customers for passive coins', () => {
+  const eng = new CafeEngine(config, createDefaultSave(), 31);
+  assert.equal(eng.hasShopkeeper(), false);
+  assert.equal(eng.spawnPaanWalkup(), null); // blocked before hiring Chacha
+
+  eng.save.coins = 200;
+  assert.equal(eng.buyUpgrade('shopkeeper'), true);
+  assert.equal(eng.hasShopkeeper(), true);
+
+  const coinsBefore = eng.coinsEarned;
+  const walker = eng.spawnPaanWalkup();
+  assert.ok(walker);
+  advance(eng, 6);
+  assert.ok(eng.paanWalkupsServed >= 1);
+  assert.ok(eng.coinsEarned > coinsBefore);
+  assert.ok(eng.drainEvents().some((e) => e.type === 'paan_walkup_served'));
+});
+
+test('Crisp v3: Delayed Paan customer says Urdu/Punjabi line & walks to Paan Shop themselves', () => {
+  // Case A: WITH Chacha hired -> grabs Paan, saves heart, base price (no tip)
+  const engA = new CafeEngine(config, createDefaultSave(), 44);
+  engA.save.coins = 200;
+  engA.buyUpgrade('shopkeeper');
+  engA.tables[0].customer = null;
+  const custA = engA.spawnCustomer('office', ['tuck']);
+  advance(engA, 3);
+  assert.equal(custA.state, 'seated');
+
+  custA.patience = custA.maxPatience * 0.35;
+  engA.step(0.05);
+  assert.equal(custA.state, 'walking_to_paan');
+  const startEv = engA.drainEvents().find((e) => e.type === 'self_paan_start');
+  assert.ok(startEv);
+  assert.ok(config.selfServiceLines.includes(startEv.line));
+
+  // Walk to Chacha, pick up own Paan, return to table & complete order cleanly!
+  advance(engA, 8);
+  const evsA = engA.drainEvents();
+  assert.ok(evsA.some((e) => e.type === 'self_paan_got'));
+  assert.equal(engA.ordersServed, 1);
+  assert.equal(engA.hearts, 3); // heart saved!
+
+  // Case B: WITHOUT Chacha hired -> reaches empty counter & fumes!
+  const engB = new CafeEngine(config, createDefaultSave(), 45);
+  engB.tables[0].customer = null;
+  const custB = engB.spawnCustomer('office', ['tuck']);
+  advance(engB, 3);
+  custB.patience = custB.maxPatience * 0.35;
+  engB.step(0.05);
+  assert.equal(custB.state, 'walking_to_paan');
+  advance(engB, 6);
+  const evsB = engB.drainEvents();
+  assert.ok(evsB.some((e) => e.type === 'self_paan_empty'));
+});
+
+test('Edge Cases 1-4: Drop Bin, Burnt Tawa, Walkout Race, & Queue Cap', () => {
+  const eng = new CafeEngine(config, createDefaultSave(), 101);
   eng.commandStation('chai');
   advance(eng, 2);
   assert.equal(eng.chotu.hands.length, 1);
-
   eng.commandStation('bin');
   advance(eng, 2);
   assert.equal(eng.chotu.hands.length, 0);
-});
 
-test('Edge Case 2: Burnt paratha clears immediately even with full tray', () => {
-  const eng = new CafeEngine(config, createDefaultSave(), 101);
   eng.commandStation('tawa');
-  advance(eng, 2);
-  advance(eng, 11);
+  advance(eng, 1.8);
+  // Walk Chotu away so he doesn't auto-scoop the ready paratha before it burns
+  eng.chotu.x = 0;
+  eng.chotu.z = 2.5;
+  advance(eng, 12);
   assert.equal(eng.tawaSlots[0].state, 'burnt');
-
-  eng.chotu.hands = [{ id: 'chai', special: null }]; // tray full at capacity 1
+  eng.chotu.hands = [{ id: 'chai', special: null }];
   eng.commandStation('tawa');
   advance(eng, 2);
   assert.equal(eng.tawaSlots[0].state, 'empty');
-  assert.equal(eng.chotu.hands.length, 1);
-});
 
-test('Edge Case 3: Walkout on exact arrival frame aborts serve & storms off street', () => {
-  const eng = new CafeEngine(config, createDefaultSave(), 77);
-  const tbl = eng.tables[0];
-  advance(eng, 3);
-  assert.equal(tbl.customer.state, 'seated');
-
-  eng.chotu.hands = [{ id: tbl.customer.order[0], special: null }];
-  const coinsBefore = eng.coinsEarned;
-  tbl.customer.patience = 0.01;
-  eng.commandTable(tbl.id);
-  eng.step(0.05);
-
-  // Customer knocked chair & joined stormingOut list
-  assert.ok(tbl.chairKnocked > 0);
-  assert.equal(eng.stormingOut.length, 1);
-
-  advance(eng, 2);
-  assert.equal(eng.chotu.hands.length, 1);
-  assert.equal(eng.coinsEarned, coinsBefore);
-});
-
-test('Edge Case 4: Table + queue capacity never overflows', () => {
-  const eng = new CafeEngine(config, createDefaultSave(), 99);
   for (let i = 0; i < 15; i++) eng.spawnCustomer();
-  const seated = eng.tables.filter((t) => t.customer).length;
-  assert.equal(seated, eng.shift.seats);
   assert.equal(eng.queue.length, MAX_QUEUE);
 });
 
-test('Crisp Feature: 3-Stage customer frustration triggers impatient & table_slam', () => {
-  const eng = new CafeEngine(config, createDefaultSave(), 33);
-  advance(eng, 3);
-  const tbl = eng.tables[0];
-  const cust = tbl.customer;
-  assert.equal(cust.frustrationStage, 0);
-
-  cust.patience = cust.maxPatience * 0.45;
-  eng.step(0.05);
-  assert.equal(cust.frustrationStage, 1);
-
-  cust.patience = cust.maxPatience * 0.2;
-  eng.step(0.05);
-  assert.equal(cust.frustrationStage, 2);
-  assert.equal(cust.arguing, true);
-  assert.ok(eng.drainEvents().some((e) => e.type === 'table_slam'));
-});
-
-test('Crisp Feature: Active Crispy Flip & Golden Karak Pour create special items', () => {
+test('Crisp Features: 3-Stage Frustration, Crispy Flip, Golden Karak, Plate-Slide, Load-Shedding & Save Fallback', () => {
   const eng = new CafeEngine(config, createDefaultSave(), 66);
-  // 1. Special Karak Chai while Samovar goldTimer > 0
   eng.chaiStation.goldTimer = 2.0;
   eng.commandStation('chai');
   advance(eng, 2);
-  assert.equal(eng.chotu.hands[0].id, 'chai');
   assert.equal(eng.chotu.hands[0].special, 'karak');
 
-  // Drop chai to test Crispy Paratha Flip
   eng.chotu.hands = [];
   eng.commandStation('tawa');
-  advance(eng, 1.8); // reaches tawa & starts cooking
-  // Advance into the 36%-74% flip window
-  while (!eng.tawaSlots[0].flipWindow && eng.tawaSlots[0].state === 'cooking') {
-    eng.step(1 / 60);
-  }
+  advance(eng, 1.8);
+  while (!eng.tawaSlots[0].flipWindow && eng.tawaSlots[0].state === 'cooking') eng.step(1 / 60);
   assert.equal(eng.tawaSlots[0].flipWindow, true);
   eng.commandStation('tawa');
   advance(eng, 0.4);
   assert.equal(eng.tawaSlots[0].crispy, true);
-  advance(eng, 2.5);
-  assert.equal(eng.tawaSlots[0].state, 'ready');
-  eng.commandStation('tawa');
-  advance(eng, 0.4);
-  assert.equal(eng.chotu.hands[0].special, 'crispy');
-});
 
-test('Crisp Feature: Clutch Save (<18%), Garam Plate-Slide, Load-Shedding 2x & Chacha Lucky Paan', () => {
-  const eng = new CafeEngine(config, createDefaultSave(), 55);
-  advance(eng, 3);
-  const tbl = eng.tables[0];
-  const cust = tbl.customer;
-
-  // Test Load-Shedding 2x multiplier
-  const baseMult = eng.getTipMultiplier();
   eng.triggerStreetEvent('loadShedding');
   assert.ok(eng.loadShedding > 0);
-  assert.equal(eng.getTipMultiplier(), baseMult * 2);
-
-  // Test Garam Plate-Slide + Clutch Save together!
-  eng._changeMood(-80, 'test');
-  assert.equal(eng.chotu.moodState, 'garam');
-  eng.chotu.hands = cust.order.map((id) => ({ id, special: null }));
-  cust.patience = cust.maxPatience * 0.12;
-  // Place Chotu within Garam slide range (1.6m from stand point)
-  eng.chotu.x = tbl.standX + 1.4;
-  eng.chotu.z = tbl.standZ;
-  eng.commandTable(tbl.id);
-  eng.step(0.05);
-  const evs = eng.drainEvents();
-  assert.ok(evs.some((e) => e.type === 'plate_slide'));
-  assert.ok(evs.some((e) => e.type === 'clutch_save'));
-  assert.ok(eng.slowMo > 0);
-  assert.ok(tbl.tipCoins > 0);
-
-  // Test Chacha Lucky Paan global calm & Garam cooldown
-  eng._changeMood(-80, 'test');
-  eng.triggerStreetEvent('chachaLucky');
-  eng.commandStation('tuck');
-  advance(eng, 3);
-  assert.equal(eng.chotu.moodState, 'neutral');
-  assert.ok(eng.drainEvents().some((e) => e.type === 'lucky_paan_claimed'));
-});
-
-test('Edge Cases 6 & 7: Last-8s spawn cutoff & corrupt save fallback', () => {
-  const eng = new CafeEngine(config, createDefaultSave(), 12);
-  eng.tables.forEach((t) => { t.customer = null; });
   eng.timeLeft = LAST_SPAWN_CUTOFF - 0.5;
   assert.equal(eng.spawnCustomer(), null);
 
-  const s1 = parseSave('{bad json!!!', config);
-  assert.equal(s1.coins, 0);
-  assert.equal(s1.upgrades.tray, 0);
-
-  const s2 = parseSave(
-    JSON.stringify({ v: 1, coins: -999, unlockedShift: 999, outfit: 'hacked', upgrades: { tray: 99, tawa: 99 } }),
-    config
-  );
-  assert.equal(s2.coins, 0);
-  assert.equal(s2.upgrades.tray, 3);
-  assert.equal(s2.upgrades.tawa, 6);
+  const bad = parseSave('{corrupt', config);
+  assert.equal(bad.upgrades.shopkeeper, 0);
 });

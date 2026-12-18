@@ -444,6 +444,7 @@ export class CafeWorld {
     this.customerRigs = new Map();
     this.tawaVisuals = [];
     this.chaiCupMeshes = [];
+    this.paanStockMeshes = [];
     this.tableExtras = [];
     this.stationRings = {};
     this.slidingPlates = [];
@@ -516,6 +517,14 @@ export class CafeWorld {
       cup.position.set(STATIONS.chai.x + 0.35 + (i % 2) * 0.22, 1.06, STATIONS.chai.z - 0.16 - Math.floor(i / 2) * 0.2);
       this.scene.add(cup);
       return cup;
+    });
+
+    // Ready Meetha Paans perched on Chacha's Paan Counter (1..3 stock!)
+    this.paanStockMeshes = [0, 1, 2].map((i) => {
+      const paan = buildItemMesh('tuck');
+      paan.position.set(STATIONS.tuck.x + 0.05 + (i - 1) * 0.36, 1.06, STATIONS.tuck.z - 0.45);
+      this.scene.add(paan);
+      return paan;
     });
 
     // Dynamic table extras: tip coin stacks + knockable outer plastic chair!
@@ -1008,14 +1017,19 @@ export class CafeWorld {
     this.stationRings.tuck.visible = engine.chachaLuckyTimer > 0;
     if (this.stationRings.tuck.visible) this.stationRings.tuck.scale.setScalar(1 + Math.sin(this.time * 10) * 0.12);
 
-    // 2. Ustad & Chacha
+    // 2. Ustad & Hireable Chacha Paanwala
     this.ustadRig.armR.rotation.x = -0.8 + Math.sin(this.time * 5.2) * 0.32;
     this.ustadRig.head.rotation.y = Math.sin(this.time * 1.4) * 0.18;
-    this.chachaRig.armL.rotation.x = engine.chachaLuckyTimer > 0 ? -2.3 + Math.sin(this.time * 16) * 0.3 : -0.5 + Math.sin(this.time * 3.1) * 0.25;
-    this.chachaRig.head.rotation.y = Math.sin(this.time * 1.8) * 0.22;
+    const hasChacha = engine.hasShopkeeper();
+    this.chachaRig.root.visible = hasChacha;
+    if (hasChacha) {
+      this.chachaRig.armL.rotation.x = engine.chachaLuckyTimer > 0 ? -2.3 + Math.sin(this.time * 16) * 0.3 : -0.5 + Math.sin(this.time * 3.1) * 0.25;
+      this.chachaRig.head.rotation.y = Math.sin(this.time * 1.8) * 0.22;
+    }
 
-    // 3. Chai Cups, Tawa Parathas & Dynamic Table Extras (Coins + Knocked Chair!)
+    // 3. Chai Cups, Paan Counter Stock, Tawa Parathas & Dynamic Table Extras
     this.chaiCupMeshes.forEach((cup, i) => { cup.visible = i < engine.chaiStation.cups; });
+    this.paanStockMeshes.forEach((paan, i) => { paan.visible = i < engine.paanStation.stock; });
     this.tawaVisuals.forEach((vis, i) => {
       const slot = engine.tawaSlots[i];
       if (!slot || slot.state === 'empty') { vis.group.visible = false; return; }
@@ -1048,9 +1062,9 @@ export class CafeWorld {
       ex.chair.position.x = ex.baseX + (tbl.chairKnocked > 0 ? ex.side * 0.25 : 0);
     });
 
-    // 4. Sync Active Customers (seated + walking + queue + dramatic stormingOut!)
+    // 4. Sync Active Customers (seated + walking + queue + stormingOut + direct Paan walk-ups!)
     const activeIds = new Set();
-    const allCusts = [...engine.queue, ...engine.stormingOut];
+    const allCusts = [...engine.queue, ...engine.stormingOut, ...engine.paanWalkups];
     for (const tbl of engine.tables) if (tbl.customer) allCusts.push(tbl.customer);
 
     for (const cust of allCusts) {
@@ -1058,9 +1072,11 @@ export class CafeWorld {
       const rig = this._syncCustomerRig(cust);
       const seated = cust.state === 'seated' || cust.state === 'leaving_happy';
       const storming = cust.state === 'storming_out';
+      const selfWalk = cust.state === 'walking_to_paan' || cust.state === 'walking_back';
+      const atPaan = cust.state === 'at_paan' || cust.state === 'buying';
       const yOff = seated
         ? (cust.arguing ? 0.16 + Math.abs(Math.sin(this.time * 12)) * 0.14 : cust.frustrationStage === 1 ? 0.06 + Math.abs(Math.sin(this.time * 7)) * 0.05 : 0.04)
-        : Math.abs(Math.cos(cust.walkPhase)) * 0.08;
+        : atPaan ? 0.04 : Math.abs(Math.cos(cust.walkPhase)) * 0.08;
       const sx = seated ? (cust.x < 0 ? cust.x - 0.78 : cust.x + 0.78) : cust.x;
       rig.root.position.set(sx, yOff, cust.z);
       rig.root.rotation.y = cust.facing;
@@ -1075,7 +1091,6 @@ export class CafeWorld {
           rig.browR.rotation.z = 0.48;
           if (Math.random() < dt * 8) this.puff(sx, 1.5, cust.z, 1, ['#ff4d3d', '#ffffff'], 0.7, 0.14, 1.4, 0.45);
         } else if (cust.frustrationStage === 1) {
-          // Impatient watch-checking animation!
           rig.armL.rotation.x = -1.15;
           rig.armR.rotation.x = -0.8 + Math.sin(this.time * 9) * 0.25;
           rig.browL.rotation.z = -0.22;
@@ -1091,14 +1106,21 @@ export class CafeWorld {
           rig.browL.rotation.z = 0;
           rig.browR.rotation.z = 0;
         }
+      } else if (atPaan) {
+        rig.legL.rotation.x = 0;
+        rig.legR.rotation.x = 0;
+        rig.armL.rotation.x = -0.8;
+        rig.armR.rotation.x = -1.2 + Math.sin(this.time * 8) * 0.25;
+        rig.browL.rotation.z = 0;
+        rig.browR.rotation.z = 0;
       } else {
-        const w = Math.sin(cust.walkPhase) * (storming ? 1.15 : 0.85);
+        const w = Math.sin(cust.walkPhase) * (storming || selfWalk ? 1.1 : 0.85);
         rig.legL.rotation.x = -w;
         rig.legR.rotation.x = w;
-        rig.armL.rotation.x = storming ? -1.8 + w * 0.5 : w * 0.8;
-        rig.armR.rotation.x = storming ? -1.8 - w * 0.5 : -w * 0.8;
-        rig.browL.rotation.z = storming ? -0.45 : 0;
-        rig.browR.rotation.z = storming ? 0.45 : 0;
+        rig.armL.rotation.x = storming ? -1.8 + w * 0.5 : selfWalk ? -1.1 + w * 0.4 : w * 0.8;
+        rig.armR.rotation.x = storming ? -1.8 - w * 0.5 : selfWalk ? -1.1 - w * 0.4 : -w * 0.8;
+        rig.browL.rotation.z = storming || selfWalk ? -0.35 : 0;
+        rig.browR.rotation.z = storming || selfWalk ? 0.35 : 0;
       }
     }
 

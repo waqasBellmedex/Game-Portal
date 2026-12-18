@@ -22,14 +22,30 @@
     },
     "tuck": {
       "id": "tuck",
-      "name": "Paan & Soda",
-      "urdu": "پان سوڈا",
+      "name": "Meetha Paan",
+      "urdu": "پان",
       "price": 24,
       "prepTime": 0.45,
       "specialMultiplier": 2.0,
       "color": "#2fa84f"
     }
   },
+  "selfServiceLines": [
+    "Yar Khan, main khud hi le aata hoon!",
+    "Apne mare bina jannat nahi milti!",
+    "Main apey le aasan, chaddo yar!",
+    "Khud hi chala jata hoon yar!",
+    "Chotu rehne do, main khud le leta hoon!"
+  ],
+  "chotuReplies": [
+    "Haan bhai le aao, bill idhar dena!",
+    "Gussa na karo ustad!",
+    "Chacha se khud le lo bhai!"
+  ],
+  "emptyShopLines": [
+    "Dukaan bhi khali hai?!",
+    "Chacha kidhar gaya?!"
+  ],
   "archetypes": {
     "driver": {
       "id": "driver",
@@ -79,7 +95,7 @@
       "hasGlasses": false,
       "hasCap": false,
       "lines": {
-        "order": ["Do cup lagao!", "Chai + tuck bhai!"],
+        "order": ["Do cup lagao!", "Chai + paan bhai!"],
         "impatient": ["Oye Chotu jaldi!", "Chai thandi na ho!"],
         "argue": ["Chotu so gaya kya?!", "Bhai hum bhi hain!"],
         "happy": ["Maza aa gaya!", "Best Quetta cafe!"]
@@ -170,10 +186,26 @@
     {
       "id": "tray",
       "name": "Big Dhaba Tray",
-      "desc": "Carry multiple chais & parathas at once (1 → 2 → 3 → 4!)",
+      "desc": "Carry multiple chais, parathas & paans at once (1 → 2 → 3 → 4!)",
       "baseCost": 40,
       "growth": 2.1,
       "maxLevel": 3
+    },
+    {
+      "id": "shopkeeper",
+      "name": "Hire Chacha Paanwala",
+      "desc": "Chacha runs Paan Shop, serves walk-ups for passive coins & helps self-serve tables!",
+      "baseCost": 85,
+      "growth": 1.0,
+      "maxLevel": 1
+    },
+    {
+      "id": "tuck",
+      "name": "Multi-Paan Counter",
+      "desc": "Stock up to 3 ready Paans at once, faster prep & bigger Paan profits!",
+      "baseCost": 55,
+      "growth": 1.6,
+      "maxLevel": 6
     },
     {
       "id": "chappals",
@@ -205,14 +237,6 @@
       "desc": "Build Khush ×2 faster & calm angry office guys longer",
       "baseCost": 60,
       "growth": 1.55,
-      "maxLevel": 6
-    },
-    {
-      "id": "tuck",
-      "name": "Chacha Shortcut",
-      "desc": "Instant side pickup & higher bonus tips from Paan Shop",
-      "baseCost": 70,
-      "growth": 1.6,
       "maxLevel": 6
     }
   ],
@@ -255,10 +279,10 @@
     }
   ],
   "shifts": [
-    { "id": 0, "theme": 0, "duration": 62, "goalCoins": 95, "goalOrders": 5, "seats": 3, "spawnEvery": 6.0, "patienceScale": 1.22, "items": ["chai", "paratha"], "archetypes": ["driver", "friends", "office"], "doubleChance": 0.15, "events": ["chachaLucky"] },
-    { "id": 1, "theme": 0, "duration": 65, "goalCoins": 135, "goalOrders": 6, "seats": 3, "spawnEvery": 5.5, "patienceScale": 1.14, "items": ["chai", "paratha"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.25, "events": ["chachaLucky", "officeRush"] },
-    { "id": 2, "theme": 0, "duration": 68, "goalCoins": 175, "goalOrders": 7, "seats": 4, "spawnEvery": 5.1, "patienceScale": 1.08, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.32, "events": ["chachaLucky", "officeRush", "loadShedding"] },
-    { "id": 3, "theme": 0, "duration": 70, "goalCoins": 215, "goalOrders": 8, "seats": 4, "spawnEvery": 4.8, "patienceScale": 1.04, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.4, "events": ["chachaLucky", "officeRush", "loadShedding"] },
+    { "id": 0, "theme": 0, "duration": 62, "goalCoins": 95, "goalOrders": 5, "seats": 3, "spawnEvery": 6.0, "patienceScale": 1.22, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "friends", "office"], "doubleChance": 0.2, "events": ["chachaLucky"] },
+    { "id": 1, "theme": 0, "duration": 65, "goalCoins": 135, "goalOrders": 6, "seats": 3, "spawnEvery": 5.5, "patienceScale": 1.14, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.28, "events": ["chachaLucky", "officeRush"] },
+    { "id": 2, "theme": 0, "duration": 68, "goalCoins": 175, "goalOrders": 7, "seats": 4, "spawnEvery": 5.1, "patienceScale": 1.08, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.34, "events": ["chachaLucky", "officeRush", "loadShedding"] },
+    { "id": 3, "theme": 0, "duration": 70, "goalCoins": 215, "goalOrders": 8, "seats": 4, "spawnEvery": 4.8, "patienceScale": 1.04, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.42, "events": ["chachaLucky", "officeRush", "loadShedding"] },
     { "id": 4, "theme": 0, "duration": 72, "goalCoins": 255, "goalOrders": 9, "seats": 4, "spawnEvery": 4.5, "patienceScale": 1.0, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends", "vip"], "doubleChance": 0.48, "events": ["chachaLucky", "officeRush", "loadShedding"] },
 
     { "id": 5, "theme": 1, "duration": 70, "goalCoins": 280, "goalOrders": 9, "seats": 4, "spawnEvery": 4.4, "patienceScale": 0.96, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "driver", "friends"], "doubleChance": 0.5, "events": ["officeRush", "chachaLucky", "loadShedding"] },
