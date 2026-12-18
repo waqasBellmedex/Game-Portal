@@ -6,6 +6,7 @@
       "urdu": "چائے",
       "price": 18,
       "prepTime": 1.6,
+      "specialMultiplier": 1.6,
       "color": "#d9822b"
     },
     "paratha": {
@@ -13,9 +14,10 @@
       "name": "Lacha Paratha",
       "urdu": "پراٹھا",
       "price": 28,
-      "cookTime": 2.6,
-      "readyWindow": 7.0,
+      "cookTime": 2.7,
+      "readyWindow": 7.2,
       "warnWindow": 2.6,
+      "specialMultiplier": 1.5,
       "color": "#f4b942"
     },
     "tuck": {
@@ -23,7 +25,8 @@
       "name": "Paan & Soda",
       "urdu": "پان سوڈا",
       "price": 24,
-      "prepTime": 0.5,
+      "prepTime": 0.45,
+      "specialMultiplier": 2.0,
       "color": "#2fa84f"
     }
   },
@@ -33,7 +36,7 @@
       "name": "Rickshaw Ustad",
       "patience": 34,
       "tipBonus": 1.25,
-      "arguesAt": 0.22,
+      "arguesAt": 0.28,
       "shirt": "#1c7fb8",
       "vest": "#24356e",
       "hasTie": false,
@@ -41,16 +44,17 @@
       "hasCap": true,
       "lines": {
         "order": ["Karak chai bhai!", "Jaldi laao yaar!"],
-        "argue": ["Oye sawari khari hai!", "Kitna time lagega?!"],
+        "impatient": ["Bhai kidhar reh gaye?", "Sawari khari hai!"],
+        "argue": ["Oye 10 min ho gaye!", "Ustad ko bulao!"],
         "happy": ["Wah ustad!", "Zindabad chai!"]
       }
     },
     "office": {
       "id": "office",
       "name": "Office Bhai",
-      "patience": 24,
-      "tipBonus": 1.35,
-      "arguesAt": 0.38,
+      "patience": 25,
+      "tipBonus": 1.4,
+      "arguesAt": 0.32,
       "shirt": "#f3eee4",
       "vest": "#5c5346",
       "hasTie": true,
@@ -58,7 +62,8 @@
       "hasCap": false,
       "lines": {
         "order": ["Break sirf 10 min!", "Jaldi chai paratha!"],
-        "argue": ["Bhai break khatam!", "Boss maar dega!", "15 minute ho gaye!"],
+        "impatient": ["Time check karo bhai!", "Office late ho raha!"],
+        "argue": ["Break khatam ho gaya!", "Boss maar dega!", "Manager ko bulao!"],
         "happy": ["Time pe mil gaya!", "Shukriya bhai!"]
       }
     },
@@ -67,7 +72,7 @@
       "name": "Dost Yaar",
       "patience": 38,
       "tipBonus": 1.4,
-      "arguesAt": 0.2,
+      "arguesAt": 0.25,
       "shirt": "#2fa84f",
       "vest": "#e8831c",
       "hasTie": false,
@@ -75,7 +80,8 @@
       "hasCap": false,
       "lines": {
         "order": ["Do cup lagao!", "Chai + tuck bhai!"],
-        "argue": ["Chotu so gaya kya?", "Bhai hum bhi hain!"],
+        "impatient": ["Oye Chotu jaldi!", "Chai thandi na ho!"],
+        "argue": ["Chotu so gaya kya?!", "Bhai hum bhi hain!"],
         "happy": ["Maza aa gaya!", "Best Quetta cafe!"]
       }
     },
@@ -83,8 +89,8 @@
       "id": "vip",
       "name": "Seth Sahab",
       "patience": 28,
-      "tipBonus": 1.75,
-      "arguesAt": 0.34,
+      "tipBonus": 1.8,
+      "arguesAt": 0.32,
       "shirt": "#8a3fb0",
       "vest": "#ffb81c",
       "hasTie": false,
@@ -92,7 +98,8 @@
       "hasCap": true,
       "lines": {
         "order": ["Special nashta lao!", "Meetha paan bhi!"],
-        "argue": ["Yeh kya service hai!", "Chotu dhyan kidhar?!"],
+        "impatient": ["Kitni der lagao ge?", "Dhyan kidhar hai?"],
+        "argue": ["Yeh kya service hai?!", "Ustad! Idhar aao!"],
         "happy": ["Aala! Keep tip!", "Shandar chai!"]
       }
     }
@@ -160,6 +167,14 @@
     }
   ],
   "upgrades": [
+    {
+      "id": "tray",
+      "name": "Big Dhaba Tray",
+      "desc": "Carry multiple chais & parathas at once (1 → 2 → 3 → 4!)",
+      "baseCost": 40,
+      "growth": 2.1,
+      "maxLevel": 3
+    },
     {
       "id": "chappals",
       "name": "Quick Chappals",
@@ -240,28 +255,28 @@
     }
   ],
   "shifts": [
-    { "id": 0, "theme": 0, "duration": 62, "goalCoins": 110, "goalOrders": 5, "seats": 3, "spawnEvery": 6.2, "patienceScale": 1.2, "items": ["chai", "paratha"], "archetypes": ["driver", "friends"], "doubleChance": 0.2 },
-    { "id": 1, "theme": 0, "duration": 65, "goalCoins": 145, "goalOrders": 6, "seats": 3, "spawnEvery": 5.6, "patienceScale": 1.12, "items": ["chai", "paratha"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.3 },
-    { "id": 2, "theme": 0, "duration": 68, "goalCoins": 180, "goalOrders": 7, "seats": 4, "spawnEvery": 5.2, "patienceScale": 1.08, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.35 },
-    { "id": 3, "theme": 0, "duration": 70, "goalCoins": 215, "goalOrders": 8, "seats": 4, "spawnEvery": 4.9, "patienceScale": 1.04, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.42 },
-    { "id": 4, "theme": 0, "duration": 72, "goalCoins": 250, "goalOrders": 9, "seats": 4, "spawnEvery": 4.6, "patienceScale": 1.0, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends", "vip"], "doubleChance": 0.48 },
+    { "id": 0, "theme": 0, "duration": 62, "goalCoins": 95, "goalOrders": 5, "seats": 3, "spawnEvery": 6.0, "patienceScale": 1.22, "items": ["chai", "paratha"], "archetypes": ["driver", "friends", "office"], "doubleChance": 0.15, "events": ["chachaLucky"] },
+    { "id": 1, "theme": 0, "duration": 65, "goalCoins": 135, "goalOrders": 6, "seats": 3, "spawnEvery": 5.5, "patienceScale": 1.14, "items": ["chai", "paratha"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.25, "events": ["chachaLucky", "officeRush"] },
+    { "id": 2, "theme": 0, "duration": 68, "goalCoins": 175, "goalOrders": 7, "seats": 4, "spawnEvery": 5.1, "patienceScale": 1.08, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.32, "events": ["chachaLucky", "officeRush", "loadShedding"] },
+    { "id": 3, "theme": 0, "duration": 70, "goalCoins": 215, "goalOrders": 8, "seats": 4, "spawnEvery": 4.8, "patienceScale": 1.04, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends"], "doubleChance": 0.4, "events": ["chachaLucky", "officeRush", "loadShedding"] },
+    { "id": 4, "theme": 0, "duration": 72, "goalCoins": 255, "goalOrders": 9, "seats": 4, "spawnEvery": 4.5, "patienceScale": 1.0, "items": ["chai", "paratha", "tuck"], "archetypes": ["driver", "office", "friends", "vip"], "doubleChance": 0.48, "events": ["chachaLucky", "officeRush", "loadShedding"] },
 
-    { "id": 5, "theme": 1, "duration": 70, "goalCoins": 270, "goalOrders": 9, "seats": 4, "spawnEvery": 4.5, "patienceScale": 0.96, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "driver", "friends"], "doubleChance": 0.5 },
-    { "id": 6, "theme": 1, "duration": 72, "goalCoins": 300, "goalOrders": 10, "seats": 4, "spawnEvery": 4.3, "patienceScale": 0.94, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "friends", "vip"], "doubleChance": 0.52 },
-    { "id": 7, "theme": 1, "duration": 74, "goalCoins": 330, "goalOrders": 11, "seats": 4, "spawnEvery": 4.1, "patienceScale": 0.92, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "driver", "vip"], "doubleChance": 0.56 },
-    { "id": 8, "theme": 1, "duration": 75, "goalCoins": 360, "goalOrders": 11, "seats": 4, "spawnEvery": 3.9, "patienceScale": 0.9, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "friends", "vip"], "doubleChance": 0.6 },
-    { "id": 9, "theme": 1, "duration": 78, "goalCoins": 400, "goalOrders": 12, "seats": 4, "spawnEvery": 3.7, "patienceScale": 0.88, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "driver", "vip"], "doubleChance": 0.65 },
+    { "id": 5, "theme": 1, "duration": 70, "goalCoins": 280, "goalOrders": 9, "seats": 4, "spawnEvery": 4.4, "patienceScale": 0.96, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "driver", "friends"], "doubleChance": 0.5, "events": ["officeRush", "chachaLucky", "loadShedding"] },
+    { "id": 6, "theme": 1, "duration": 72, "goalCoins": 310, "goalOrders": 10, "seats": 4, "spawnEvery": 4.2, "patienceScale": 0.94, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "friends", "vip"], "doubleChance": 0.54, "events": ["officeRush", "chachaLucky", "loadShedding"] },
+    { "id": 7, "theme": 1, "duration": 74, "goalCoins": 345, "goalOrders": 11, "seats": 4, "spawnEvery": 4.0, "patienceScale": 0.92, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "driver", "vip"], "doubleChance": 0.58, "events": ["officeRush", "chachaLucky", "loadShedding"] },
+    { "id": 8, "theme": 1, "duration": 75, "goalCoins": 380, "goalOrders": 11, "seats": 4, "spawnEvery": 3.85, "patienceScale": 0.9, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "friends", "vip"], "doubleChance": 0.62, "events": ["officeRush", "chachaLucky", "loadShedding"] },
+    { "id": 9, "theme": 1, "duration": 78, "goalCoins": 420, "goalOrders": 12, "seats": 4, "spawnEvery": 3.7, "patienceScale": 0.88, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "office", "driver", "vip"], "doubleChance": 0.66, "events": ["officeRush", "chachaLucky", "loadShedding"] },
 
-    { "id": 10, "theme": 2, "duration": 76, "goalCoins": 420, "goalOrders": 12, "seats": 4, "spawnEvery": 3.8, "patienceScale": 0.9, "items": ["chai", "paratha", "tuck"], "archetypes": ["friends", "friends", "office", "vip"], "doubleChance": 0.68 },
-    { "id": 11, "theme": 2, "duration": 78, "goalCoins": 455, "goalOrders": 13, "seats": 4, "spawnEvery": 3.6, "patienceScale": 0.88, "items": ["chai", "paratha", "tuck"], "archetypes": ["friends", "office", "driver", "vip"], "doubleChance": 0.7 },
-    { "id": 12, "theme": 2, "duration": 80, "goalCoins": 490, "goalOrders": 14, "seats": 4, "spawnEvery": 3.5, "patienceScale": 0.86, "items": ["chai", "paratha", "tuck"], "archetypes": ["friends", "office", "vip", "driver"], "doubleChance": 0.72 },
-    { "id": 13, "theme": 2, "duration": 80, "goalCoins": 525, "goalOrders": 14, "seats": 4, "spawnEvery": 3.35, "patienceScale": 0.84, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "friends", "vip", "vip"], "doubleChance": 0.75 },
-    { "id": 14, "theme": 2, "duration": 82, "goalCoins": 565, "goalOrders": 15, "seats": 4, "spawnEvery": 3.25, "patienceScale": 0.82, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "friends", "vip", "driver"], "doubleChance": 0.78 },
+    { "id": 10, "theme": 2, "duration": 76, "goalCoins": 445, "goalOrders": 12, "seats": 4, "spawnEvery": 3.75, "patienceScale": 0.9, "items": ["chai", "paratha", "tuck"], "archetypes": ["friends", "friends", "office", "vip"], "doubleChance": 0.68, "events": ["loadShedding", "chachaLucky", "officeRush"] },
+    { "id": 11, "theme": 2, "duration": 78, "goalCoins": 480, "goalOrders": 13, "seats": 4, "spawnEvery": 3.6, "patienceScale": 0.88, "items": ["chai", "paratha", "tuck"], "archetypes": ["friends", "office", "driver", "vip"], "doubleChance": 0.7, "events": ["loadShedding", "chachaLucky", "officeRush"] },
+    { "id": 12, "theme": 2, "duration": 80, "goalCoins": 520, "goalOrders": 14, "seats": 4, "spawnEvery": 3.45, "patienceScale": 0.86, "items": ["chai", "paratha", "tuck"], "archetypes": ["friends", "office", "vip", "driver"], "doubleChance": 0.72, "events": ["loadShedding", "chachaLucky", "officeRush"] },
+    { "id": 13, "theme": 2, "duration": 80, "goalCoins": 560, "goalOrders": 14, "seats": 4, "spawnEvery": 3.35, "patienceScale": 0.84, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "friends", "vip", "vip"], "doubleChance": 0.75, "events": ["loadShedding", "chachaLucky", "officeRush"] },
+    { "id": 14, "theme": 2, "duration": 82, "goalCoins": 600, "goalOrders": 15, "seats": 4, "spawnEvery": 3.25, "patienceScale": 0.82, "items": ["chai", "paratha", "tuck"], "archetypes": ["office", "friends", "vip", "driver"], "doubleChance": 0.78, "events": ["loadShedding", "chachaLucky", "officeRush"] },
 
-    { "id": 15, "theme": 3, "duration": 80, "goalCoins": 590, "goalOrders": 15, "seats": 4, "spawnEvery": 3.25, "patienceScale": 0.84, "items": ["chai", "paratha", "tuck"], "archetypes": ["vip", "office", "friends", "driver"], "doubleChance": 0.78 },
-    { "id": 16, "theme": 3, "duration": 82, "goalCoins": 630, "goalOrders": 16, "seats": 4, "spawnEvery": 3.15, "patienceScale": 0.82, "items": ["chai", "paratha", "tuck"], "archetypes": ["vip", "office", "friends", "office"], "doubleChance": 0.8 },
-    { "id": 17, "theme": 3, "duration": 84, "goalCoins": 670, "goalOrders": 17, "seats": 4, "spawnEvery": 3.05, "patienceScale": 0.8, "items": ["vip", "office", "friends", "driver"], "doubleChance": 0.82 },
-    { "id": 18, "theme": 3, "duration": 85, "goalCoins": 710, "goalOrders": 17, "seats": 4, "spawnEvery": 2.95, "patienceScale": 0.78, "items": ["chai", "paratha", "tuck"], "archetypes": ["vip", "office", "friends", "vip"], "doubleChance": 0.84 },
-    { "id": 19, "theme": 3, "duration": 88, "goalCoins": 760, "goalOrders": 18, "seats": 4, "spawnEvery": 2.85, "patienceScale": 0.76, "items": ["chai", "paratha", "tuck"], "archetypes": ["vip", "office", "friends", "vip"], "doubleChance": 0.86 }
+    { "id": 15, "theme": 3, "duration": 80, "goalCoins": 630, "goalOrders": 15, "seats": 4, "spawnEvery": 3.25, "patienceScale": 0.84, "items": ["chai", "paratha", "tuck"], "archetypes": ["vip", "office", "friends", "driver"], "doubleChance": 0.78, "events": ["loadShedding", "chachaLucky", "officeRush"] },
+    { "id": 16, "theme": 3, "duration": 82, "goalCoins": 670, "goalOrders": 16, "seats": 4, "spawnEvery": 3.15, "patienceScale": 0.82, "items": ["chai", "paratha", "tuck"], "archetypes": ["vip", "office", "friends", "office"], "doubleChance": 0.8, "events": ["loadShedding", "chachaLucky", "officeRush"] },
+    { "id": 17, "theme": 3, "duration": 84, "goalCoins": 715, "goalOrders": 17, "seats": 4, "spawnEvery": 3.05, "patienceScale": 0.8, "items": ["chai", "paratha", "tuck"], "archetypes": ["vip", "office", "friends", "driver"], "doubleChance": 0.82, "events": ["loadShedding", "chachaLucky", "officeRush"] },
+    { "id": 18, "theme": 3, "duration": 85, "goalCoins": 760, "goalOrders": 17, "seats": 4, "spawnEvery": 2.95, "patienceScale": 0.78, "items": ["chai", "paratha", "tuck"], "archetypes": ["vip", "office", "friends", "vip"], "doubleChance": 0.84, "events": ["loadShedding", "chachaLucky", "officeRush"] },
+    { "id": 19, "theme": 3, "duration": 88, "goalCoins": 820, "goalOrders": 18, "seats": 4, "spawnEvery": 2.85, "patienceScale": 0.76, "items": ["chai", "paratha", "tuck"], "archetypes": ["vip", "office", "friends", "vip"], "doubleChance": 0.86, "events": ["loadShedding", "chachaLucky", "officeRush"] }
   ]
 }

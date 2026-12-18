@@ -1,5 +1,5 @@
 /**
- * Synthesized WebAudio street café groove, kitchen SFX, and Urdu formant callouts.
+ * Synthesized WebAudio street café groove, kitchen SFX, street events, and Urdu formant callouts.
  * Zero external audio files — instant startup.
  */
 export class CafeAudio {
@@ -41,8 +41,8 @@ export class CafeAudio {
 
   applyVolume() {
     if (!this.ctx) return;
-    this.master.gain.value = !this.soundOn || document.hidden ? 0 : 0.75;
-    this.musicGain.gain.value = this.musicOn ? 0.38 : 0;
+    this.master.gain.value = !this.soundOn || document.hidden ? 0 : 0.78;
+    this.musicGain.gain.value = this.musicOn ? 0.36 : 0;
   }
 
   setPrefs(soundOn, musicOn) {
@@ -86,9 +86,6 @@ export class CafeAudio {
     src.stop(t + dur + 0.02);
   }
 
-  /**
-   * 3-bandpass vowel formant callout (same vocal synthesis technique as Aunty's Watching).
-   */
   callout(kind) {
     if (!this.ctx || !this.soundOn) return;
     const c = this.ctx;
@@ -139,11 +136,18 @@ export class CafeAudio {
       this.noise(1400, 0.22, 0.22, 'bandpass', t, this.master, 2.5);
       this.tone(360, 620, 0.18, 0.16, 'sine', t);
       this.callout('chai');
+    } else if (kind === 'karak_pour') {
+      this.noise(1800, 0.26, 0.24, 'bandpass', t, this.master, 2.8);
+      [0, 4, 7, 12, 16].forEach((s, i) => note(s, 0.14, 0.18, 'triangle', t + i * 0.04));
+      this.callout('chai');
     } else if (kind === 'sizzle') {
       this.noise(4200, 0.26, 0.22, 'highpass', t);
     } else if (kind === 'flip') {
       this.tone(240, 540, 0.14, 0.16, 'triangle', t);
       this.noise(2400, 0.1, 0.14, 'bandpass', t);
+    } else if (kind === 'crispy_flip') {
+      this.noise(4800, 0.16, 0.26, 'highpass', t);
+      [4, 7, 12, 16].forEach((s, i) => note(s, 0.15, 0.18, 'triangle', t + i * 0.035));
     } else if (kind === 'ready') {
       note(7, 0.1, 0.16, 'triangle', t);
       note(12, 0.18, 0.18, 'triangle', t + 0.07);
@@ -152,6 +156,30 @@ export class CafeAudio {
       note(9, 0.14, 0.16, 'triangle', t + 0.06);
     } else if (kind === 'serve') {
       [0, 4, 7, 12].forEach((s, i) => note(s, 0.16, 0.18, 'triangle', t + i * 0.045));
+    } else if (kind === 'sweep_coins') {
+      [12, 16, 19, 24].forEach((s, i) => note(s, 0.11, 0.16, 'sine', t + i * 0.035));
+    } else if (kind === 'plate_slide') {
+      this.noise(2800, 0.22, 0.25, 'bandpass', t, this.master, 3.0);
+      this.tone(680, 180, 0.22, 0.24, 'sawtooth', t);
+    } else if (kind === 'table_slam') {
+      this.tone(130, 42, 0.26, 0.55, 'sine', t);
+      this.noise(650, 0.16, 0.35, 'lowpass', t);
+      this.callout('argue');
+    } else if (kind === 'clutch_save') {
+      [0, 7, 12, 16, 19].forEach((s, i) => note(s, 0.26, 0.2, 'triangle', t + i * 0.055));
+    } else if (kind === 'load_shedding') {
+      this.tone(420, 58, 0.45, 0.32, 'sawtooth', t);
+      this.noise(1600, 0.08, 0.22, 'bandpass', t);
+    } else if (kind === 'office_rush') {
+      // Classic Pakistani auto-rickshaw twin-honk!
+      this.tone(465, 455, 0.14, 0.22, 'square', t);
+      this.tone(585, 575, 0.14, 0.16, 'square', t);
+      this.tone(465, 455, 0.2, 0.24, 'square', t + 0.2);
+      this.tone(585, 575, 0.2, 0.16, 'square', t + 0.2);
+    } else if (kind === 'chacha_lucky') {
+      // Bright brass counter shop bell!
+      note(19, 0.28, 0.22, 'sine', t);
+      note(24, 0.34, 0.22, 'sine', t + 0.11);
     } else if (kind === 'burn' || kind === 'walkout') {
       this.noise(900, 0.24, 0.28, 'lowpass', t);
       this.tone(260, 120, 0.28, 0.28, 'sawtooth', t);
@@ -173,14 +201,14 @@ export class CafeAudio {
     }
   }
 
-  tick(playing, paused, garam) {
+  tick(playing, paused, garam, blackout = false) {
     if (!this.ctx || !this.musicOn || !this.soundOn || this.ctx.state !== 'running' || paused) return;
     const c = this.ctx;
-    const bpm = playing ? (garam ? 132 : 114) : 92;
+    const bpm = playing ? (garam || blackout ? 132 : 114) : 92;
     const stepDur = 60 / bpm / 4;
     if (this.nextBeat < c.currentTime) this.nextBeat = c.currentTime + 0.04;
     const sc = [0, 2, 4, 5, 7, 9, 11, 12];
-    const root = garam ? 329.6 : 293.7;
+    const root = blackout ? 246.9 : garam ? 329.6 : 293.7;
     const melBars = [
       '4.454.2.1.2.4...',
       '2.232.1.0.1.2...',

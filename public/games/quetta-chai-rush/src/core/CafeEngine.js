@@ -1,13 +1,15 @@
 /**
- * Pure decoupled game simulation core for Quetta Chai Rush.
+ * Pure decoupled game simulation core for Quetta Chai Rush (Crisp v2).
  * Zero DOM or Three.js imports; deterministic fixed-timestep simulation.
  */
 
 export const SAVE_VERSION = 1;
-export const MAX_HANDS = 2;
+export const BASE_TRAY_CAPACITY = 1;
+export const MAX_TRAY_CAPACITY = 4;
 export const MAX_QUEUE = 3;
 export const MAX_HEARTS = 3;
 export const LAST_SPAWN_CUTOFF = 8;
+export const GARAM_SLIDE_RANGE = 1.95;
 
 export const STATIONS = {
   chai: { id: 'chai', x: -2.4, z: -2.75 },
@@ -38,7 +40,7 @@ export function createDefaultSave() {
     lastShift: 0,
     outfit: 'classic',
     ownedOutfits: ['classic'],
-    upgrades: { chappals: 0, tawa: 0, samovar: 0, dimagh: 0, tuck: 0 },
+    upgrades: { tray: 0, chappals: 0, tawa: 0, samovar: 0, dimagh: 0, tuck: 0 },
     sound: 1,
     music: 1,
     tutStep: 0,
@@ -106,6 +108,12 @@ export function totalStars(save) {
   return Object.values(save.stars || {}).reduce((acc, m) => acc + countBits(m), 0);
 }
 
+/** Normalize hand entry ({ id, special } or legacy string) */
+export function normalizeHandItem(entry) {
+  if (typeof entry === 'string') return { id: entry, special: null };
+  return { id: entry.id, special: entry.special || null };
+}
+
 function clamp(v, min, max) {
   return v < min ? min : v > max ? max : v;
 }
@@ -143,13 +151,22 @@ export class CafeEngine {
     this.combo = 0;
     this.comboTimer = 0;
     this.calmsDone = 0;
+    this.clutchSaves = 0;
     this.result = null;
 
+    // Crisp feel & street event timers
+    this.hitstop = 0;
+    this.slowMo = 0;
+    this.loadShedding = 0;
+    this.chachaLuckyTimer = 0;
+    this.streetEventCooldown = 14;
+
     this.chotu = this._makeChotu();
-    this.chaiStation = { cups: 2, maxCups: 2, brewProgress: 0 };
+    this.chaiStation = { cups: 2, maxCups: 2, brewProgress: 0, goldTimer: 0, goldCooldown: 5.5 };
     this.tawaSlots = [];
     this.tables = [];
     this.queue = [];
+    this.stormingOut = [];
     this.spawnTimer = 1.0;
 
     this.startShift(0);
@@ -164,10 +181,9 @@ export class CafeEngine {
       facing: 0,
       run: 0,
       phase: 0,
-      hands: [],
+      hands: [], // array of { id: 'chai'|'paratha'|'tuck', special: null|'karak'|'crispy'|'lucky_paan' }
       target: null,
-      pendingTarget: null,
-      mood: 15, // -100..100: >=40 khush, <=-35 garam
+      mood: 15,
       moodState: 'neutral',
       garamTimer: 0,
       busyTimer: 0,
@@ -193,33 +209,40 @@ export class CafeEngine {
     return this.save.upgrades || createDefaultSave().upgrades;
   }
 
+  /** Tray starts at 1 item by default; Big Dhaba Tray upgrades 1 -> 2 -> 3 -> 4! */
+  getTrayCapacity() {
+    const up = this.getUpgrades();
+    return clamp(BASE_TRAY_CAPACITY + (up.tray || 0), BASE_TRAY_CAPACITY, MAX_TRAY_CAPACITY);
+  }
+
   getChotuSpeed() {
     const up = this.getUpgrades();
-    const base = 4.6 * (1 + 0.08 * up.chappals);
+    const base = 4.7 * (1 + 0.08 * (up.chappals || 0));
     return this.chotu.moodState === 'garam' ? base * 1.35 : base;
   }
 
   getTawaCookTime() {
     const up = this.getUpgrades();
     const base = this.config.items.paratha.cookTime;
-    return Math.max(1.25, base * (1 - 0.08 * up.tawa));
+    return Math.max(1.25, base * (1 - 0.08 * (up.tawa || 0)));
   }
 
   getChaiBrewTime() {
     const up = this.getUpgrades();
     const base = this.config.items.chai.prepTime;
-    return Math.max(0.65, base * (1 - 0.1 * up.samovar));
+    return Math.max(0.6, base * (1 - 0.1 * (up.samovar || 0)));
   }
 
   getTuckPrepTime() {
     const up = this.getUpgrades();
-    return Math.max(0.05, this.config.items.tuck.prepTime * (1 - 0.16 * up.tuck));
+    return Math.max(0.05, this.config.items.tuck.prepTime * (1 - 0.16 * (up.tuck || 0)));
   }
 
   getTipMultiplier() {
-    const moodMult = this.chotu.moodState === 'khush' ? 2.0 : this.chotu.moodState === 'garam' ? 0.85 : 1.0;
+    const moodMult = this.chotu.moodState === 'khush' ? 2.0 : this.chotu.moodState === 'garam' ? 0.9 : 1.0;
     const comboMult = 1 + Math.min(4, Math.max(0, this.combo - 1)) * 0.15;
-    return moodMult * comboMult;
+    const blackoutMult = this.loadShedding > 0 ? 2.0 : 1.0;
+    return moodMult * comboMult * blackoutMult;
   }
 
   startShift(index, seed = null) {
@@ -239,35 +262,50 @@ export class CafeEngine {
     this.combo = 0;
     this.comboTimer = 0;
     this.calmsDone = 0;
+    this.clutchSaves = 0;
     this.result = null;
     this.events = [];
 
+    this.hitstop = 0;
+    this.slowMo = 0;
+    this.loadShedding = 0;
+    this.chachaLuckyTimer = 0;
+    this.streetEventCooldown = 13 + this.rng() * 5;
+
     const up = this.getUpgrades();
     this.chotu = this._makeChotu();
+    const maxCups = Math.min(4, 2 + (up.samovar >= 2 ? 1 : 0) + (up.samovar >= 5 ? 1 : 0));
     this.chaiStation = {
-      cups: 2 + (up.samovar >= 3 ? 1 : 0),
-      maxCups: 2 + (up.samovar >= 3 ? 1 : 0),
+      cups: maxCups,
+      maxCups,
       brewProgress: 0,
+      goldTimer: 0,
+      goldCooldown: 4.5,
     };
 
-    const slotCount = up.tawa >= 1 ? 2 : 1;
+    const slotCount = (up.tawa || 0) >= 1 ? 2 : 1;
     this.tawaSlots = Array.from({ length: slotCount }, (_, i) => ({
       id: i,
       state: 'empty', // empty | cooking | ready | burnt
       progress: 0,
       readyTimer: 0,
       flipped: false,
+      crispy: false,
+      flipWindow: false,
       flipAnim: 0,
     }));
 
     this.tables = TABLE_POSITIONS.slice(0, this.shift.seats).map((t) => ({
       ...t,
       customer: null,
+      tipCoins: 0,
+      dirtyCups: 0,
+      chairKnocked: 0,
     }));
     this.queue = [];
+    this.stormingOut = [];
     this.spawnTimer = 0.7;
 
-    // Spawn 1 welcoming customer right away so gameplay has zero dead air
     this.spawnCustomer();
     this._emit('shift_start', { shiftIndex: safeIdx });
   }
@@ -276,16 +314,15 @@ export class CafeEngine {
     return arr[Math.floor(this.rng() * arr.length) % arr.length];
   }
 
-  spawnCustomer() {
+  spawnCustomer(forcedArchetype = null) {
     if (this.timeLeft <= LAST_SPAWN_CUTOFF) return null;
     const emptyTable = this.tables.find((t) => !t.customer);
     if (!emptyTable && this.queue.length >= MAX_QUEUE) return null;
 
-    const archId = this._pick(this.shift.archetypes);
+    const archId = forcedArchetype || this._pick(this.shift.archetypes);
     const arch = this.config.archetypes[archId] || this.config.archetypes.driver;
     const allowed = this.shift.items;
 
-    // Build 1 or 2 item order
     const wantTwo = this.rng() < this.shift.doubleChance;
     const first = this._pick(allowed);
     const order = [first];
@@ -304,6 +341,7 @@ export class CafeEngine {
       served: [],
       patience: maxPatience,
       maxPatience,
+      frustrationStage: 0, // 0 calm, 1 impatient (<50%), 2 furious meltdown (<25%)
       arguing: false,
       calmCooldown: 0,
       calmedOnce: false,
@@ -337,9 +375,6 @@ export class CafeEngine {
     });
   }
 
-  /**
-   * Player command: tap a station ('chai' | 'tawa' | 'tuck' | 'bin') or a table (0..3).
-   */
   commandStation(stationId) {
     if (this.mode !== 'play' || this.paused) return false;
     const st = STATIONS[stationId];
@@ -358,7 +393,7 @@ export class CafeEngine {
 
   _changeMood(delta, reason = '') {
     const up = this.getUpgrades();
-    const adj = delta > 0 ? delta * (1 + 0.12 * up.dimagh) : delta * Math.max(0.55, 1 - 0.08 * up.dimagh);
+    const adj = delta > 0 ? delta * (1 + 0.12 * (up.dimagh || 0)) : delta * Math.max(0.55, 1 - 0.08 * (up.dimagh || 0));
     this.chotu.mood = clamp(this.chotu.mood + adj, -100, 100);
     const prev = this.chotu.moodState;
     if (this.chotu.mood >= 40) {
@@ -366,7 +401,7 @@ export class CafeEngine {
       this.chotu.garamTimer = 0;
     } else if (this.chotu.mood <= -35) {
       this.chotu.moodState = 'garam';
-      this.chotu.garamTimer = 6.0;
+      this.chotu.garamTimer = 6.5;
     } else if (this.chotu.moodState === 'garam' && this.chotu.mood > -15) {
       this.chotu.moodState = 'neutral';
       this.chotu.garamTimer = 0;
@@ -383,49 +418,70 @@ export class CafeEngine {
     this.chotu.speechTimer = dur;
   }
 
+  _sweepTable(tbl) {
+    if (tbl.tipCoins <= 0 && tbl.dirtyCups <= 0) return false;
+    const coins = tbl.tipCoins;
+    tbl.tipCoins = 0;
+    tbl.dirtyCups = 0;
+    if (coins > 0) {
+      this.coinsEarned += coins;
+      this._emit('sweep_coins', { tableId: tbl.id, x: tbl.x, z: tbl.z, coins });
+    }
+    return true;
+  }
+
   _interactStation(stationId) {
     const c = this.chotu;
+    const cap = this.getTrayCapacity();
+
     if (stationId === 'bin') {
       if (c.hands.length > 0) {
-        const dropped = c.hands.pop();
+        const dropped = normalizeHandItem(c.hands.pop());
         c.anim = 'drop';
         c.animTimer = 0.28;
-        this._emit('drop', { item: dropped });
+        this._emit('drop', { item: dropped.id });
         return true;
       }
       return false;
     }
 
     if (stationId === 'chai') {
-      if (c.hands.length >= MAX_HANDS) {
-        this._setChotuSpeech('Haath full!', 1.0);
-        this._emit('hands_full');
+      if (c.hands.length >= cap) {
+        this._setChotuSpeech(cap === 1 ? 'Upgrade Tray!' : 'Tray full!', 1.1);
+        this._emit('hands_full', { capacity: cap });
         return false;
       }
       if (this.chaiStation.cups > 0) {
         this.chaiStation.cups--;
-        c.hands.push('chai');
+        const isKarak = this.chaiStation.goldTimer > 0;
+        if (isKarak) {
+          this.chaiStation.goldTimer = 0;
+          this.chaiStation.goldCooldown = 7.0;
+          this.hitstop = 0.04;
+        }
+        c.hands.push({ id: 'chai', special: isKarak ? 'karak' : null });
         c.anim = 'pour';
-        c.animTimer = 0.35;
-        this._setChotuSpeech('Chai aayi!', 1.0);
+        c.animTimer = 0.38;
+        this._setChotuSpeech(isKarak ? 'Special Phenta!' : 'Chai aayi!', 1.1);
         if (this.save.tutStep === 0) this.save.tutStep = 1;
-        this._emit('pour', { x: STATIONS.chai.x, z: STATIONS.chai.z });
+        this._emit(isKarak ? 'karak_pour' : 'pour', { x: STATIONS.chai.x, z: STATIONS.chai.z, special: isKarak });
         return true;
       }
-      // Brewing not done yet — hurry boost on tap
-      this.chaiStation.brewProgress = Math.min(1, this.chaiStation.brewProgress + 0.35);
+      this.chaiStation.brewProgress = Math.min(1, this.chaiStation.brewProgress + 0.38);
       this._emit('sizzle', { x: STATIONS.chai.x, z: STATIONS.chai.z });
       return true;
     }
 
     if (stationId === 'tawa') {
-      // Priority 1: Clear any burnt slot immediately (never deadlocks even if hands full!)
+      // Priority 1: Clear any burnt slot immediately (never deadlocks even if tray full!)
       const burntSlot = this.tawaSlots.find((s) => s.state === 'burnt');
       if (burntSlot) {
         burntSlot.state = 'empty';
         burntSlot.progress = 0;
         burntSlot.readyTimer = 0;
         burntSlot.flipped = false;
+        burntSlot.crispy = false;
+        burntSlot.flipWindow = false;
         c.anim = 'drop';
         c.animTimer = 0.3;
         this._setChotuSpeech('Jal gaya!', 1.1);
@@ -433,34 +489,55 @@ export class CafeEngine {
         return true;
       }
 
-      // Priority 2: Pick up ready golden paratha if hands have space
+      // Priority 2: Active CRISPY FLIP during golden mid-cook window!
+      const flipSlot = this.tawaSlots.find((s) => s.state === 'cooking' && s.flipWindow && !s.flipped);
+      if (flipSlot) {
+        flipSlot.flipped = true;
+        flipSlot.crispy = true;
+        flipSlot.flipWindow = false;
+        flipSlot.flipAnim = 1.35;
+        flipSlot.progress = Math.min(0.95, flipSlot.progress + 0.28);
+        this.hitstop = 0.045;
+        c.anim = 'flip';
+        c.animTimer = 0.35;
+        this._setChotuSpeech('CRISPY FLIP!', 1.1);
+        this._emit('crispy_flip', { slotId: flipSlot.id, x: STATIONS.tawa.x, z: STATIONS.tawa.z });
+        return true;
+      }
+
+      // Priority 3: Pick up ready paratha if tray has space
       const readySlot = this.tawaSlots.find((s) => s.state === 'ready');
       if (readySlot) {
-        if (c.hands.length >= MAX_HANDS) {
-          this._setChotuSpeech('Haath full!', 1.0);
-          this._emit('hands_full');
+        if (c.hands.length >= cap) {
+          this._setChotuSpeech(cap === 1 ? 'Upgrade Tray!' : 'Tray full!', 1.1);
+          this._emit('hands_full', { capacity: cap });
           return false;
         }
+        const wasCrispy = readySlot.crispy;
         readySlot.state = 'empty';
         readySlot.progress = 0;
         readySlot.readyTimer = 0;
         readySlot.flipped = false;
-        c.hands.push('paratha');
+        readySlot.crispy = false;
+        readySlot.flipWindow = false;
+        c.hands.push({ id: 'paratha', special: wasCrispy ? 'crispy' : null });
         c.anim = 'flip';
         c.animTimer = 0.35;
-        this._setChotuSpeech('Garam paratha!', 1.1);
+        this._setChotuSpeech(wasCrispy ? 'Crispy Paratha!' : 'Garam paratha!', 1.1);
         if (this.save.tutStep === 0) this.save.tutStep = 1;
-        this._emit('pickup_paratha', { x: STATIONS.tawa.x, z: STATIONS.tawa.z });
+        this._emit('pickup_paratha', { x: STATIONS.tawa.x, z: STATIONS.tawa.z, crispy: wasCrispy });
         return true;
       }
 
-      // Priority 3: Start cooking in an empty tawa slot
+      // Priority 4: Start cooking in an empty tawa slot
       const emptySlot = this.tawaSlots.find((s) => s.state === 'empty');
       if (emptySlot) {
         emptySlot.state = 'cooking';
         emptySlot.progress = 0;
         emptySlot.readyTimer = 0;
         emptySlot.flipped = false;
+        emptySlot.crispy = false;
+        emptySlot.flipWindow = false;
         c.anim = 'flip';
         c.animTimer = 0.3;
         this._emit('sizzle', { x: STATIONS.tawa.x, z: STATIONS.tawa.z });
@@ -470,13 +547,39 @@ export class CafeEngine {
     }
 
     if (stationId === 'tuck') {
-      if (c.hands.length >= MAX_HANDS) {
-        this._setChotuSpeech('Haath full!', 1.0);
-        this._emit('hands_full');
+      // Special Chacha Lucky Paan Bell! Instantly calms ALL tables & cools Garam mood!
+      if (this.chachaLuckyTimer > 0) {
+        this.chachaLuckyTimer = 0;
+        this.hitstop = 0.05;
+        if (c.moodState === 'garam') {
+          c.mood = 20;
+          c.moodState = 'neutral';
+          c.garamTimer = 0;
+        } else {
+          this._changeMood(25, 'lucky_paan');
+        }
+        let calmed = 0;
+        for (const tbl of this.tables) {
+          if (tbl.customer && tbl.customer.state === 'seated') {
+            tbl.customer.patience = Math.min(tbl.customer.maxPatience, tbl.customer.patience + tbl.customer.maxPatience * 0.38);
+            tbl.customer.arguing = false;
+            tbl.customer.frustrationStage = 0;
+            tbl.customer.calmCooldown = 6.0;
+            calmed++;
+          }
+        }
+        this._setChotuSpeech('Chacha Special Paan!', 1.5);
+        this._emit('lucky_paan_claimed', { x: STATIONS.tuck.x, z: STATIONS.tuck.z, calmed });
+        return true;
+      }
+
+      if (c.hands.length >= cap) {
+        this._setChotuSpeech(cap === 1 ? 'Upgrade Tray!' : 'Tray full!', 1.1);
+        this._emit('hands_full', { capacity: cap });
         return false;
       }
       c.busyTimer = this.getTuckPrepTime();
-      c.hands.push('tuck');
+      c.hands.push({ id: 'tuck', special: null });
       c.anim = 'tuck';
       c.animTimer = 0.35;
       this._setChotuSpeech('Chacha se le aaya!', 1.1);
@@ -487,15 +590,26 @@ export class CafeEngine {
     return false;
   }
 
-  _interactTable(tableId) {
+  _hasMatchingHandItem(cust) {
+    const remaining = [...cust.order];
+    for (const s of cust.served) {
+      const idx = remaining.indexOf(s);
+      if (idx !== -1) remaining.splice(idx, 1);
+    }
+    return this.chotu.hands.some((h) => remaining.includes(normalizeHandItem(h).id));
+  }
+
+  _interactTable(tableId, viaSlide = false) {
     const tbl = this.tables.find((t) => t.id === tableId);
-    if (!tbl || !tbl.customer) return false;
+    if (!tbl) return false;
+
+    // Always sweep waiting tip coins if present
+    if (tbl.tipCoins > 0) this._sweepTable(tbl);
+
     const cust = tbl.customer;
-    // Walkout race protection: only serve seated customers
-    if (cust.state !== 'seated') return false;
+    if (!cust || cust.state !== 'seated') return false;
 
     const c = this.chotu;
-    // Check if any item in Chotu's hands matches a needed item in customer's order
     const remaining = [...cust.order];
     for (const s of cust.served) {
       const idx = remaining.indexOf(s);
@@ -503,40 +617,68 @@ export class CafeEngine {
     }
 
     let deliveredCount = 0;
+    let specialBonusMult = 1.0;
+    let hadKarak = false;
+    let hadCrispy = false;
+    let slidItemId = null;
+
     for (let i = c.hands.length - 1; i >= 0; i--) {
-      const item = c.hands[i];
-      const needIdx = remaining.indexOf(item);
+      const entry = normalizeHandItem(c.hands[i]);
+      const needIdx = remaining.indexOf(entry.id);
       if (needIdx !== -1) {
         c.hands.splice(i, 1);
-        cust.served.push(item);
+        cust.served.push(entry.id);
         remaining.splice(needIdx, 1);
         deliveredCount++;
+        slidItemId = entry.id;
+        if (entry.special === 'karak') {
+          specialBonusMult = Math.max(specialBonusMult, this.config.items.chai.specialMultiplier || 1.6);
+          hadKarak = true;
+        }
+        if (entry.special === 'crispy') {
+          specialBonusMult = Math.max(specialBonusMult, this.config.items.paratha.specialMultiplier || 1.5);
+          hadCrispy = true;
+        }
       }
     }
 
     if (deliveredCount > 0) {
-      c.anim = 'serve';
-      c.animTimer = 0.35;
+      c.anim = viaSlide ? 'slide' : 'serve';
+      c.animTimer = 0.38;
       if (this.save.tutStep < 2) this.save.tutStep = 2;
 
+      if (viaSlide) {
+        this.hitstop = 0.055;
+        this._setChotuSpeech('LO BHAI PAKRO!', 1.3);
+        this._emit('plate_slide', {
+          tableId,
+          fromX: c.x,
+          fromZ: c.z,
+          toX: tbl.x,
+          toZ: tbl.z,
+          item: slidItemId,
+        });
+      }
+
       if (remaining.length === 0) {
-        // Complete order!
-        this._completeOrder(tbl, cust);
+        this._completeOrder(tbl, cust, specialBonusMult, hadKarak, hadCrispy, viaSlide);
       } else {
-        // Partial match: customer gets small patience boost & waits for second item
-        cust.patience = Math.min(cust.maxPatience, cust.patience + cust.maxPatience * 0.22);
+        const heal = hadKarak ? 0.36 : 0.24;
+        cust.patience = Math.min(cust.maxPatience, cust.patience + cust.maxPatience * heal);
         cust.arguing = false;
-        this._setChotuSpeech('Baqi abhi aaya!', 1.1);
-        this._emit('serve_partial', { tableId, x: tbl.x, z: tbl.z });
+        cust.frustrationStage = cust.patience / cust.maxPatience < 0.5 ? 1 : 0;
+        if (!viaSlide) this._setChotuSpeech(hadKarak ? 'Special Phenta!' : 'Baqi abhi aaya!', 1.1);
+        this._emit('serve_partial', { tableId, x: tbl.x, z: tbl.z, hadKarak, hadCrispy });
       }
       return true;
     }
 
-    // No matching item: if customer is arguing, Chotu tries to calm OR argues back if Garam!
-    if (cust.arguing) {
+    // No matching item: if customer is arguing/impatient, try to calm OR argue back if Garam!
+    if (cust.arguing || cust.frustrationStage >= 1) {
       if (c.moodState === 'garam') {
         c.anim = 'argue';
         c.animTimer = 0.5;
+        this.hitstop = 0.04;
         this._setChotuSpeech('Khud bana lo bhai!', 1.5);
         cust.speech = 'Tameez se baat karo!';
         cust.speechTimer = 1.6;
@@ -545,9 +687,10 @@ export class CafeEngine {
       }
       if (!cust.calmedOnce) {
         const up = this.getUpgrades();
-        const boost = 0.32 + 0.05 * up.dimagh;
+        const boost = 0.34 + 0.05 * (up.dimagh || 0);
         cust.patience = Math.min(cust.maxPatience, cust.patience + cust.maxPatience * boost);
         cust.arguing = false;
+        cust.frustrationStage = 0;
         cust.calmCooldown = 7.0;
         cust.calmedOnce = true;
         this.calmsDone++;
@@ -556,7 +699,7 @@ export class CafeEngine {
         this._setChotuSpeech('Bas 1 min bhai!', 1.3);
         cust.speech = 'Chalo jaldi karo!';
         cust.speechTimer = 1.4;
-        this._changeMood(10, 'calm');
+        this._changeMood(12, 'calm');
         this._emit('calm', { tableId, x: tbl.x, z: tbl.z });
         return true;
       }
@@ -564,7 +707,7 @@ export class CafeEngine {
     return false;
   }
 
-  _completeOrder(tbl, cust) {
+  _completeOrder(tbl, cust, specialBonusMult, hadKarak, hadCrispy, viaSlide) {
     const arch = this.config.archetypes[cust.archetype] || this.config.archetypes.driver;
     const up = this.getUpgrades();
     let base = 0;
@@ -572,45 +715,70 @@ export class CafeEngine {
       const def = this.config.items[itemId];
       if (!def) continue;
       let val = def.price;
-      if (itemId === 'tuck') val *= 1 + 0.14 * up.tuck;
+      if (itemId === 'tuck') val *= 1 + 0.14 * (up.tuck || 0);
       base += val;
     }
 
     const speedRatio = clamp(cust.patience / cust.maxPatience, 0, 1);
-    const fastTip = speedRatio > 0.55 ? Math.round(base * 0.3 * arch.tipBonus) : 0;
+    const isClutch = speedRatio > 0 && speedRatio <= 0.18;
+    const fastTip = speedRatio > 0.55 ? Math.round(base * 0.32 * arch.tipBonus) : 0;
+    const clutchBonus = isClutch ? Math.round(base * 0.45) : 0;
     this.combo++;
     this.comboTimer = 8.5;
-    const earned = Math.max(5, Math.round((base + fastTip) * this.getTipMultiplier()));
 
-    this.coinsEarned += earned;
+    const totalEarned = Math.max(
+      6,
+      Math.round((base + fastTip + clutchBonus) * specialBonusMult * this.getTipMultiplier())
+    );
+    // Split: 75% instant pay + 25% glittering tip stack on table to sweep!
+    const instantPay = Math.round(totalEarned * 0.75);
+    const tableTip = Math.max(2, totalEarned - instantPay);
+
+    this.coinsEarned += instantPay;
+    tbl.tipCoins += tableTip;
+    tbl.dirtyCups = Math.min(3, tbl.dirtyCups + 1);
     this.ordersServed++;
     if (this.save.tutStep < 3) this.save.tutStep = 3;
 
-    // Clean serve cools Garam mood immediately & boosts toward Khush!
+    if (isClutch) {
+      this.clutchSaves++;
+      this.slowMo = 0.45;
+      this.hitstop = 0.06;
+      this._emit('clutch_save', { tableId: tbl.id, x: tbl.x, z: tbl.z, bonus: clutchBonus });
+    } else if (this.combo >= 3 || hadKarak || hadCrispy) {
+      this.hitstop = 0.04;
+    }
+
     if (this.chotu.moodState === 'garam') {
       this.chotu.mood = 0;
       this.chotu.moodState = 'neutral';
       this.chotu.garamTimer = 0;
-      this._setChotuSpeech('Lo bhai, thanda ho gaya!', 1.2);
+      if (!viaSlide) this._setChotuSpeech('Lo bhai, thanda ho gaya!', 1.2);
       this._emit('mood_change', { from: 'garam', to: 'neutral', reason: 'clean_serve' });
     } else {
-      this._changeMood(speedRatio > 0.5 ? 20 : 12, 'serve');
-      this._setChotuSpeech(this.chotu.moodState === 'khush' ? 'Khush raho bhai!' : 'Shukriya!', 1.1);
+      this._changeMood(speedRatio > 0.5 || hadKarak || hadCrispy ? 22 : 13, 'serve');
+      if (!viaSlide) this._setChotuSpeech(this.chotu.moodState === 'khush' ? 'Khush raho bhai!' : 'Shukriya!', 1.1);
     }
 
     cust.state = 'leaving_happy';
     cust.arguing = false;
+    cust.frustrationStage = 0;
     cust.happyTimer = 0.75;
-    cust.speech = this._pick(arch.lines.happy);
-    cust.speechTimer = 1.2;
+    cust.speech = isClutch ? 'Bach gaya break!' : this._pick(arch.lines.happy);
+    cust.speechTimer = 1.3;
 
     this._emit('serve', {
       tableId: tbl.id,
       x: tbl.x,
       z: tbl.z,
-      earned,
+      earned: instantPay,
+      tableTip,
       combo: this.combo,
       khush: this.chotu.moodState === 'khush',
+      hadKarak,
+      hadCrispy,
+      isClutch,
+      blackout: this.loadShedding > 0,
     });
   }
 
@@ -623,11 +791,69 @@ export class CafeEngine {
     this._layoutQueue();
   }
 
+  triggerStreetEvent(kind) {
+    if (kind === 'loadShedding') {
+      this.loadShedding = 6.5;
+      for (const tbl of this.tables) {
+        if (tbl.customer && tbl.customer.state === 'seated') {
+          tbl.customer.speech = 'UPS on karo bhai!';
+          tbl.customer.speechTimer = 2.0;
+        }
+      }
+      this._emit('load_shedding_start', { duration: 6.5 });
+      return true;
+    }
+    if (kind === 'officeRush') {
+      let spawned = 0;
+      for (let i = 0; i < 3; i++) {
+        if (this.spawnCustomer('office')) spawned++;
+      }
+      if (spawned > 0) {
+        this._emit('office_rush', { count: spawned });
+        return true;
+      }
+      return false;
+    }
+    if (kind === 'chachaLucky') {
+      this.chachaLuckyTimer = 7.5;
+      this._emit('chacha_lucky_start', { duration: 7.5, x: STATIONS.tuck.x, z: STATIONS.tuck.z });
+      return true;
+    }
+    return false;
+  }
+
   step(rawDt) {
     if (this.mode !== 'play' || this.paused) return;
-    const dt = Math.min(0.05, Math.max(0, rawDt));
+    const clamped = Math.min(0.05, Math.max(0, rawDt));
+
+    if (this.hitstop > 0) {
+      this.hitstop = Math.max(0, this.hitstop - clamped);
+      return;
+    }
+    let dt = clamped;
+    if (this.slowMo > 0) {
+      this.slowMo = Math.max(0, this.slowMo - clamped);
+      dt *= 0.42;
+    }
+
     this.elapsed += dt;
     this.timeLeft = Math.max(0, this.timeLeft - dt);
+
+    // Street event timers
+    if (this.loadShedding > 0) {
+      this.loadShedding = Math.max(0, this.loadShedding - dt);
+      if (this.loadShedding === 0) this._emit('load_shedding_end');
+    }
+    if (this.chachaLuckyTimer > 0) {
+      this.chachaLuckyTimer = Math.max(0, this.chachaLuckyTimer - dt);
+    }
+    this.streetEventCooldown -= dt;
+    const allowedEvents = this.shift.events || [];
+    if (this.streetEventCooldown <= 0 && this.timeLeft > 14 && allowedEvents.length > 0) {
+      const ev = this._pick(allowedEvents);
+      this.triggerStreetEvent(ev);
+      this.streetEventCooldown = 18 + this.rng() * 8;
+    }
 
     // Combo decay
     if (this.comboTimer > 0) {
@@ -635,7 +861,6 @@ export class CafeEngine {
       if (this.comboTimer <= 0) this.combo = 0;
     }
 
-    // Chotu speech & anim timers
     const c = this.chotu;
     if (c.speechTimer > 0) {
       c.speechTimer -= dt;
@@ -647,7 +872,6 @@ export class CafeEngine {
     }
     if (c.busyTimer > 0) c.busyTimer = Math.max(0, c.busyTimer - dt);
 
-    // Garam mood auto-cooldown (edge case: never locks out player)
     if (c.moodState === 'garam') {
       c.garamTimer -= dt;
       if (c.garamTimer <= 0) {
@@ -664,7 +888,7 @@ export class CafeEngine {
       }
     }
 
-    // Chai station auto-brew
+    // Chai station auto-brew + Golden Phenta Bubble window
     if (this.chaiStation.cups < this.chaiStation.maxCups) {
       this.chaiStation.brewProgress += dt / this.getChaiBrewTime();
       if (this.chaiStation.brewProgress >= 1) {
@@ -673,24 +897,38 @@ export class CafeEngine {
         this._emit('chai_ready', { x: STATIONS.chai.x, z: STATIONS.chai.z });
       }
     }
+    if (this.chaiStation.goldTimer > 0) {
+      this.chaiStation.goldTimer = Math.max(0, this.chaiStation.goldTimer - dt);
+    } else if (this.chaiStation.cups > 0) {
+      this.chaiStation.goldCooldown -= dt;
+      if (this.chaiStation.goldCooldown <= 0) {
+        this.chaiStation.goldTimer = 2.8;
+        this.chaiStation.goldCooldown = 7.5 + this.rng() * 3.0;
+        this._emit('chai_gold_ready', { x: STATIONS.chai.x, z: STATIONS.chai.z });
+      }
+    }
 
-    // Tawa cooking & burn progression
+    // Tawa cooking, active Crispy Flip window & burn progression
     const cookTime = this.getTawaCookTime();
     const readyWindow = this.config.items.paratha.readyWindow;
     for (const slot of this.tawaSlots) {
       if (slot.flipAnim > 0) slot.flipAnim = Math.max(0, slot.flipAnim - dt * 2.4);
       if (slot.state === 'cooking') {
         slot.progress += dt / cookTime;
-        if (!slot.flipped && slot.progress >= 0.5) {
+        slot.flipWindow = !slot.flipped && slot.progress >= 0.36 && slot.progress <= 0.74;
+        if (!slot.flipped && slot.progress > 0.74) {
+          // Auto-flip fallback so casual players never get blocked
           slot.flipped = true;
-          slot.flipAnim = 1;
+          slot.flipWindow = false;
+          slot.flipAnim = 1.0;
           this._emit('flip', { slotId: slot.id, x: STATIONS.tawa.x, z: STATIONS.tawa.z });
         }
         if (slot.progress >= 1) {
           slot.progress = 1;
           slot.state = 'ready';
+          slot.flipWindow = false;
           slot.readyTimer = 0;
-          this._emit('paratha_ready', { slotId: slot.id, x: STATIONS.tawa.x, z: STATIONS.tawa.z });
+          this._emit('paratha_ready', { slotId: slot.id, x: STATIONS.tawa.x, z: STATIONS.tawa.z, crispy: slot.crispy });
         }
       } else if (slot.state === 'ready') {
         slot.readyTimer += dt;
@@ -703,40 +941,62 @@ export class CafeEngine {
       }
     }
 
-    // Move Chotu toward current target
+    // Move Chotu toward target (with Garam Mode Plate-Slide trigger!)
     if (c.target && c.busyTimer <= 0) {
       const dx = c.target.x - c.x;
       const dz = c.target.z - c.z;
       const dist = Math.hypot(dx, dz);
       const speed = this.getChotuSpeed();
-      if (dist <= speed * dt + 0.12) {
-        c.x = c.target.x;
-        c.z = c.target.z;
-        c.vx = 0;
-        c.vz = 0;
-        c.run = 0;
-        const arrived = c.target;
-        c.target = null;
-        if (arrived.kind === 'station') {
-          this._interactStation(arrived.id);
-        } else if (arrived.kind === 'table') {
-          this._interactTable(arrived.id);
+
+      // Garam Mode Plate-Slide: throw/slide plate smoothly from 1.95m away!
+      if (c.target.kind === 'table' && c.moodState === 'garam' && dist <= GARAM_SLIDE_RANGE && dist > 0.4) {
+        const tbl = this.tables.find((t) => t.id === c.target.id);
+        if (tbl && tbl.customer && tbl.customer.state === 'seated' && this._hasMatchingHandItem(tbl.customer)) {
+          c.facing = Math.atan2(dx, dz);
+          const tid = c.target.id;
+          c.target = null;
+          c.vx = 0;
+          c.vz = 0;
+          c.run = 0;
+          this._interactTable(tid, true);
         }
-      } else {
-        const nx = dx / dist;
-        const nz = dz / dist;
-        c.vx = nx * speed;
-        c.vz = nz * speed;
-        c.x = clamp(c.x + c.vx * dt, -4.4, 4.2);
-        c.z = clamp(c.z + c.vz * dt, -2.5, 4.2);
-        c.facing = Math.atan2(nx, nz);
-        c.run = 1;
-        c.phase += dt * speed * 2.6;
+      }
+
+      if (c.target) {
+        if (dist <= speed * dt + 0.12) {
+          c.x = c.target.x;
+          c.z = c.target.z;
+          c.vx = 0;
+          c.vz = 0;
+          c.run = 0;
+          const arrived = c.target;
+          c.target = null;
+          if (arrived.kind === 'station') this._interactStation(arrived.id);
+          else if (arrived.kind === 'table') this._interactTable(arrived.id, false);
+        } else {
+          const nx = dx / dist;
+          const nz = dz / dist;
+          c.vx = nx * speed;
+          c.vz = nz * speed;
+          c.x = clamp(c.x + c.vx * dt, -4.4, 4.2);
+          c.z = clamp(c.z + c.vz * dt, -2.5, 4.2);
+          c.facing = Math.atan2(nx, nz);
+          c.run = 1;
+          c.phase += dt * speed * 2.6;
+        }
       }
     } else {
       c.vx = 0;
       c.vz = 0;
       c.run = Math.max(0, c.run - dt * 8);
+    }
+
+    // Auto-sweep waiting coin tips whenever Chotu zooms close to a table
+    for (const tbl of this.tables) {
+      if (tbl.chairKnocked > 0) tbl.chairKnocked = Math.max(0, tbl.chairKnocked - dt);
+      if (tbl.tipCoins > 0 && Math.hypot(tbl.x - c.x, tbl.z - c.z) < 1.85) {
+        this._sweepTable(tbl);
+      }
     }
 
     // Spawn customers on cadence
@@ -749,15 +1009,13 @@ export class CafeEngine {
       this.spawnTimer = this.shift.spawnEvery * (0.85 + this.rng() * 0.3);
     }
 
-    // Count arguing tables for cross-table stress
+    // Count furious arguing tables for cross-table stress
     let arguingCount = 0;
     for (const tbl of this.tables) {
-      if (tbl.customer && tbl.customer.state === 'seated' && tbl.customer.arguing) {
-        arguingCount++;
-      }
+      if (tbl.customer && tbl.customer.state === 'seated' && tbl.customer.arguing) arguingCount++;
     }
 
-    // Update queue walking
+    // Update sidewalk queue walking
     for (const q of this.queue) {
       if (q.targetX !== undefined) {
         const dx = q.targetX - q.x;
@@ -772,7 +1030,18 @@ export class CafeEngine {
       }
     }
 
-    // Update seated/walking customers
+    // Update dramatic storming-out customers marching off the street!
+    for (let i = this.stormingOut.length - 1; i >= 0; i--) {
+      const s = this.stormingOut[i];
+      s.x -= 3.8 * dt;
+      s.z += (4.4 - s.z) * Math.min(1, dt * 2.5);
+      s.facing = -Math.PI / 2;
+      s.walkPhase += dt * 13;
+      s.happyTimer -= dt;
+      if (s.happyTimer <= 0 || s.x < -6.2) this.stormingOut.splice(i, 1);
+    }
+
+    // Update seated/walking customers (3-stage escalating frustration!)
     for (const tbl of this.tables) {
       const cust = tbl.customer;
       if (!cust) continue;
@@ -803,31 +1072,50 @@ export class CafeEngine {
         cust.patience -= dt * stress;
 
         const ratio = cust.patience / cust.maxPatience;
+        // Stage 1: Impatient (<50%)
+        if (cust.frustrationStage === 0 && ratio < 0.5 && cust.calmCooldown <= 0) {
+          cust.frustrationStage = 1;
+          if (arch.lines.impatient) {
+            cust.speech = this._pick(arch.lines.impatient);
+            cust.speechTimer = 2.0;
+          }
+          this._emit('impatient', { tableId: tbl.id, x: tbl.x, z: tbl.z });
+        }
+        // Stage 2: Furious Meltdown (< arguesAt / 25-32%) — STANDS UP & SLAMS TABLE!
         if (!cust.arguing && cust.calmCooldown <= 0 && ratio <= arch.arguesAt) {
           cust.arguing = true;
+          cust.frustrationStage = 2;
           cust.speech = this._pick(arch.lines.argue);
-          cust.speechTimer = 2.6;
-          this._changeMood(-22, 'argument');
+          cust.speechTimer = 2.8;
+          this.hitstop = 0.04;
+          this._changeMood(-24, 'argument');
+          this._emit('table_slam', { tableId: tbl.id, x: tbl.x, z: tbl.z, archetype: cust.archetype });
           this._emit('argue', { tableId: tbl.id, x: tbl.x, z: tbl.z, archetype: cust.archetype });
         }
 
         if (cust.patience <= 0) {
-          cust.state = 'leaving_angry';
+          // Dramatic walkout: knocks chair back & storms off down the street!
+          cust.state = 'storming_out';
           cust.arguing = false;
-          cust.happyTimer = 0.65;
-          cust.speech = 'Koi service nahi!';
-          cust.speechTimer = 1.4;
+          cust.happyTimer = 1.6;
+          cust.speech = 'Kabhi wapis nahi aunga!';
+          cust.speechTimer = 1.6;
+          tbl.chairKnocked = 2.2;
+          tbl.customer = null;
+          this.stormingOut.push(cust);
+
           this.walkouts++;
           this.combo = 0;
           this.hearts = Math.max(0, this.hearts - 1);
-          this._changeMood(-30, 'walkout');
+          this._changeMood(-32, 'walkout');
           this._emit('walkout', { tableId: tbl.id, x: tbl.x, z: tbl.z, hearts: this.hearts });
           if (this.hearts <= 0) {
             this._finishShift(false, 'hearts');
             return;
           }
+          this._seatNextQueued(tbl);
         }
-      } else if (cust.state === 'leaving_happy' || cust.state === 'leaving_angry') {
+      } else if (cust.state === 'leaving_happy') {
         cust.happyTimer -= dt;
         if (cust.happyTimer <= 0) {
           tbl.customer = null;
@@ -836,8 +1124,9 @@ export class CafeEngine {
       }
     }
 
-    // End of shift check
     if (this.timeLeft <= 0) {
+      // Auto-sweep remaining table tips so player never loses earned coins at shift bell
+      for (const tbl of this.tables) this._sweepTable(tbl);
       const won = this.ordersServed >= this.shift.goalOrders || this.coinsEarned >= this.shift.goalCoins;
       this._finishShift(won, won ? 'complete' : 'quota');
     }
@@ -869,6 +1158,7 @@ export class CafeEngine {
       goalOrders: this.shift.goalOrders,
       goalCoins: this.shift.goalCoins,
       walkouts: this.walkouts,
+      clutchSaves: this.clutchSaves,
       shiftIndex: this.shiftIndex,
     };
     this._emit(won ? 'shift_win' : 'shift_fail', this.result);

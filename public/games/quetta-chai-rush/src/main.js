@@ -5,6 +5,7 @@ import {
   parseSave,
   upgradeCost,
   totalStars,
+  normalizeHandItem,
 } from './core/CafeEngine.js';
 import { CafeWorld } from './presentation/CafeWorld.js';
 import { CafeAudio } from './presentation/CafeAudio.js';
@@ -48,7 +49,6 @@ async function boot() {
 
   audio.setPrefs(save.sound, save.music);
 
-  // Wait briefly for inline WOFF2 fonts so Urdu signboards render cleanly
   try {
     await Promise.race([
       Promise.all([
@@ -61,7 +61,6 @@ async function boot() {
     // Continue gracefully
   }
 
-  // Rebuild signboards once Lalezar font is ready
   world.currentThemeId = null;
   world.setTheme(engine.shift.theme);
 
@@ -69,12 +68,19 @@ async function boot() {
   window.addEventListener('pointerdown', unlockAudio, { passive: true });
   window.addEventListener('keydown', unlockAudio, { passive: true });
 
-  // Floating 3D-projected DOM layer containers
   const worldUi = $('world-ui');
   const floatLayer = $('float-layer');
   const edgeFx = $('edge-fx');
+  const bannerEl = $('event-banner');
+  let bannerTimer = null;
 
-  // Pre-build reusable table bubble nodes (zero per-frame DOM churn)
+  function showBanner(text, kind = 'gold', dur = 2400) {
+    bannerEl.textContent = text;
+    bannerEl.className = `ev-banner on ${kind}`;
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => bannerEl.classList.remove('on'), dur);
+  }
+
   const tableNodes = TABLE_POSITIONS.map((tbl) => {
     const el = document.createElement('button');
     el.type = 'button';
@@ -82,6 +88,21 @@ async function boot() {
     el.hidden = true;
     el.dataset.table = String(tbl.id);
     el.innerHTML = `<div class="ob-speech"></div><div class="ob-items"></div><div class="ob-bar"><i></i></div>`;
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.init();
+      audio.fx('tap');
+      engine.commandTable(tbl.id);
+    });
+    worldUi.appendChild(el);
+    return el;
+  });
+
+  const tipNodes = TABLE_POSITIONS.map((tbl) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'tip-pill';
+    el.hidden = true;
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       audio.init();
@@ -119,14 +140,13 @@ async function boot() {
     const b = document.createElement('b');
     b.className = 'flt';
     b.textContent = text;
-    b.style.left = `${Math.max(54, Math.min(world.width - 54, pt.x))}px`;
+    b.style.left = `${Math.max(58, Math.min(world.width - 58, pt.x))}px`;
     b.style.top = `${Math.max(48, Math.min(world.height - 64, pt.y))}px`;
     b.style.color = color;
     floatLayer.appendChild(b);
     setTimeout(() => b.remove(), 950);
   }
 
-  // Canvas 3D raycast interaction
   $('game-canvas').addEventListener('pointerdown', (e) => {
     if (engine.mode !== 'play' || engine.paused) return;
     audio.init();
@@ -137,7 +157,6 @@ async function boot() {
     else if (hit.kind === 'table') engine.commandTable(hit.id);
   });
 
-  // Bottom quick-station buttons (matching approved concept art)
   document.querySelectorAll('[data-quick]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (engine.mode !== 'play' || engine.paused) return;
@@ -147,7 +166,6 @@ async function boot() {
     });
   });
 
-  // Keyboard shortcuts (1-4 stations, Q/E/A/D tables, P pause)
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (e.code === 'KeyP' || e.code === 'Escape') {
@@ -161,7 +179,6 @@ async function boot() {
     if (e.code === 'Digit4' || e.code === 'Backspace') engine.commandStation('bin');
   });
 
-  // Pause & Hub modals
   let hubTab = 'upgrades';
   let lastScoreSent = -1;
 
@@ -176,31 +193,15 @@ async function boot() {
     $('btn-toggle-mus').textContent = `Music: ${engine.save.music ? 'ON' : 'OFF'}`;
   }
 
-  $('btn-pause').addEventListener('click', () => {
-    audio.init();
-    audio.fx('tap');
-    togglePause(true);
-  });
-  $('btn-resume').addEventListener('click', () => {
-    audio.fx('tap');
-    togglePause(false);
-  });
+  $('btn-pause').addEventListener('click', () => { audio.init(); audio.fx('tap'); togglePause(true); });
+  $('btn-resume').addEventListener('click', () => { audio.fx('tap'); togglePause(false); });
   $('btn-restart-shift').addEventListener('click', () => {
     audio.fx('tap');
     $('pause-modal').hidden = true;
     engine.startShift(engine.shiftIndex);
   });
-  $('btn-open-hub').addEventListener('click', () => {
-    audio.fx('tap');
-    $('pause-modal').hidden = true;
-    openHub();
-  });
-  $('btn-hud-shop').addEventListener('click', () => {
-    audio.init();
-    audio.fx('tap');
-    engine.paused = true;
-    openHub();
-  });
+  $('btn-open-hub').addEventListener('click', () => { audio.fx('tap'); $('pause-modal').hidden = true; openHub(); });
+  $('btn-hud-shop').addEventListener('click', () => { audio.init(); audio.fx('tap'); engine.paused = true; openHub(); });
   $('btn-toggle-snd').addEventListener('click', () => {
     engine.save.sound = engine.save.sound ? 0 : 1;
     audio.setPrefs(engine.save.sound, engine.save.music);
@@ -223,30 +224,16 @@ async function boot() {
 
   function closeHubAndPlay(shiftIdx) {
     $('hub-modal').hidden = true;
-    if (typeof shiftIdx === 'number') {
-      engine.startShift(shiftIdx);
-    } else if (engine.mode === 'play') {
-      engine.paused = false;
-    } else {
-      engine.startShift(engine.save.lastShift);
-    }
+    if (typeof shiftIdx === 'number') engine.startShift(shiftIdx);
+    else if (engine.mode === 'play') engine.paused = false;
+    else engine.startShift(engine.save.lastShift);
   }
 
-  $('hub-close').addEventListener('click', () => {
-    audio.fx('tap');
-    closeHubAndPlay();
-  });
-  $('hub-play').addEventListener('click', () => {
-    audio.fx('tap');
-    closeHubAndPlay(engine.save.lastShift);
-  });
+  $('hub-close').addEventListener('click', () => { audio.fx('tap'); closeHubAndPlay(); });
+  $('hub-play').addEventListener('click', () => { audio.fx('tap'); closeHubAndPlay(engine.save.lastShift); });
 
   document.querySelectorAll('[data-hub-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      audio.fx('tap');
-      hubTab = btn.dataset.hubTab;
-      renderHub();
-    });
+    btn.addEventListener('click', () => { audio.fx('tap'); hubTab = btn.dataset.hubTab; renderHub(); });
   });
 
   function renderHub() {
@@ -264,11 +251,12 @@ async function boot() {
         const maxed = lvl >= up.maxLevel;
         const cost = upgradeCost(up, lvl);
         const canBuy = !maxed && engine.save.coins >= cost;
+        const extra = up.id === 'tray' ? ` (Now: ${engine.getTrayCapacity()} slot${engine.getTrayCapacity() > 1 ? 's' : ''})` : '';
         const row = document.createElement('div');
         row.className = 'hub-row';
         row.innerHTML = `
           <div class="hub-info">
-            <strong>${up.name}</strong>
+            <strong>${up.name}${extra}</strong>
             <small>${up.desc}</small>
             <div class="pips">${Array.from({ length: up.maxLevel }, (_, i) => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('')}</div>
           </div>
@@ -299,10 +287,7 @@ async function boot() {
           <small>${theme.timeLabel}</small>
           <span class="stars-mini">${[1, 2, 4].map((b) => `<i class="${mask & b ? 'on' : ''}">★</i>`).join('')}</span>
         `;
-        btn.addEventListener('click', () => {
-          audio.fx('tap');
-          closeHubAndPlay(idx);
-        });
+        btn.addEventListener('click', () => { audio.fx('tap'); closeHubAndPlay(idx); });
         grid.appendChild(btn);
       });
       body.appendChild(grid);
@@ -344,12 +329,11 @@ async function boot() {
     const theme = config.themes[engine.shift.theme];
     $('res-title').textContent = r.won ? 'SHIFT COMPLETE!' : r.reason === 'hearts' ? 'CUSTOMERS WALKED OUT!' : 'QUOTA MISSED!';
     $('res-sub').textContent = `Day ${r.shiftIndex + 1} · ${theme.name} (${theme.timeLabel})`;
-    $('res-stars').innerHTML = [1, 2, 4]
-      .map((b) => `<span class="${r.mask & b ? 'on' : ''}">★</span>`)
-      .join('');
+    $('res-stars').innerHTML = [1, 2, 4].map((b) => `<span class="${r.mask & b ? 'on' : ''}">★</span>`).join('');
     $('res-stats').innerHTML = `
       <div><span>Orders Served</span><b>${r.ordersServed} / ${r.goalOrders}</b></div>
       <div><span>Coins Earned</span><b><span class="coin-dot" style="width:12px;height:12px;vertical-align:-1px;margin-right:4px;"></span>${r.coinsEarned}</b></div>
+      <div><span>Clutch Saves</span><b>${r.clutchSaves || 0}</b></div>
       <div><span>Walkouts</span><b>${r.walkouts}</b></div>
     `;
     const nextIdx = Math.min(config.shifts.length - 1, r.shiftIndex + 1);
@@ -360,11 +344,15 @@ async function boot() {
       $('result-modal').hidden = true;
       engine.startShift(r.won && r.shiftIndex + 1 < config.shifts.length ? nextIdx : r.shiftIndex);
     };
-    $('btn-res-hub').onclick = () => {
-      audio.fx('tap');
-      openHub();
-    };
+    $('btn-res-hub').onclick = () => { audio.fx('tap'); openHub(); };
     $('result-modal').hidden = false;
+  }
+
+  function syncScoreBridge() {
+    if (engine.coinsEarned !== lastScoreSent) {
+      lastScoreSent = engine.coinsEarned;
+      bridge.score(engine.coinsEarned);
+    }
   }
 
   function handleEngineEvents() {
@@ -372,29 +360,57 @@ async function boot() {
       if (ev.type === 'pour') {
         audio.fx('pour');
         world.puff(ev.x, 1.5, ev.z, 6, ['#fff6df', '#d9822b'], 1.4, 0.16, 1.8, 0.55);
+      } else if (ev.type === 'karak_pour') {
+        audio.fx('karak_pour');
+        world.zoomPunch = 0.45;
+        world.puff(ev.x, 1.8, ev.z, 14, ['#ffd43b', '#fff6df', '#ff9f1c'], 2.2, 0.18, 2.4, 0.7);
+        spawnFloat('SPECIAL PHENTA!', ev.x, 2.3, ev.z, '#ffd43b');
       } else if (ev.type === 'sizzle') {
         audio.fx('sizzle');
         world.puff(ev.x, 1.3, ev.z, 5, ['#ffe08a', '#fff6df'], 1.1, 0.15, 1.5, 0.45);
       } else if (ev.type === 'flip') {
         audio.fx('flip');
         world.puff(ev.x, 1.6, ev.z, 6, ['#ffcf3d', '#ffffff'], 1.5, 0.14, 1.8, 0.45);
+      } else if (ev.type === 'crispy_flip') {
+        audio.fx('crispy_flip');
+        world.zoomPunch = 0.55;
+        world.shake = 0.35;
+        world.puff(ev.x, 1.8, ev.z, 14, ['#ffd43b', '#ff8c24', '#ffffff'], 2.4, 0.17, 2.5, 0.65);
+        spawnFloat('CRISPY FLIP! +50%', ev.x, 2.3, ev.z, '#ffd43b');
       } else if (ev.type === 'paratha_ready') {
         audio.fx('ready');
-        spawnFloat('پراٹھا تیار!', ev.x, 1.9, ev.z, '#ffdf6b');
+        spawnFloat(ev.crispy ? 'CRISPY تیار!' : 'پراٹھا تیار!', ev.x, 1.9, ev.z, '#ffdf6b');
       } else if (ev.type === 'pickup_paratha') {
         audio.fx('tap');
       } else if (ev.type === 'tuck') {
         audio.fx('tuck');
         world.puff(ev.x, 1.4, ev.z, 6, ['#2fa84f', '#ffe066'], 1.4, 0.16, 1.8, 0.5);
+      } else if (ev.type === 'plate_slide') {
+        audio.fx('plate_slide');
+        world.shake = 0.55;
+        world.zoomPunch = 0.5;
+        world.spawnPlateSlide(ev.fromX, ev.fromZ, ev.toX, ev.toZ, ev.item);
+        spawnFloat('LO BHAI PAKRO!', ev.toX, 2.5, ev.toZ, '#ff5a3c');
       } else if (ev.type === 'serve') {
         audio.fx('serve');
-        world.puff(ev.x, 1.4, ev.z, 12, ['#ffcf3d', '#06d6a0', '#ffffff'], 2.4, 0.18, 2.5, 0.65);
-        spawnFloat(`+${ev.earned}${ev.khush ? ' ×2!' : ''}`, ev.x, 2.2, ev.z, '#ffdf6b');
+        world.puff(ev.x, 1.4, ev.z, 14, ['#ffcf3d', '#06d6a0', '#ffffff'], 2.5, 0.18, 2.6, 0.65);
+        world.spawnFlyingCoins(ev.x, 1.2, ev.z, Math.min(7, 3 + Math.floor(ev.earned / 18)));
+        const tag = ev.blackout ? ' 2×!' : ev.khush ? ' ×2!' : '';
+        spawnFloat(`+${ev.earned}${tag}`, ev.x, 2.2, ev.z, '#ffdf6b');
         if (ev.combo >= 3) spawnFloat(`COMBO ×${ev.combo}!`, ev.x, 2.75, ev.z, '#06d6a0');
-        if (engine.coinsEarned !== lastScoreSent) {
-          lastScoreSent = engine.coinsEarned;
-          bridge.score(engine.coinsEarned);
-        }
+        syncScoreBridge();
+      } else if (ev.type === 'clutch_save') {
+        audio.fx('clutch_save');
+        world.zoomPunch = 0.9;
+        world.shake = 0.45;
+        showBanner('BACH GAYA! CLUTCH SAVE!', 'go', 1900);
+        spawnFloat('BACH GAYA!', ev.x, 2.8, ev.z, '#06d6a0');
+      } else if (ev.type === 'sweep_coins') {
+        audio.fx('sweep_coins');
+        world.spawnFlyingCoins(ev.x, 1.0, ev.z, 4);
+        world.puff(ev.x, 1.1, ev.z, 8, ['#ffd43b', '#ffffff'], 1.8, 0.14, 2.0, 0.5);
+        spawnFloat(`TIP +${ev.coins}`, ev.x, 1.9, ev.z, '#ffd43b');
+        syncScoreBridge();
       } else if (ev.type === 'serve_partial') {
         audio.fx('ready');
         world.puff(ev.x, 1.3, ev.z, 6, ['#fff6df', '#ffcf3d'], 1.6, 0.14, 1.8, 0.5);
@@ -402,25 +418,46 @@ async function boot() {
         audio.fx('burn');
         world.shake = 0.55;
         spawnFloat('جل گیا!', ev.x, 2.0, ev.z, '#ff5a3c');
-      } else if (ev.type === 'argue') {
-        audio.fx('argue');
-        world.shake = 0.35;
-        spawnFloat('Break khatam!', ev.x, 2.2, ev.z, '#ff5a3c');
+      } else if (ev.type === 'table_slam') {
+        audio.fx('table_slam');
+        world.shake = 0.8;
+        world.zoomPunch = 0.4;
+        world.puff(ev.x, 1.1, ev.z, 10, ['#ff4d3d', '#ffe08a'], 2.2, 0.18, 2.2, 0.6);
+        spawnFloat('BREAK KHATAM!', ev.x, 2.4, ev.z, '#ff4d3d');
       } else if (ev.type === 'clapback') {
         audio.fx('argue');
         world.shake = 0.6;
-        spawnFloat('Khud bana lo!', ev.x, 2.3, ev.z, '#ff5a3c');
+        spawnFloat('KHUD BANA LO!', ev.x, 2.3, ev.z, '#ff5a3c');
       } else if (ev.type === 'calm') {
         audio.fx('calm');
         world.puff(ev.x, 1.6, ev.z, 8, ['#8fe3ff', '#06d6a0'], 1.8, 0.15, 2.0, 0.55);
         spawnFloat('Bas 1 min!', ev.x, 2.2, ev.z, '#8fe3ff');
       } else if (ev.type === 'walkout') {
         audio.fx('walkout');
-        world.shake = 0.85;
-        spawnFloat('Walkout! -1❤', ev.x, 2.3, ev.z, '#ff3b20');
+        world.shake = 0.95;
+        spawnFloat('WALKOUT! -1❤', ev.x, 2.4, ev.z, '#ff3b20');
+      } else if (ev.type === 'load_shedding_start') {
+        audio.fx('load_shedding');
+        world.shake = 0.5;
+        showBanner('BATTI CHALI GAYI! 2× BLACKOUT TIPS!', 'dark', 3200);
+      } else if (ev.type === 'load_shedding_end') {
+        audio.fx('ready');
+        showBanner('LIGHT AA GAYI!', 'go', 1500);
+      } else if (ev.type === 'office_rush') {
+        audio.fx('office_rush');
+        world.shake = 0.4;
+        showBanner('1 PM OFFICE BREAK RUSH!', 'red', 2400);
+      } else if (ev.type === 'chacha_lucky_start') {
+        audio.fx('chacha_lucky');
+        showBanner('CHACHA SPECIAL PAAN! TAP PAAN SHOP!', 'go', 2600);
+      } else if (ev.type === 'lucky_paan_claimed') {
+        audio.fx('clutch_save');
+        world.zoomPunch = 0.6;
+        world.puff(ev.x, 1.6, ev.z, 16, ['#06d6a0', '#ffd43b', '#ffffff'], 2.8, 0.18, 2.8, 0.7);
+        showBanner('ALL TABLES CALMED! CHOTU COOL!', 'go', 1900);
       } else if (ev.type === 'mood_change') {
-        if (ev.to === 'garam') spawnFloat('GARAM MODE! 🔥', engine.chotu.x, 2.3, engine.chotu.z, '#ff4d3d');
-        if (ev.to === 'khush') spawnFloat('KHUSH ×2! ✨', engine.chotu.x, 2.3, engine.chotu.z, '#06d6a0');
+        if (ev.to === 'garam') spawnFloat('GARAM MODE! SLIDE!', engine.chotu.x, 2.3, engine.chotu.z, '#ff4d3d');
+        if (ev.to === 'khush') spawnFloat('KHUSH ×2!', engine.chotu.x, 2.3, engine.chotu.z, '#06d6a0');
       } else if (ev.type === 'drop') {
         audio.fx('drop');
       } else if (ev.type === 'shift_win') {
@@ -434,18 +471,16 @@ async function boot() {
   }
 
   function updateHudAndBubbles() {
-    // Hearts
     let hh = '';
-    for (let i = 0; i < 3; i++) {
-      hh += `<span class="hrt ${i < engine.hearts ? 'on' : ''}">${HEART_SVG}</span>`;
-    }
+    for (let i = 0; i < 3; i++) hh += `<span class="hrt ${i < engine.hearts ? 'on' : ''}">${HEART_SVG}</span>`;
     $('hud-hearts').innerHTML = hh;
 
-    // Mood + Timer
     const ms = engine.chotu.moodState;
     const moodPill = $('hud-mood');
-    moodPill.className = `mood-pill ${ms}`;
-    moodPill.textContent = ms === 'khush' ? 'KHUSH ×2' : ms === 'garam' ? 'GARAM! 🔥' : 'CHILL';
+    moodPill.className = `mood-pill ${engine.loadShedding > 0 ? 'blackout' : ms}`;
+    moodPill.textContent = engine.loadShedding > 0
+      ? 'UPS 2×!'
+      : ms === 'khush' ? 'KHUSH ×2' : ms === 'garam' ? 'GARAM!' : 'CHILL';
 
     const sec = Math.ceil(engine.timeLeft);
     const mm = Math.floor(sec / 60);
@@ -456,42 +491,58 @@ async function boot() {
     $('hud-coins').textContent = String(engine.coinsEarned);
     $('hud-day').textContent = `Day ${engine.shiftIndex + 1} · ${config.themes[engine.shift.theme].timeLabel}`;
 
-    // Edge vignette when Garam or arguing
     const anyArguing = engine.tables.some((t) => t.customer && t.customer.arguing);
-    edgeFx.className = ms === 'garam' ? 'garam' : anyArguing ? 'argue' : ms === 'khush' ? 'khush' : '';
+    edgeFx.className = engine.loadShedding > 0 ? 'blackout' : ms === 'garam' ? 'garam' : anyArguing ? 'argue' : ms === 'khush' ? 'khush' : '';
 
-    // Carried tray preview
-    $('tray-slots').innerHTML = [0, 1]
-      .map((i) => `<span class="tray-slot">${engine.chotu.hands[i] ? ITEM_SVGS[engine.chotu.hands[i]] : ''}</span>`)
-      .join('');
+    // Dynamic 1..4 Tray slots in bottom dock!
+    const cap = engine.getTrayCapacity();
+    $('tray-slots').innerHTML = Array.from({ length: cap }, (_, i) => {
+      const raw = engine.chotu.hands[i];
+      if (!raw) return `<span class="tray-slot"></span>`;
+      const item = normalizeHandItem(raw);
+      return `<span class="tray-slot filled ${item.special ? 'spec' : ''}">${ITEM_SVGS[item.id] || ''}</span>`;
+    }).join('');
 
-    // Quick station badges
-    $('q-chai-badge').textContent = `${engine.chaiStation.cups}`;
+    // Quick station active timing highlights!
+    const chaiGold = engine.chaiStation.goldTimer > 0;
+    const chaiBtn = document.querySelector('[data-quick="chai"]');
+    chaiBtn.classList.toggle('gold-glow', chaiGold);
+    $('q-chai-badge').textContent = chaiGold ? '2×' : `${engine.chaiStation.cups}`;
+
     const readyParathas = engine.tawaSlots.filter((s) => s.state === 'ready').length;
     const burntParathas = engine.tawaSlots.filter((s) => s.state === 'burnt').length;
+    const flipParathas = engine.tawaSlots.some((s) => s.flipWindow);
     const cookingParathas = engine.tawaSlots.filter((s) => s.state === 'cooking').length;
     const tawaBtn = document.querySelector('[data-quick="tawa"]');
     tawaBtn.classList.toggle('ready', readyParathas > 0);
+    tawaBtn.classList.toggle('gold-glow', flipParathas);
     tawaBtn.classList.toggle('burnt', burntParathas > 0);
-    $('q-tawa-badge').textContent = burntParathas ? '!' : readyParathas ? `✓${readyParathas}` : cookingParathas ? '…' : '+';
+    $('q-tawa-badge').textContent = burntParathas ? '!' : flipParathas ? 'FLIP' : readyParathas ? `✓${readyParathas}` : cookingParathas ? '…' : '+';
 
-    // Contextual one-line tutorial tip
+    const tuckBtn = document.querySelector('[data-quick="tuck"]');
+    tuckBtn.classList.toggle('gold-glow', engine.chachaLuckyTimer > 0);
+
+    // Contextual one-line tip
     let tip = '';
     if (engine.mode === 'play') {
-      if (engine.save.tutStep === 0) tip = 'Tap Chai or Paratha (bottom or counter) to pick up!';
+      if (engine.chachaLuckyTimer > 0) tip = 'Chacha rang the bell! Tap PAAN to calm ALL tables!';
+      else if (flipParathas) tip = 'Tap TAWA now for a CRISPY FLIP (+50% coins)!';
+      else if (chaiGold) tip = 'Samovar glowing gold! Tap CHAI for Special Phenta!';
+      else if (engine.save.tutStep === 0) tip = 'Tap CHAI or TAWA to grab an order (upgrade Tray to carry 4)!';
       else if (engine.save.tutStep === 1) tip = 'Now tap the waiting customer table to serve!';
-      else if (anyArguing && ms !== 'garam') tip = 'Customer arguing! Tap them to calm or serve fast!';
-      else if (ms === 'garam') tip = 'Chotu is GARAM (+35% speed)! Land a serve to cool down!';
+      else if (ms === 'garam') tip = 'GARAM MODE! Tap a table to SLIDE plates from afar!';
+      else if (anyArguing) tip = 'Customer slamming table! Serve fast or tap to calm!';
     }
     const tipEl = $('tip-bar');
     tipEl.textContent = tip;
     tipEl.classList.toggle('on', !!tip);
 
-    // 3D-projected station floating badges
+    // 3D-projected station badges
     const chaiPt = world.projectToScreen(STATIONS.chai.x, 2.35, STATIONS.chai.z - 0.35);
     stationBadges.chai.style.left = `${chaiPt.x}px`;
     stationBadges.chai.style.top = `${chaiPt.y}px`;
-    stationBadges.chai.innerHTML = `<span class="st-ico">${ITEM_SVGS.chai}</span><b>${engine.chaiStation.cups}/${engine.chaiStation.maxCups}</b>`;
+    stationBadges.chai.className = `st-badge${chaiGold ? ' gold' : ''}`;
+    stationBadges.chai.innerHTML = `<span class="st-ico">${ITEM_SVGS.chai}</span><b>${chaiGold ? 'PHENTA!' : `${engine.chaiStation.cups}/${engine.chaiStation.maxCups}`}</b>`;
 
     const tawaPt = world.projectToScreen(STATIONS.tawa.x, 2.05, STATIONS.tawa.z - 0.38);
     stationBadges.tawa.style.left = `${tawaPt.x}px`;
@@ -499,50 +550,48 @@ async function boot() {
     const slot0 = engine.tawaSlots[0];
     let tawaTxt = 'TAWA';
     let tawaCls = 'st-badge';
-    if (burntParathas > 0) {
-      tawaTxt = 'BURNT! TAP';
-      tawaCls += ' warn';
-    } else if (readyParathas > 0) {
-      tawaTxt = 'READY!';
-      tawaCls += ' good';
-    } else if (slot0 && slot0.state === 'cooking') {
-      tawaTxt = `${Math.round(slot0.progress * 100)}%`;
-    }
+    if (burntParathas > 0) { tawaTxt = 'BURNT! TAP'; tawaCls += ' warn'; }
+    else if (flipParathas) { tawaTxt = 'FLIP NOW!'; tawaCls += ' gold'; }
+    else if (readyParathas > 0) { tawaTxt = 'READY!'; tawaCls += ' good'; }
+    else if (slot0 && slot0.state === 'cooking') { tawaTxt = `${Math.round(slot0.progress * 100)}%`; }
     stationBadges.tawa.className = tawaCls;
     stationBadges.tawa.innerHTML = `<span class="st-ico">${ITEM_SVGS.paratha}</span><b>${tawaTxt}</b>`;
 
     const tuckPt = world.projectToScreen(STATIONS.tuck.x + 0.25, 2.55, STATIONS.tuck.z - 0.3);
     stationBadges.tuck.style.left = `${tuckPt.x}px`;
     stationBadges.tuck.style.top = `${tuckPt.y}px`;
-    stationBadges.tuck.innerHTML = `<span class="st-ico">${ITEM_SVGS.tuck}</span><b>PAAN</b>`;
+    stationBadges.tuck.className = `st-badge${engine.chachaLuckyTimer > 0 ? ' good' : ''}`;
+    stationBadges.tuck.innerHTML = `<span class="st-ico">${ITEM_SVGS.tuck}</span><b>${engine.chachaLuckyTimer > 0 ? 'LUCKY PAAN!' : 'PAAN'}</b>`;
 
-    // 3D-projected Customer Order & Argument Bubbles
+    // 3D-projected Customer Order Bubbles + Waiting Table Tip Pills
     engine.tables.forEach((tbl, idx) => {
+      const tipElNode = tipNodes[idx];
+      if (tbl.tipCoins > 0) {
+        const tpt = world.projectToScreen(tbl.x, 1.28, tbl.z);
+        tipElNode.hidden = !tpt.visible;
+        tipElNode.style.left = `${tpt.x}px`;
+        tipElNode.style.top = `${tpt.y}px`;
+        tipElNode.innerHTML = `<span class="coin-dot" style="width:11px;height:11px;"></span>+${tbl.tipCoins}`;
+      } else {
+        tipElNode.hidden = true;
+      }
+
       const el = tableNodes[idx];
       if (!el) return;
       const cust = tbl.customer;
-      if (!cust || cust.state !== 'seated') {
-        el.hidden = true;
-        return;
-      }
+      if (!cust || cust.state !== 'seated') { el.hidden = true; return; }
       const seatX = tbl.x < 0 ? tbl.x - 0.6 : tbl.x + 0.6;
       const pt = world.projectToScreen(seatX, 2.05, tbl.z);
-      if (!pt.visible) {
-        el.hidden = true;
-        return;
-      }
+      if (!pt.visible) { el.hidden = true; return; }
       el.hidden = false;
       el.style.left = `${Math.max(66, Math.min(world.width - 66, pt.x))}px`;
       el.style.top = `${Math.max(82, Math.min(world.height - 110, pt.y))}px`;
+      el.classList.toggle('impatient', cust.frustrationStage === 1 && !cust.arguing);
       el.classList.toggle('arguing', cust.arguing);
 
       const spEl = el.querySelector('.ob-speech');
-      if (cust.speech) {
-        spEl.textContent = cust.speech;
-        spEl.hidden = false;
-      } else {
-        spEl.hidden = true;
-      }
+      if (cust.speech) { spEl.textContent = cust.speech; spEl.hidden = false; }
+      else { spEl.hidden = true; }
 
       const servedCopy = [...cust.served];
       el.querySelector('.ob-items').innerHTML = cust.order
@@ -557,10 +606,9 @@ async function boot() {
       const pct = Math.max(0, Math.min(100, (cust.patience / cust.maxPatience) * 100));
       const bar = el.querySelector('.ob-bar i');
       bar.style.width = `${pct}%`;
-      bar.style.background = pct > 50 ? '#06d6a0' : pct > 28 ? '#ffb81c' : '#ff3b20';
+      bar.style.background = pct > 50 ? '#06d6a0' : pct > 25 ? '#ffb81c' : '#ff3b20';
     });
 
-    // Chotu floating speech bubble
     if (engine.chotu.speech) {
       const pt = world.projectToScreen(engine.chotu.x, 2.15, engine.chotu.z);
       chotuBubble.hidden = !pt.visible;
@@ -579,7 +627,6 @@ async function boot() {
     audio.applyVolume();
   });
 
-  // Main 60 Hz fixed-timestep loop
   let lastT = performance.now();
   let acc = 0;
   const FIXED_DT = 1 / 60;
@@ -587,7 +634,7 @@ async function boot() {
     requestAnimationFrame(frame);
     const raw = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
-    audio.tick(engine.mode === 'play', engine.paused, engine.chotu.moodState === 'garam');
+    audio.tick(engine.mode === 'play', engine.paused, engine.chotu.moodState === 'garam', engine.loadShedding > 0);
     if (!engine.paused && engine.mode === 'play') {
       acc += raw;
       while (acc >= FIXED_DT) {
@@ -600,7 +647,6 @@ async function boot() {
     updateHudAndBubbles();
   }
 
-  // Render first crisp frame beneath loading splash, then fade splash cleanly
   world.render(engine, 0.016);
   updateHudAndBubbles();
   requestAnimationFrame(frame);

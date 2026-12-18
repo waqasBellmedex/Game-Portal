@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { STATIONS, TABLE_POSITIONS } from '../core/CafeEngine.js';
+import { STATIONS, TABLE_POSITIONS, normalizeHandItem } from '../core/CafeEngine.js';
 
 const TAU = Math.PI * 2;
 const _m = new THREE.Matrix4();
@@ -38,9 +38,6 @@ function capGeo(r, len) {
   return prep(new THREE.CapsuleGeometry(r, len, 3, 8));
 }
 
-/**
- * Merges hundreds of vertex-colored shapes into a single draw call (Aunty's Watching technique).
- */
 class Bake {
   constructor() {
     this.list = [];
@@ -158,7 +155,6 @@ function makeSignTexture(titleTop, titleBottom, bg, border, textColor, accentCol
   x.lineWidth = 6;
   x.strokeRect(24, 24, 464, 208);
 
-  // Corner rosettes
   x.fillStyle = accentColor;
   for (const px of [44, 468]) {
     for (const py of [44, 212]) {
@@ -237,9 +233,6 @@ function makeSkyDome(topHex, horHex) {
   );
 }
 
-/**
- * Builds an expressive stylized 3D toon character (Chotu, Ustad, Chacha, or Customers).
- */
 function buildPerson(opts) {
   const root = new THREE.Group();
   const skin = opts.skin || '#c98a5c';
@@ -249,7 +242,6 @@ function buildPerson(opts) {
   const pants = opts.pants || '#fff3dc';
   const hair = opts.hair || '#24121f';
 
-  // Torso (Kurta + Vest)
   const bodyB = new Bake();
   bodyB.add(
     lathe([[0, 0], [0.27, 0], [0.29, 0.05], [0.24, 0.3], [0.21, 0.52], [0.11, 0.62], [0, 0.64]]),
@@ -262,13 +254,9 @@ function buildPerson(opts) {
     bodyB.box(trim, -0.07, 0.72, 0.22, 0.03, 0.42, 0.02);
     bodyB.box(trim, 0.07, 0.72, 0.22, 0.03, 0.42, 0.02);
   }
-  if (opts.hasTie) {
-    bodyB.box('#d93829', 0, 0.75, 0.22, 0.07, 0.34, 0.03);
-  }
-  const bodyMesh = bodyB.mesh(TOON_VC);
-  root.add(bodyMesh);
+  if (opts.hasTie) bodyB.box('#d93829', 0, 0.75, 0.22, 0.07, 0.34, 0.03);
+  root.add(bodyB.mesh(TOON_VC));
 
-  // Legs
   const makeLeg = (side) => {
     const g = new THREE.Group();
     g.position.set(side * 0.11, 0.38, 0);
@@ -282,7 +270,6 @@ function buildPerson(opts) {
   const legL = makeLeg(-1);
   const legR = makeLeg(1);
 
-  // Arms
   const makeArm = (side) => {
     const g = new THREE.Group();
     g.position.set(side * 0.25, 0.88, 0);
@@ -296,7 +283,6 @@ function buildPerson(opts) {
   const armL = makeArm(-1);
   const armR = makeArm(1);
 
-  // Head
   const head = new THREE.Group();
   head.position.set(0, 1.24, 0);
   const hb = new Bake();
@@ -305,7 +291,6 @@ function buildPerson(opts) {
   hb.sph(skin, 0.28, -0.02, 0, 0.055);
   hb.add('hemi', hair, 0, 0.03, -0.03, 0.62, 0.62, 0.62, -0.35);
 
-  // Eyes & smile
   for (const s of [-1, 1]) {
     hb.sph('#ffffff', s * 0.1, 0.03, 0.25, 0.065, 1.1, 0.55);
     hb.sph('#24121f', s * 0.1, 0.03, 0.28, 0.038);
@@ -332,7 +317,6 @@ function buildPerson(opts) {
   }
   head.add(hb.mesh(TOON_VC));
 
-  // Expressive animated eyebrows (tilt sharply when Garam or Arguing!)
   const browGeo = new THREE.BoxGeometry(0.11, 0.032, 0.03);
   const browMat = new THREE.MeshBasicMaterial({ color: '#24121f' });
   const browL = new THREE.Mesh(browGeo, browMat);
@@ -348,21 +332,22 @@ function buildPerson(opts) {
   return { root, head, armL, armR, legL, legR, browL, browR };
 }
 
-function buildItemMesh(kind) {
+function buildItemMesh(kind, special = null) {
   const b = new Bake();
   if (kind === 'chai') {
-    b.add('tap', '#f2e8d5', 0, 0.11, 0, 0.17, 0.22, 0.17, Math.PI);
-    b.cyl('#d9822b', 0, 0.19, 0, 0.08, 0.05);
-    b.cyl('#fff6df', 0, 0.22, 0, 0.06, 0.02);
+    const isKarak = special === 'karak';
+    b.add('tap', isKarak ? '#ffe89e' : '#f2e8d5', 0, 0.11, 0, 0.17, 0.22, 0.17, Math.PI);
+    b.cyl(isKarak ? '#ff9f1c' : '#d9822b', 0, 0.19, 0, 0.082, 0.06);
+    b.cyl('#fff6df', 0, 0.23, 0, isKarak ? 0.078 : 0.06, isKarak ? 0.04 : 0.02);
   } else if (kind === 'paratha') {
-    b.cyl('#f3b63f', 0, 0.04, 0, 0.22, 0.05);
-    b.cyl('#d98429', 0, 0.068, 0, 0.16, 0.015);
-    b.cyl('#ffe08a', 0, 0.075, 0, 0.09, 0.012);
+    const isCrispy = special === 'crispy';
+    b.cyl(isCrispy ? '#ffd147' : '#f3b63f', 0, 0.04, 0, isCrispy ? 0.24 : 0.22, 0.055);
+    b.cyl(isCrispy ? '#c96a12' : '#d98429', 0, 0.072, 0, 0.17, 0.016);
+    b.cyl('#fff3b0', 0, 0.08, 0, 0.1, 0.014);
   } else if (kind === 'burnt') {
     b.cyl('#2a1d24', 0, 0.04, 0, 0.21, 0.05);
     b.cyl('#4a353c', 0, 0.068, 0, 0.12, 0.015);
   } else {
-    // tuck: Meetha Paan + Cold Drink bottle!
     b.add('cone', '#2fa84f', -0.07, 0.09, 0, 0.16, 0.16, 0.16, 0.4, 0, 0.4);
     b.sph('#e8352e', -0.07, 0.14, 0.02, 0.032);
     b.cyl('#5c2418', 0.08, 0.13, 0, 0.045, 0.24);
@@ -372,7 +357,44 @@ function buildItemMesh(kind) {
   const m = b.mesh(TOON_VC, true, false);
   const g = new THREE.Group();
   g.add(m);
+  if (special) {
+    const halo = new THREE.Mesh(
+      new THREE.RingGeometry(0.14, 0.2, 16),
+      new THREE.MeshBasicMaterial({ color: '#ffe066', side: THREE.DoubleSide })
+    );
+    halo.rotation.x = -Math.PI / 2;
+    halo.position.y = 0.02;
+    halo.userData.noOutline = true;
+    g.add(halo);
+  }
   addOutline(g, 0.014);
+  return g;
+}
+
+function buildDynamicChair(color) {
+  const g = new THREE.Group();
+  const b = new Bake();
+  b.box(color, 0, 0.44, 0, 0.44, 0.07, 0.44);
+  b.box(color, 0.18, 0.74, 0, 0.07, 0.56, 0.42);
+  for (const lx of [-0.16, 0.16]) {
+    for (const lz of [-0.16, 0.16]) b.box(color, lx, 0.22, lz, 0.05, 0.44, 0.05);
+  }
+  g.add(b.mesh(TOON_VC, true, true));
+  addOutline(g, 0.015);
+  return g;
+}
+
+function buildTipStackMesh() {
+  const g = new THREE.Group();
+  const b = new Bake();
+  // Glittering stack of 3 golden coins + dirty glass
+  for (let i = 0; i < 3; i++) {
+    b.cyl('#ffb81c', -0.12, 0.03 + i * 0.045, 0.04, 0.095, 0.035);
+    b.cyl('#ffe680', -0.12, 0.05 + i * 0.045, 0.04, 0.07, 0.01);
+  }
+  b.add('tap', '#dce8ef', 0.14, 0.09, -0.05, 0.13, 0.18, 0.13, Math.PI);
+  g.add(b.mesh(TOON_VC, false, false));
+  addOutline(g, 0.012);
   return g;
 }
 
@@ -399,17 +421,21 @@ export class CafeWorld {
     this.warmLight.position.set(0, 4.2, -1.5);
     this.tuckLight = new THREE.PointLight('#ffe08a', 0, 12, 1.3);
     this.tuckLight.position.set(3.4, 3.0, -2.5);
-    this.scene.add(this.hemi, this.sun, this.warmLight, this.tuckLight);
+    this.tawaFireLight = new THREE.PointLight('#ff7b24', 0, 14, 1.2);
+    this.tawaFireLight.position.set(STATIONS.tawa.x, 1.8, STATIONS.tawa.z);
+    this.scene.add(this.hemi, this.sun, this.warmLight, this.tuckLight, this.tawaFireLight);
 
     this.raycaster = new THREE.Raycaster();
     this.pickables = [];
     this.staticGroup = null;
     this.skyMesh = null;
     this.currentThemeId = null;
+    this.activeTheme = config.themes[0];
 
     this.chotuRig = null;
     this.chotuOutfitId = null;
     this.chotuTray = null;
+    this.chotuTrayMesh = null;
     this.chotuHandMeshes = [];
     this.chotuRing = null;
 
@@ -418,9 +444,13 @@ export class CafeWorld {
     this.customerRigs = new Map();
     this.tawaVisuals = [];
     this.chaiCupMeshes = [];
+    this.tableExtras = [];
+    this.stationRings = {};
+    this.slidingPlates = [];
+    this.flyingCoins = [];
 
-    // Instanced particle system (steam, gold coins, anger sparks)
-    this.maxParticles = 140;
+    // Instanced particle system
+    this.maxParticles = 180;
     this.particles = [];
     this.pMesh = new THREE.InstancedMesh(
       new THREE.IcosahedronGeometry(0.18, 0),
@@ -437,6 +467,7 @@ export class CafeWorld {
 
     this.time = 0;
     this.shake = 0;
+    this.zoomPunch = 0;
     this.width = 800;
     this.height = 600;
     this._buildHitboxes();
@@ -460,67 +491,82 @@ export class CafeWorld {
     addBox('station', 'tuck', STATIONS.tuck.x + 0.3, 1.3, STATIONS.tuck.z - 0.5, 2.1, 2.6, 2.1);
     addBox('station', 'bin', STATIONS.bin.x, 0.7, STATIONS.bin.z - 0.25, 1.15, 1.5, 1.15);
     for (const tbl of TABLE_POSITIONS) {
-      addBox('table', tbl.id, tbl.x, 0.9, tbl.z, 2.15, 2.1, 2.15);
+      addBox('table', tbl.id, tbl.x, 0.9, tbl.z, 2.2, 2.1, 2.2);
     }
   }
 
   _buildDynamicProps() {
-    // Animated paratha slots on the iron tawa
     this.tawaVisuals = [0, 1].map((idx) => {
       const g = new THREE.Group();
-      const raw = buildItemMesh('paratha');
-      const ready = buildItemMesh('paratha');
-      const burnt = buildItemMesh('burnt');
-      raw.scale.set(0.85, 0.9, 0.85);
-      ready.scale.set(1.08, 1.1, 1.08);
-      burnt.scale.set(1.0, 1.0, 1.0);
-      g.add(raw, ready, burnt);
+      const raw = buildItemMesh('paratha', null);
+      const ready = buildItemMesh('paratha', null);
+      const crispy = buildItemMesh('paratha', 'crispy');
+      const burnt = buildItemMesh('burnt', null);
+      raw.scale.set(0.84, 0.9, 0.84);
+      ready.scale.set(1.06, 1.1, 1.06);
+      crispy.scale.set(1.16, 1.18, 1.16);
+      g.add(raw, ready, crispy, burnt);
       g.position.set(STATIONS.tawa.x + (idx === 0 ? -0.26 : 0.28), 1.14, STATIONS.tawa.z - 0.38);
       this.scene.add(g);
-      return { group: g, raw, ready, burnt, baseX: g.position.x };
+      return { group: g, raw, ready, crispy, burnt, baseX: g.position.x };
     });
 
-    // Ready cutting-chai cups perched on counter next to brass samovar
-    this.chaiCupMeshes = [0, 1, 2].map((i) => {
+    this.chaiCupMeshes = [0, 1, 2, 3].map((i) => {
       const cup = buildItemMesh('chai');
-      cup.position.set(STATIONS.chai.x + 0.42 + (i - 1) * 0.22, 1.06, STATIONS.chai.z - 0.22);
+      cup.position.set(STATIONS.chai.x + 0.35 + (i % 2) * 0.22, 1.06, STATIONS.chai.z - 0.16 - Math.floor(i / 2) * 0.2);
       this.scene.add(cup);
       return cup;
     });
 
-    // Ustad cooking behind the tawa
+    // Dynamic table extras: tip coin stacks + knockable outer plastic chair!
+    this.tableExtras = TABLE_POSITIONS.map((tbl, idx) => {
+      const tipStack = buildTipStackMesh();
+      tipStack.position.set(tbl.x, 0.81, tbl.z + 0.12);
+      tipStack.visible = false;
+      this.scene.add(tipStack);
+
+      const chairCol = idx % 2 === 0 ? '#2fa84f' : '#1c7fb8';
+      const chair = buildDynamicChair(chairCol);
+      const side = tbl.x < 0 ? -1 : 1;
+      chair.position.set(tbl.x + side * 0.82, 0, tbl.z);
+      chair.rotation.y = side < 0 ? Math.PI : 0;
+      this.scene.add(chair);
+      return { tipStack, chair, side, baseX: chair.position.x };
+    });
+
+    // Glowing golden timing rings for Chai Gold, Tawa Crispy Flip, and Chacha Lucky Paan!
+    const makeGlowRing = (x, y, z, r, color) => {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(r, r + 0.18, 28),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(x, y, z);
+      ring.visible = false;
+      this.scene.add(ring);
+      return ring;
+    };
+    this.stationRings = {
+      chai: makeGlowRing(STATIONS.chai.x, 1.18, STATIONS.chai.z - 0.35, 0.48, '#ffd43b'),
+      tawa: makeGlowRing(STATIONS.tawa.x, 1.2, STATIONS.tawa.z - 0.38, 0.56, '#ffcf3d'),
+      tuck: makeGlowRing(STATIONS.tuck.x + 0.3, 1.1, STATIONS.tuck.z - 0.35, 0.85, '#06d6a0'),
+    };
+
     this.ustadRig = buildPerson({
-      skin: '#b87a4e',
-      kurta: '#fff6df',
-      vest: '#7a4a24',
-      trim: '#ffb81c',
-      hasMustache: true,
-      hasPakol: false,
-      hasCap: false,
+      skin: '#b87a4e', kurta: '#fff6df', vest: '#7a4a24', trim: '#ffb81c', hasMustache: true, hasPakol: false, hasCap: false,
     });
     this.ustadRig.root.position.set(-0.35, 0, -4.15);
-    this.ustadRig.root.rotation.y = 0;
     this.scene.add(this.ustadRig.root);
 
-    // Chacha smiling inside the neighboring Paan & Tuck Shop
     this.chachaRig = buildPerson({
-      skin: '#c98a5c',
-      kurta: '#2fa84f',
-      vest: '#ffb81c',
-      trim: '#fff6df',
-      hasGlasses: true,
-      hasMustache: true,
-      hasCap: true,
-      capColor: '#fff6df',
+      skin: '#c98a5c', kurta: '#2fa84f', vest: '#ffb81c', trim: '#fff6df', hasGlasses: true, hasMustache: true, hasCap: true, capColor: '#fff6df',
     });
     this.chachaRig.root.position.set(3.55, 0.08, -3.55);
     this.chachaRig.root.rotation.y = -0.35;
     this.scene.add(this.chachaRig.root);
 
-    // Ground highlight ring beneath Chotu
-    const ringGeo = new THREE.RingGeometry(0.46, 0.62, 28);
     this.chotuRing = new THREE.Mesh(
-      ringGeo,
+      new THREE.RingGeometry(0.46, 0.62, 28),
       new THREE.MeshBasicMaterial({ color: '#06d6a0', transparent: true, opacity: 0.9, side: THREE.DoubleSide })
     );
     this.chotuRing.rotation.x = -Math.PI / 2;
@@ -534,31 +580,27 @@ export class CafeWorld {
     const def = this.config.outfits.find((o) => o.id === outfitId) || this.config.outfits[0];
     this.chotuOutfitId = def.id;
     this.chotuRig = buildPerson({
-      skin: '#c98a5c',
-      kurta: def.kurta,
-      vest: def.vest,
-      trim: def.trim,
-      hasPakol: true,
-      capColor: def.cap,
+      skin: '#c98a5c', kurta: def.kurta, vest: def.vest, trim: def.trim, hasPakol: true, capColor: def.cap,
     });
 
-    // Silver tray attached in front of Chotu's hands
     const trayGroup = new THREE.Group();
     const trayMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.36, 0.32, 0.04, 16),
+      new THREE.CylinderGeometry(0.4, 0.35, 0.045, 18),
       new THREE.MeshToonMaterial({ color: '#e6e8ec', gradientMap: TOON_GRAD })
     );
     trayGroup.add(trayMesh);
     addOutline(trayGroup, 0.015);
-    trayGroup.position.set(0, 0.78, 0.44);
+    trayGroup.position.set(0, 0.8, 0.46);
     this.chotuRig.root.add(trayGroup);
     this.chotuTray = trayGroup;
+    this.chotuTrayMesh = trayMesh;
     this.chotuHandMeshes = [];
     this.scene.add(this.chotuRig.root);
   }
 
   setTheme(themeIdx) {
     const theme = this.config.themes[themeIdx % this.config.themes.length];
+    this.activeTheme = theme;
     if (this.currentThemeId === theme.id && this.staticGroup) return;
     this.currentThemeId = theme.id;
 
@@ -571,30 +613,19 @@ export class CafeWorld {
 
     this.scene.fog = new THREE.Fog(theme.fog, 16, 48);
     this.scene.background = new THREE.Color(theme.skyHor);
-    this.hemi.color.set(theme.hemiSky);
-    this.hemi.groundColor.set(theme.hemiGround);
-    this.hemi.intensity = theme.hemiIntensity;
-    this.sun.color.set(theme.sun);
-    this.sun.intensity = theme.sunIntensity;
-    this.warmLight.intensity = theme.night > 0 ? 18 * theme.night + 6 : 0;
-    this.tuckLight.intensity = theme.night > 0 ? 12 * theme.night + 4 : 0;
-
     this._buildStreetScene(theme);
   }
 
   _buildStreetScene(theme) {
     if (this.staticGroup) {
       this.scene.remove(this.staticGroup);
-      this.staticGroup.traverse((o) => {
-        if (o.geometry) o.geometry.dispose();
-      });
+      this.staticGroup.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     }
     const group = new THREE.Group();
     const b = new Bake();
     const gl = new Bake();
     const night = theme.night > 0.2;
 
-    // 1. Terracotta Brick Veranda Floor + Sidewalk Road
     const brickTex = makeBrickTexture(theme.brick);
     const veranda = new THREE.Mesh(
       new THREE.PlaneGeometry(13.5, 11),
@@ -605,21 +636,18 @@ export class CafeWorld {
     veranda.receiveShadow = true;
     group.add(veranda);
 
-    // Asphalt street strip along bottom foreground
     b.box('#c7b9a5', 0, 0.08, 4.95, 16, 0.18, 0.36);
     b.box('#625b66', 0, -0.02, 7.6, 20, 0.08, 5.2);
     for (let x = -6; x <= 6; x += 2.6) b.box('#f2e6cf', x, 0.03, 6.7, 1.3, 0.02, 0.16);
 
-    // 2. Main Quetta Chai Cafe Building (Left-Center Back)
     const wallColor = night ? '#5f4b78' : '#e8d7b8';
     const trimColor = night ? '#d6c3e6' : '#fff6e4';
     const deepInt = '#3d222e';
     b.box(wallColor, -1.6, 3.6, -5.6, 7.6, 7.2, 3.6);
     b.box(trimColor, -1.6, 7.28, -5.6, 7.9, 0.24, 3.85);
-    // Open kitchen interior archway
     b.box(deepInt, -1.3, 1.7, -4.1, 4.2, 3.3, 1.2);
     if (night) gl.box('#ffd68a', -1.3, 2.8, -4.5, 3.6, 0.28, 0.2);
-    // Upstairs arched windows + shutters
+
     for (const wx of [-3.6, -1.3, 0.9]) {
       b.box(trimColor, wx, 5.4, -3.76, 1.15, 1.5, 0.16);
       (night ? gl : b).box(night ? '#ffc861' : '#5c2e36', wx, 5.4, -3.69, 0.88, 1.25, 0.1);
@@ -627,23 +655,18 @@ export class CafeWorld {
       b.box('#8f4632', wx + 0.62, 5.4, -3.62, 0.28, 1.25, 0.08, -0.35);
     }
 
-    // Striped red & marigold Cafe Awning
-    const stripes = 11;
-    for (let i = 0; i < stripes; i++) {
+    for (let i = 0; i < 11; i++) {
       b.box(i % 2 === 0 ? '#e8352e' : '#ffcf3d', -4.3 + i * 0.58, 3.22, -3.35, 0.58, 0.1, 1.55, 0, 0.28, 0);
     }
 
-    // Side building facade + AC unit (Right Back)
     b.box(night ? '#4f5e88' : '#e5c7a2', 4.4, 3.5, -5.7, 4.6, 7.0, 3.6);
     b.box('#e6e2d8', 4.6, 5.0, -3.68, 0.9, 0.62, 0.45);
     b.cyl('#6e737a', 4.45, 5.0, -3.44, 0.2, 0.04, Math.PI / 2);
 
-    // 3. Quetta Cafe Counter: Brass Chai Samovar + Iron Paratha Tawa + Drop Bin
     b.box('#56a8a3', -1.3, 0.54, -3.15, 4.4, 1.08, 1.05);
     b.box('#fff6e4', -1.3, 1.09, -3.15, 4.55, 0.09, 1.16);
     b.box('#c94e32', -0.15, 0.54, -3.12, 1.65, 1.02, 1.1);
 
-    // Gleaming Brass Chai Samovar at STATIONS.chai
     b.at(STATIONS.chai.x, 1.12, STATIONS.chai.z - 0.35);
     b.cyl('#9e6c1c', 0, 0.06, 0, 0.32, 0.12);
     b.add(lathe([[0, 0], [0.24, 0], [0.36, 0.25], [0.34, 0.58], [0.22, 0.72], [0.28, 0.84], [0, 0.86]]), '#ffb81c', 0, 0.1, 0, 1, 1, 1);
@@ -652,36 +675,31 @@ export class CafeWorld {
     b.cyl('#b37718', 0.34, 0.45, 0.12, 0.05, 0.28, 0, -0.8);
     b.reset();
 
-    // Sizzling Iron Paratha Tawa + glowing blue-orange flame at STATIONS.tawa
     b.at(STATIONS.tawa.x, 1.12, STATIONS.tawa.z - 0.38);
     b.cyl('#2a222b', 0, 0.07, 0, 0.62, 0.12);
     b.cyl('#3d3240', 0, 0.14, 0, 0.56, 0.05);
     gl.cyl('#ff7a1c', STATIONS.tawa.x, 1.14, STATIONS.tawa.z - 0.38, 0.46, 0.03);
     b.reset();
 
-    // Counter Drop Bin at STATIONS.bin
     b.at(STATIONS.bin.x, 0, STATIONS.bin.z - 0.25);
     b.add('tap', '#5b6c7a', 0, 0.36, 0, 0.64, 0.72, 0.64, Math.PI);
     b.add('tor', '#e8352e', 0, 0.72, 0, 0.64, 0.64, 0.35, Math.PI / 2);
     b.reset();
 
-    // 4. Neighboring Shop: Chacha Paan & Tuck Shop Cabin (Right Wing)
+    // Chacha Paan & Tuck Shop
     b.at(3.55, 0, -3.15, -0.18);
     b.box('#b8743c', 0, 1.35, -0.5, 2.55, 2.7, 1.75);
     b.box('#3d222e', 0, 1.55, 0.1, 2.25, 1.2, 0.65);
     b.box('#7a4522', 0, 0.5, 0.25, 2.55, 1.0, 0.5);
     b.box('#fff6df', 0, 1.02, 0.28, 2.65, 0.08, 0.62);
-    // Striped cabin roof awning
     for (let i = 0; i < 6; i++) {
       b.box(i % 2 === 0 ? '#2fa84f' : '#fff6df', -1.05 + i * 0.42, 2.65, 0.45, 0.42, 0.09, 0.95, 0, 0.25, 0);
     }
-    // Colorful hanging snack packets & candy jars
     const pktCols = ['#e8352e', '#ffb81c', '#1c7fb8', '#ff5f9e', '#2fa84f'];
     for (let i = 0; i < 5; i++) {
       b.box(pktCols[i], -0.88 + i * 0.44, 2.1, 0.42, 0.24, 0.32, 0.07);
       b.box(pktCols[(i + 2) % 5], -0.88 + i * 0.44, 1.72, 0.42, 0.24, 0.3, 0.07);
     }
-    // Cold-drink bottle crates beside cabin
     b.box('#2fa84f', -1.1, 0.28, 0.8, 0.58, 0.48, 0.46);
     b.box('#e8352e', 1.15, 0.28, 0.72, 0.58, 0.48, 0.46);
     for (let i = 0; i < 3; i++) {
@@ -690,40 +708,33 @@ export class CafeWorld {
     }
     b.reset();
 
-    // 5. Outdoor Seating: 4 Round Tables + Molded Green/Blue Plastic Chairs
+    // Outdoor Tables + Inner Static Chair (outer chair is dynamic so angry customers can knock it!)
     TABLE_POSITIONS.forEach((tbl, idx) => {
       b.at(tbl.x, 0, tbl.z);
       b.cyl('#7a6a58', 0, 0.38, 0, 0.1, 0.74);
       b.cyl('#fff3dc', 0, 0.76, 0, 0.66, 0.08);
       b.cyl('#d9c7a7', 0, 0.73, 0, 0.69, 0.04);
-      // Small steel teapot on each table
       b.cyl('#cfd6de', 0.12, 0.86, -0.05, 0.08, 0.14);
-      // 2 Plastic chairs per table
       const chairCol = idx % 2 === 0 ? '#2fa84f' : '#1c7fb8';
-      for (const s of [-1, 1]) {
-        const cx = s * 0.82;
-        b.box(chairCol, cx, 0.44, 0, 0.44, 0.07, 0.44);
-        b.box(chairCol, cx + s * 0.18, 0.74, 0, 0.07, 0.56, 0.42);
-        for (const lx of [-0.16, 0.16]) {
-          for (const lz of [-0.16, 0.16]) {
-            b.box(chairCol, cx + lx, 0.22, lz, 0.05, 0.44, 0.05);
-          }
-        }
+      const innerSide = tbl.x < 0 ? 1 : -1;
+      const cx = innerSide * 0.82;
+      b.box(chairCol, cx, 0.44, 0, 0.44, 0.07, 0.44);
+      b.box(chairCol, cx + innerSide * 0.18, 0.74, 0, 0.07, 0.56, 0.42);
+      for (const lx of [-0.16, 0.16]) {
+        for (const lz of [-0.16, 0.16]) b.box(chairCol, cx + lx, 0.22, lz, 0.05, 0.44, 0.05);
       }
       b.reset();
     });
 
-    // 6. Woven Wooden Charpai (Foreground Left — straight from concept art!)
+    // Woven Charpai
     b.at(-4.35, 0, 3.15, 0.28);
     b.box('#7a4a24', 0, 0.42, 0, 1.55, 0.1, 0.95);
     b.box('#e6c57a', 0, 0.46, 0, 1.38, 0.05, 0.78);
-    for (const lx of [-0.7, 0.7]) {
-      for (const lz of [-0.4, 0.4]) b.cyl('#5e3618', lx, 0.22, lz, 0.06, 0.44);
-    }
+    for (const lx of [-0.7, 0.7]) for (const lz of [-0.4, 0.4]) b.cyl('#5e3618', lx, 0.22, lz, 0.06, 0.44);
     b.cyl('#1fa06a', -0.52, 0.58, 0, 0.12, 0.62, Math.PI / 2);
     b.reset();
 
-    // 7. Parked Green-Yellow Truck-Art Auto-Rickshaw (Foreground Right Curb!)
+    // Parked Green-Yellow Auto-Rickshaw
     b.at(4.05, 0, 3.65, -0.62, 0.95);
     b.box('#1fa06a', 0, 0.74, 0.1, 1.55, 0.78, 2.25);
     b.box('#ffc21f', 0, 1.66, 0.12, 1.6, 0.14, 2.05);
@@ -740,7 +751,6 @@ export class CafeWorld {
     b.box('#e8352e', 0, 1.02, 1.15, 1.18, 0.18, 0.04);
     b.reset();
 
-    // 8. Festive Overhead Bunting & Glowing Fairy Bulbs
     const flagCols = ['#e8352e', '#ffb81c', '#1c7fb8', '#2fa84f', '#ff5f9e'];
     for (let i = 0; i <= 16; i++) {
       const t = i / 16;
@@ -748,12 +758,9 @@ export class CafeWorld {
       const fy = 4.25 - Math.sin(t * Math.PI) * 0.55;
       const fz = -2.2 + Math.sin(t * Math.PI) * 0.65;
       b.add('cone', flagCols[i % flagCols.length], fx, fy, fz, 0.3, 0.36, 0.06, Math.PI);
-      if (i % 2 === 0) {
-        gl.sph(night ? '#ffe48a' : '#fff3b8', fx, fy + 0.16, fz + 0.04, night ? 0.1 : 0.075);
-      }
+      if (i % 2 === 0) gl.sph(night ? '#ffe48a' : '#fff3b8', fx, fy + 0.16, fz + 0.04, night ? 0.1 : 0.075);
     }
 
-    // 9. Potted Plants framing the veranda
     for (const [px, pz] of [[-4.8, -2.1], [1.65, -2.5], [4.95, 0.4]]) {
       b.at(px, 0, pz);
       b.add('tap', '#c8643c', 0, 0.24, 0, 0.48, 0.48, 0.48, Math.PI);
@@ -762,12 +769,9 @@ export class CafeWorld {
       b.reset();
     }
 
-    const staticMesh = b.mesh(TOON_VC, true, true);
-    group.add(staticMesh);
-    const glowMesh = gl.mesh(GLOW_VC, false, false);
-    group.add(glowMesh);
+    group.add(b.mesh(TOON_VC, true, true));
+    group.add(gl.mesh(GLOW_VC, false, false));
 
-    // 10. Urdu + English Shop Signboards
     const cafeSign = new THREE.Mesh(
       new THREE.PlaneGeometry(3.8, 1.55),
       new THREE.MeshBasicMaterial({
@@ -791,6 +795,45 @@ export class CafeWorld {
     this.scene.add(group);
   }
 
+  /** Spawns glowing 3D gold coins arcing physically up toward the top-right coin counter! */
+  spawnFlyingCoins(wx, wy, wz, count = 5) {
+    const coinGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.05, 14);
+    const coinMat = new THREE.MeshToonMaterial({ color: '#ffd43b', gradientMap: TOON_GRAD });
+    for (let i = 0; i < count; i++) {
+      const mesh = new THREE.Mesh(coinGeo, coinMat);
+      mesh.rotation.x = Math.PI / 2;
+      mesh.position.set(wx + (Math.random() - 0.5) * 0.4, wy, wz + (Math.random() - 0.5) * 0.4);
+      this.scene.add(mesh);
+      this.flyingCoins.push({
+        mesh,
+        sx: mesh.position.x,
+        sy: mesh.position.y,
+        sz: mesh.position.z,
+        t: -i * 0.055,
+        dur: 0.62,
+      });
+    }
+  }
+
+  /** Spawns a 3D plate sliding dramatically from Chotu onto a table in Garam Mode! */
+  spawnPlateSlide(fromX, fromZ, toX, toZ, itemKind) {
+    const plate = new THREE.Group();
+    const disc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.24, 0.04, 14),
+      new THREE.MeshToonMaterial({ color: '#e6e8ec', gradientMap: TOON_GRAD })
+    );
+    plate.add(disc);
+    plate.add(buildItemMesh(itemKind || 'chai'));
+    plate.position.set(fromX, 0.85, fromZ);
+    this.scene.add(plate);
+    this.slidingPlates.push({
+      mesh: plate,
+      fromX, fromZ, toX, toZ,
+      t: 0,
+      dur: 0.28,
+    });
+  }
+
   puff(x, y, z, count, colors, speed = 2.4, size = 0.22, up = 2.2, life = 0.7) {
     for (let i = 0; i < count; i++) {
       if (this.particles.length >= this.maxParticles) this.particles.shift();
@@ -800,8 +843,7 @@ export class CafeWorld {
         vx: Math.cos(a) * speed * Math.random(),
         vy: up * (0.45 + Math.random() * 0.65),
         vz: Math.sin(a) * speed * Math.random(),
-        life,
-        maxLife: life,
+        life, maxLife: life,
         size: size * (0.6 + Math.random() * 0.7),
         color: colors[Math.floor(Math.random() * colors.length)],
       });
@@ -814,7 +856,6 @@ export class CafeWorld {
     this.renderer.setSize(this.width, this.height, false);
     const aspect = this.width / this.height;
     this.camera.aspect = aspect;
-    // Elevated 3/4 street view tailored for both mobile portrait (360x640) & desktop landscape (1280x800)
     if (aspect < 0.85) {
       this.camera.fov = 52;
       this.camera.position.set(0.05, 10.6, 10.8);
@@ -833,8 +874,7 @@ export class CafeWorld {
     const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera({ x: ndcX, y: ndcY }, this.camera);
     const hits = this.raycaster.intersectObjects(this.pickables, false);
-    if (!hits.length) return null;
-    return hits[0].object.userData;
+    return hits.length ? hits[0].object.userData : null;
   }
 
   projectToScreen(x, y, z) {
@@ -870,10 +910,25 @@ export class CafeWorld {
   render(engine, dt) {
     this.time += dt;
     this.shake *= Math.exp(-dt * 10);
+    this.zoomPunch *= Math.exp(-dt * 8);
     this.setTheme(engine.shift.theme);
     this.ensureChotu(engine.save.outfit);
 
-    // 1. Animate Chotu
+    // Load-Shedding dramatic blackout lighting vs normal shift lighting!
+    const theme = this.activeTheme;
+    const blackout = engine.loadShedding > 0;
+    const flicker = blackout ? 0.72 + Math.sin(this.time * 34) * 0.14 + Math.cos(this.time * 19) * 0.1 : 1;
+    const targetSun = blackout ? 0.22 : theme.sunIntensity;
+    const targetHemi = blackout ? 0.42 : theme.hemiIntensity;
+    this.sun.intensity += (targetSun - this.sun.intensity) * Math.min(1, dt * 8);
+    this.hemi.intensity += (targetHemi - this.hemi.intensity) * Math.min(1, dt * 8);
+    this.sun.color.set(blackout ? '#5b6ba8' : theme.sun);
+    this.hemi.color.set(blackout ? '#444b85' : theme.hemiSky);
+    this.warmLight.intensity = blackout ? 22 * flicker : theme.night > 0 ? 18 * theme.night + 6 : 0;
+    this.tuckLight.intensity = blackout ? 14 * flicker : theme.night > 0 ? 12 * theme.night + 4 : 0;
+    this.tawaFireLight.intensity = blackout ? 18 * flicker : 4;
+
+    // 1. Animate Chotu + Dynamic Growing 1..4 Slot Tray
     const c = engine.chotu;
     const cr = this.chotuRig;
     const bob = Math.abs(Math.cos(c.phase)) * 0.08 * c.run;
@@ -885,43 +940,58 @@ export class CafeWorld {
     if (c.hands.length > 0) {
       cr.armL.rotation.x = -1.05;
       cr.armR.rotation.x = -1.05;
-    } else if (c.anim === 'argue') {
+    } else if (c.anim === 'argue' || c.anim === 'slide') {
       cr.armL.rotation.x = -1.8 + Math.sin(this.time * 24) * 0.5;
       cr.armR.rotation.x = -1.8 - Math.sin(this.time * 24) * 0.5;
     } else {
       cr.armL.rotation.x = swing * 0.9;
       cr.armR.rotation.x = -swing * 0.9;
     }
-    // Expressive mood eyebrows
-    const browTilt = c.moodState === 'garam' ? 0.42 : c.moodState === 'khush' ? -0.18 : 0;
+    const browTilt = c.moodState === 'garam' ? 0.44 : c.moodState === 'khush' ? -0.18 : 0;
     cr.browL.rotation.z = -browTilt;
     cr.browR.rotation.z = browTilt;
 
-    // Sync carried 3D items on Chotu's tray
+    // Scale tray cleanly with tray upgrade capacity (1 -> 4 items stacked!)
+    const cap = engine.getTrayCapacity();
+    const trayScale = 0.85 + (cap - 1) * 0.22;
+    this.chotuTrayMesh.scale.set(trayScale, 1, trayScale);
     this.chotuTray.visible = c.hands.length > 0;
-    if (this.chotuHandMeshes.length !== c.hands.length ||
-        this.chotuHandMeshes.some((m, i) => m.userData.itemKind !== c.hands[i])) {
+    const sig = c.hands.map((h) => { const n = normalizeHandItem(h); return `${n.id}:${n.special || ''}`; }).join('|');
+    if (this.chotuTray.userData.sig !== sig) {
+      this.chotuTray.userData.sig = sig;
       this.chotuHandMeshes.forEach((m) => this.chotuTray.remove(m));
-      this.chotuHandMeshes = c.hands.map((kind, i) => {
-        const mesh = buildItemMesh(kind);
-        mesh.userData.itemKind = kind;
-        mesh.position.set(c.hands.length === 1 ? 0 : (i === 0 ? -0.13 : 0.13), 0.03, 0);
+      const offsets = {
+        1: [[0, 0]],
+        2: [[-0.16, 0], [0.16, 0]],
+        3: [[-0.18, 0.1], [0.18, 0.1], [0, -0.16]],
+        4: [[-0.18, -0.15], [0.18, -0.15], [-0.18, 0.15], [0.18, 0.15]],
+      }[Math.min(4, Math.max(1, c.hands.length))];
+      this.chotuHandMeshes = c.hands.map((h, i) => {
+        const entry = normalizeHandItem(h);
+        const mesh = buildItemMesh(entry.id, entry.special);
+        const pos = offsets[i] || [0, 0];
+        mesh.position.set(pos[0], 0.03, pos[1]);
         this.chotuTray.add(mesh);
         return mesh;
       });
     }
+    // Slight playful tilt while sprinting with a loaded tray
+    this.chotuTray.rotation.z = c.run > 0.2 ? Math.sin(c.phase) * 0.08 : 0;
 
-    // Highlight ring color reflects mood
+    // Footstep dust puffs when sprinting
+    if (c.run > 0.5 && Math.random() < dt * 12) {
+      this.puff(c.x, 0.08, c.z, 1, c.moodState === 'garam' ? ['#ff7a59', '#ffe08a'] : ['#f2e2cc', '#ffffff'], 0.8, 0.15, 0.9, 0.35);
+    }
+
     this.chotuRing.position.set(c.x, 0.04, c.z);
-    const ringScale = 1 + Math.sin(this.time * 6) * 0.06;
-    this.chotuRing.scale.setScalar(ringScale);
+    this.chotuRing.scale.setScalar(1 + Math.sin(this.time * 6) * 0.06);
     this.chotuRing.material.color.set(
       c.moodState === 'garam' ? '#ff3b20' : c.moodState === 'khush' ? '#ffb81c' : '#06d6a0'
     );
 
-    // Ambient steam from brass samovar & anger steam from Chotu's ears!
     if (Math.random() < dt * 7) {
-      this.puff(STATIONS.chai.x, 2.25, STATIONS.chai.z - 0.35, 1, ['#ffffff', '#fff6df'], 0.35, 0.18, 1.2, 0.85);
+      const steamCols = engine.chaiStation.goldTimer > 0 ? ['#ffe066', '#ffffff'] : ['#ffffff', '#fff6df'];
+      this.puff(STATIONS.chai.x, 2.25, STATIONS.chai.z - 0.35, 1, steamCols, 0.35, 0.18, 1.2, 0.85);
     }
     if (c.moodState === 'garam' && Math.random() < dt * 14) {
       this.puff(c.x, 1.42, c.z, 1, ['#ff4d3d', '#ffffff'], 1.1, 0.16, 1.6, 0.5);
@@ -929,64 +999,92 @@ export class CafeWorld {
       this.puff(c.x, 1.0, c.z, 1, ['#ffe066', '#ffffff'], 0.9, 0.12, 1.1, 0.55);
     }
 
-    // 2. Animate Ustad & Chacha
+    // Station golden glow rings for active timing windows!
+    const hasFlip = engine.tawaSlots.some((s) => s.flipWindow);
+    this.stationRings.chai.visible = engine.chaiStation.goldTimer > 0;
+    if (this.stationRings.chai.visible) this.stationRings.chai.scale.setScalar(1 + Math.sin(this.time * 12) * 0.12);
+    this.stationRings.tawa.visible = hasFlip;
+    if (hasFlip) this.stationRings.tawa.scale.setScalar(1 + Math.sin(this.time * 14) * 0.14);
+    this.stationRings.tuck.visible = engine.chachaLuckyTimer > 0;
+    if (this.stationRings.tuck.visible) this.stationRings.tuck.scale.setScalar(1 + Math.sin(this.time * 10) * 0.12);
+
+    // 2. Ustad & Chacha
     this.ustadRig.armR.rotation.x = -0.8 + Math.sin(this.time * 5.2) * 0.32;
     this.ustadRig.head.rotation.y = Math.sin(this.time * 1.4) * 0.18;
-    this.chachaRig.armL.rotation.x = -0.5 + Math.sin(this.time * 3.1) * 0.25;
+    this.chachaRig.armL.rotation.x = engine.chachaLuckyTimer > 0 ? -2.3 + Math.sin(this.time * 16) * 0.3 : -0.5 + Math.sin(this.time * 3.1) * 0.25;
     this.chachaRig.head.rotation.y = Math.sin(this.time * 1.8) * 0.22;
 
-    // 3. Sync Chai Station Cups & Tawa Parathas
-    this.chaiCupMeshes.forEach((cup, i) => {
-      cup.visible = i < engine.chaiStation.cups;
-    });
+    // 3. Chai Cups, Tawa Parathas & Dynamic Table Extras (Coins + Knocked Chair!)
+    this.chaiCupMeshes.forEach((cup, i) => { cup.visible = i < engine.chaiStation.cups; });
     this.tawaVisuals.forEach((vis, i) => {
       const slot = engine.tawaSlots[i];
-      if (!slot || slot.state === 'empty') {
-        vis.group.visible = false;
-        return;
-      }
+      if (!slot || slot.state === 'empty') { vis.group.visible = false; return; }
       vis.group.visible = true;
       vis.raw.visible = slot.state === 'cooking';
-      vis.ready.visible = slot.state === 'ready';
+      vis.ready.visible = slot.state === 'ready' && !slot.crispy;
+      vis.crispy.visible = slot.state === 'ready' && slot.crispy;
       vis.burnt.visible = slot.state === 'burnt';
-      const arc = slot.flipAnim > 0 ? Math.sin(slot.flipAnim * Math.PI) * 0.95 : 0;
+      const arc = slot.flipAnim > 0 ? Math.sin(Math.min(1, slot.flipAnim) * Math.PI) * (slot.crispy ? 1.45 : 0.95) : 0;
       vis.group.position.set(vis.baseX, 1.22 + arc, STATIONS.tawa.z - 0.38);
       vis.group.rotation.x = slot.flipAnim * Math.PI * 2;
       if (slot.state === 'cooking' && Math.random() < dt * 6) {
-        this.puff(vis.baseX, 1.28, STATIONS.tawa.z - 0.38, 1, ['#ffe08a', '#fff6df'], 0.4, 0.13, 1.1, 0.45);
+        this.puff(vis.baseX, 1.28, STATIONS.tawa.z - 0.38, 1, slot.flipWindow ? ['#ffcf3d', '#ffffff'] : ['#ffe08a', '#fff6df'], 0.4, 0.13, 1.1, 0.45);
       } else if (slot.state === 'burnt' && Math.random() < dt * 10) {
         this.puff(vis.baseX, 1.32, STATIONS.tawa.z - 0.38, 1, ['#44353d', '#241b21'], 0.5, 0.2, 1.4, 0.75);
       }
     });
 
-    // 4. Sync Active Customers (seated + walking + queue)
+    engine.tables.forEach((tbl, idx) => {
+      const ex = this.tableExtras[idx];
+      if (!ex) return;
+      ex.tipStack.visible = tbl.tipCoins > 0;
+      if (ex.tipStack.visible) {
+        ex.tipStack.position.y = 0.81 + Math.sin(this.time * 5 + idx) * 0.04;
+        ex.tipStack.rotation.y = this.time * 1.5;
+      }
+      // Dramatic knocked plastic chair tilt when customer storms out!
+      const targetTilt = tbl.chairKnocked > 0 ? 0.95 : 0;
+      ex.chair.rotation.z += (targetTilt - ex.chair.rotation.z) * Math.min(1, dt * 10);
+      ex.chair.position.x = ex.baseX + (tbl.chairKnocked > 0 ? ex.side * 0.25 : 0);
+    });
+
+    // 4. Sync Active Customers (seated + walking + queue + dramatic stormingOut!)
     const activeIds = new Set();
-    const allCusts = [...engine.queue];
-    for (const tbl of engine.tables) {
-      if (tbl.customer) allCusts.push(tbl.customer);
-    }
+    const allCusts = [...engine.queue, ...engine.stormingOut];
+    for (const tbl of engine.tables) if (tbl.customer) allCusts.push(tbl.customer);
 
     for (const cust of allCusts) {
       activeIds.add(cust.id);
       const rig = this._syncCustomerRig(cust);
-      const seated = cust.state === 'seated' || cust.state === 'leaving_happy' || cust.state === 'leaving_angry';
-      const yOff = seated ? (cust.arguing ? 0.14 + Math.abs(Math.sin(this.time * 10)) * 0.12 : 0.04) : Math.abs(Math.cos(cust.walkPhase)) * 0.06;
+      const seated = cust.state === 'seated' || cust.state === 'leaving_happy';
+      const storming = cust.state === 'storming_out';
+      const yOff = seated
+        ? (cust.arguing ? 0.16 + Math.abs(Math.sin(this.time * 12)) * 0.14 : cust.frustrationStage === 1 ? 0.06 + Math.abs(Math.sin(this.time * 7)) * 0.05 : 0.04)
+        : Math.abs(Math.cos(cust.walkPhase)) * 0.08;
       const sx = seated ? (cust.x < 0 ? cust.x - 0.78 : cust.x + 0.78) : cust.x;
       rig.root.position.set(sx, yOff, cust.z);
       rig.root.rotation.y = cust.facing;
+
       if (seated) {
         rig.legL.rotation.x = cust.arguing ? 0 : -1.1;
         rig.legR.rotation.x = cust.arguing ? 0 : -1.1;
         if (cust.arguing) {
-          rig.armL.rotation.x = -1.7 + Math.sin(this.time * 16) * 0.45;
-          rig.armR.rotation.x = -1.4 - Math.sin(this.time * 16) * 0.45;
-          rig.browL.rotation.z = -0.45;
-          rig.browR.rotation.z = 0.45;
+          rig.armL.rotation.x = -1.8 + Math.sin(this.time * 18) * 0.55;
+          rig.armR.rotation.x = -1.5 - Math.sin(this.time * 18) * 0.55;
+          rig.browL.rotation.z = -0.48;
+          rig.browR.rotation.z = 0.48;
+          if (Math.random() < dt * 8) this.puff(sx, 1.5, cust.z, 1, ['#ff4d3d', '#ffffff'], 0.7, 0.14, 1.4, 0.45);
+        } else if (cust.frustrationStage === 1) {
+          // Impatient watch-checking animation!
+          rig.armL.rotation.x = -1.15;
+          rig.armR.rotation.x = -0.8 + Math.sin(this.time * 9) * 0.25;
+          rig.browL.rotation.z = -0.22;
+          rig.browR.rotation.z = 0.22;
         } else if (cust.state === 'leaving_happy') {
           rig.armL.rotation.x = -2.4;
           rig.armR.rotation.x = -2.4;
-          rig.browL.rotation.z = 0.15;
-          rig.browR.rotation.z = -0.15;
+          rig.browL.rotation.z = 0.16;
+          rig.browR.rotation.z = -0.16;
         } else {
           rig.armL.rotation.x = -0.55;
           rig.armR.rotation.x = -0.55 + Math.sin(this.time * 3 + cust.id) * 0.12;
@@ -994,15 +1092,16 @@ export class CafeWorld {
           rig.browR.rotation.z = 0;
         }
       } else {
-        const w = Math.sin(cust.walkPhase) * 0.85;
+        const w = Math.sin(cust.walkPhase) * (storming ? 1.15 : 0.85);
         rig.legL.rotation.x = -w;
         rig.legR.rotation.x = w;
-        rig.armL.rotation.x = w * 0.8;
-        rig.armR.rotation.x = -w * 0.8;
+        rig.armL.rotation.x = storming ? -1.8 + w * 0.5 : w * 0.8;
+        rig.armR.rotation.x = storming ? -1.8 - w * 0.5 : -w * 0.8;
+        rig.browL.rotation.z = storming ? -0.45 : 0;
+        rig.browR.rotation.z = storming ? 0.45 : 0;
       }
     }
 
-    // Dispose departed customer rigs
     for (const [id, rig] of this.customerRigs.entries()) {
       if (!activeIds.has(id)) {
         this.scene.remove(rig.root);
@@ -1010,14 +1109,49 @@ export class CafeWorld {
       }
     }
 
-    // 5. Update Instanced Particles
+    // 5. Animate Sliding Plates (Garam Mode!) & Flying 3D Gold Coins
+    for (let i = this.slidingPlates.length - 1; i >= 0; i--) {
+      const sp = this.slidingPlates[i];
+      sp.t += dt / sp.dur;
+      const k = Math.min(1, sp.t);
+      sp.mesh.position.set(
+        sp.fromX + (sp.toX - sp.fromX) * k,
+        0.84 + Math.sin(k * Math.PI) * 0.28,
+        sp.fromZ + (sp.toZ - sp.fromZ) * k
+      );
+      sp.mesh.rotation.y += dt * 18;
+      if (Math.random() < dt * 35) this.puff(sp.mesh.position.x, 0.85, sp.mesh.position.z, 1, ['#ffcf3d', '#ff5a3c'], 0.8, 0.12, 0.8, 0.3);
+      if (k >= 1) {
+        this.scene.remove(sp.mesh);
+        this.slidingPlates.splice(i, 1);
+      }
+    }
+
+    for (let i = this.flyingCoins.length - 1; i >= 0; i--) {
+      const fc = this.flyingCoins[i];
+      fc.t += dt;
+      if (fc.t < 0) continue;
+      const k = Math.min(1, fc.t / fc.dur);
+      const ease = k * k * (3 - 2 * k);
+      // Arc dramatically toward top-right corner of camera view
+      fc.mesh.position.set(
+        fc.sx + (4.2 - fc.sx) * ease,
+        fc.sy + (4.8 - fc.sy) * ease + Math.sin(k * Math.PI) * 1.4,
+        fc.sz + (-3.2 - fc.sz) * ease
+      );
+      fc.mesh.rotation.z += dt * 14;
+      fc.mesh.scale.setScalar(1 - k * 0.45);
+      if (k >= 1) {
+        this.scene.remove(fc.mesh);
+        this.flyingCoins.splice(i, 1);
+      }
+    }
+
+    // 6. Instanced Particles
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;
-      if (p.life <= 0) {
-        this.particles.splice(i, 1);
-        continue;
-      }
+      if (p.life <= 0) { this.particles.splice(i, 1); continue; }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.z += p.vz * dt;
@@ -1036,17 +1170,16 @@ export class CafeWorld {
     this.pMesh.instanceMatrix.needsUpdate = true;
     if (this.pMesh.instanceColor) this.pMesh.instanceColor.needsUpdate = true;
 
-    // Apply subtle comic camera shake
+    // Apply comic shake + micro-zoom punch
     const aspect = this.width / this.height;
+    const baseFov = aspect < 0.85 ? 52 : 40;
+    this.camera.fov = baseFov - this.zoomPunch * 3.2;
+    this.camera.updateProjectionMatrix();
     const baseX = aspect < 0.85 ? 0.05 : 0.1;
     const baseY = aspect < 0.85 ? 10.6 : 8.6;
     const baseZ = aspect < 0.85 ? 10.8 : 9.6;
-    const sh = this.shake * 0.25;
-    this.camera.position.set(
-      baseX + (Math.random() - 0.5) * sh,
-      baseY + (Math.random() - 0.5) * sh,
-      baseZ
-    );
+    const sh = this.shake * 0.28;
+    this.camera.position.set(baseX + (Math.random() - 0.5) * sh, baseY + (Math.random() - 0.5) * sh, baseZ);
     this.camera.lookAt(0, aspect < 0.85 ? 0.7 : 0.85, aspect < 0.85 ? -0.5 : -0.75);
     this.renderer.render(this.scene, this.camera);
   }
