@@ -497,19 +497,27 @@ export class CafeWorld {
   }
 
   _buildDynamicProps() {
-    this.tawaVisuals = [0, 1].map((idx) => {
+    // 4-slot sizzling commercial Quetta Paratha Tawa (1 -> 2 -> 3 -> 4 parathas!)
+    const tawaOffsets = [
+      [-0.25, -0.18],
+      [0.25, -0.18],
+      [-0.25, 0.2],
+      [0.25, 0.2],
+    ];
+    this.tawaVisuals = tawaOffsets.map(([ox, oz]) => {
       const g = new THREE.Group();
       const raw = buildItemMesh('paratha', null);
       const ready = buildItemMesh('paratha', null);
       const crispy = buildItemMesh('paratha', 'crispy');
       const burnt = buildItemMesh('burnt', null);
-      raw.scale.set(0.84, 0.9, 0.84);
-      ready.scale.set(1.06, 1.1, 1.06);
-      crispy.scale.set(1.16, 1.18, 1.16);
+      raw.scale.set(0.76, 0.88, 0.76);
+      ready.scale.set(0.95, 1.0, 0.95);
+      crispy.scale.set(1.04, 1.08, 1.04);
+      burnt.scale.set(0.9, 0.9, 0.9);
       g.add(raw, ready, crispy, burnt);
-      g.position.set(STATIONS.tawa.x + (idx === 0 ? -0.26 : 0.28), 1.14, STATIONS.tawa.z - 0.38);
+      g.position.set(STATIONS.tawa.x + ox, 1.14, STATIONS.tawa.z - 0.38 + oz);
       this.scene.add(g);
-      return { group: g, raw, ready, crispy, burnt, baseX: g.position.x };
+      return { group: g, raw, ready, crispy, burnt, baseX: g.position.x, baseZ: g.position.z };
     });
 
     this.chaiCupMeshes = [0, 1, 2, 3].map((i) => {
@@ -685,9 +693,9 @@ export class CafeWorld {
     b.reset();
 
     b.at(STATIONS.tawa.x, 1.12, STATIONS.tawa.z - 0.38);
-    b.cyl('#2a222b', 0, 0.07, 0, 0.62, 0.12);
-    b.cyl('#3d3240', 0, 0.14, 0, 0.56, 0.05);
-    gl.cyl('#ff7a1c', STATIONS.tawa.x, 1.14, STATIONS.tawa.z - 0.38, 0.46, 0.03);
+    b.cyl('#2a222b', 0, 0.07, 0, 0.74, 0.12);
+    b.cyl('#3d3240', 0, 0.14, 0, 0.68, 0.05);
+    gl.cyl('#ff7a1c', STATIONS.tawa.x, 1.14, STATIONS.tawa.z - 0.38, 0.56, 0.03);
     b.reset();
 
     b.at(STATIONS.bin.x, 0, STATIONS.bin.z - 0.25);
@@ -1017,9 +1025,13 @@ export class CafeWorld {
     this.stationRings.tuck.visible = engine.chachaLuckyTimer > 0;
     if (this.stationRings.tuck.visible) this.stationRings.tuck.scale.setScalar(1 + Math.sin(this.time * 10) * 0.12);
 
-    // 2. Ustad & Hireable Chacha Paanwala
-    this.ustadRig.armR.rotation.x = -0.8 + Math.sin(this.time * 5.2) * 0.32;
-    this.ustadRig.head.rotation.y = Math.sin(this.time * 1.4) * 0.18;
+    // 2. Hireable Ustad Parathawala & Hireable Chacha Paanwala
+    const hasUstad = engine.hasParathaMaker();
+    this.ustadRig.root.visible = hasUstad;
+    if (hasUstad) {
+      this.ustadRig.armR.rotation.x = -0.8 + Math.sin(this.time * 6.0) * 0.38;
+      this.ustadRig.head.rotation.y = Math.sin(this.time * 1.6) * 0.2;
+    }
     const hasChacha = engine.hasShopkeeper();
     this.chachaRig.root.visible = hasChacha;
     if (hasChacha) {
@@ -1027,7 +1039,7 @@ export class CafeWorld {
       this.chachaRig.head.rotation.y = Math.sin(this.time * 1.8) * 0.22;
     }
 
-    // 3. Chai Cups, Paan Counter Stock, Tawa Parathas & Dynamic Table Extras
+    // 3. Chai Cups, Paan Counter Stock, 4-Slot Tawa Parathas & Dynamic Table Extras
     this.chaiCupMeshes.forEach((cup, i) => { cup.visible = i < engine.chaiStation.cups; });
     this.paanStockMeshes.forEach((paan, i) => { paan.visible = i < engine.paanStation.stock; });
     this.tawaVisuals.forEach((vis, i) => {
@@ -1039,12 +1051,12 @@ export class CafeWorld {
       vis.crispy.visible = slot.state === 'ready' && slot.crispy;
       vis.burnt.visible = slot.state === 'burnt';
       const arc = slot.flipAnim > 0 ? Math.sin(Math.min(1, slot.flipAnim) * Math.PI) * (slot.crispy ? 1.45 : 0.95) : 0;
-      vis.group.position.set(vis.baseX, 1.22 + arc, STATIONS.tawa.z - 0.38);
+      vis.group.position.set(vis.baseX, 1.22 + arc, vis.baseZ);
       vis.group.rotation.x = slot.flipAnim * Math.PI * 2;
-      if (slot.state === 'cooking' && Math.random() < dt * 6) {
-        this.puff(vis.baseX, 1.28, STATIONS.tawa.z - 0.38, 1, slot.flipWindow ? ['#ffcf3d', '#ffffff'] : ['#ffe08a', '#fff6df'], 0.4, 0.13, 1.1, 0.45);
+      if (slot.state === 'cooking' && Math.random() < dt * 5) {
+        this.puff(vis.baseX, 1.28, vis.baseZ, 1, slot.flipWindow ? ['#ffcf3d', '#ffffff'] : ['#ffe08a', '#fff6df'], 0.4, 0.13, 1.1, 0.45);
       } else if (slot.state === 'burnt' && Math.random() < dt * 10) {
-        this.puff(vis.baseX, 1.32, STATIONS.tawa.z - 0.38, 1, ['#44353d', '#241b21'], 0.5, 0.2, 1.4, 0.75);
+        this.puff(vis.baseX, 1.32, vis.baseZ, 1, ['#44353d', '#241b21'], 0.5, 0.2, 1.4, 0.75);
       }
     });
 

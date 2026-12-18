@@ -255,9 +255,15 @@ async function boot() {
           ? ` (Now: ${engine.getTrayCapacity()} slot${engine.getTrayCapacity() > 1 ? 's' : ''})`
           : up.id === 'shopkeeper'
             ? (engine.hasShopkeeper() ? ' (HIRED!)' : '')
-            : up.id === 'tuck'
-              ? ` (Stock: ${engine.getPaanMaxStock()})`
-              : '';
+            : up.id === 'parathamaker'
+              ? (engine.hasParathaMaker() ? ' (HIRED!)' : '')
+              : up.id === 'tawa'
+                ? ` (Pan: ${engine.getTawaCapacity()})`
+                : up.id === 'samovar'
+                  ? ` (Cups: ${engine.getChaiMaxCups()})`
+                  : up.id === 'tuck'
+                    ? ` (Stock: ${engine.getPaanMaxStock()})`
+                    : '';
         const row = document.createElement('div');
         row.className = 'hub-row';
         row.innerHTML = `
@@ -366,11 +372,12 @@ async function boot() {
       if (ev.type === 'pour') {
         audio.fx('pour');
         world.puff(ev.x, 1.5, ev.z, 6, ['#fff6df', '#d9822b'], 1.4, 0.16, 1.8, 0.55);
+        if (ev.count > 1) spawnFloat(`+${ev.count} CHAI!`, ev.x, 2.2, ev.z, '#ffdf6b');
       } else if (ev.type === 'karak_pour') {
         audio.fx('karak_pour');
         world.zoomPunch = 0.45;
         world.puff(ev.x, 1.8, ev.z, 14, ['#ffd43b', '#fff6df', '#ff9f1c'], 2.2, 0.18, 2.4, 0.7);
-        spawnFloat('SPECIAL PHENTA!', ev.x, 2.3, ev.z, '#ffd43b');
+        spawnFloat(ev.count > 1 ? `PHENTA ×${ev.count}!` : 'SPECIAL PHENTA!', ev.x, 2.3, ev.z, '#ffd43b');
       } else if (ev.type === 'sizzle') {
         audio.fx('sizzle');
         world.puff(ev.x, 1.3, ev.z, 5, ['#ffe08a', '#fff6df'], 1.1, 0.15, 1.5, 0.45);
@@ -388,10 +395,11 @@ async function boot() {
         spawnFloat(ev.crispy ? 'CRISPY تیار!' : 'پراٹھا تیار!', ev.x, 1.9, ev.z, '#ffdf6b');
       } else if (ev.type === 'pickup_paratha') {
         audio.fx('tap');
+        if (ev.count > 1) spawnFloat(`+${ev.count} PARATHA!`, ev.x, 2.1, ev.z, '#ffd43b');
       } else if (ev.type === 'auto_pickup') {
         audio.fx('ready');
         world.puff(ev.x, 1.4, ev.z, 8, ['#ffcf3d', '#06d6a0', '#ffffff'], 1.6, 0.15, 2.0, 0.5);
-        spawnFloat(ev.crispy ? 'CRISPY SCOOP!' : 'AUTO SCOOP!', ev.x, 2.0, ev.z, '#06d6a0');
+        spawnFloat(ev.count > 1 ? `AUTO ×${ev.count}!` : ev.crispy ? 'CRISPY SCOOP!' : 'AUTO SCOOP!', ev.x, 2.0, ev.z, '#06d6a0');
       } else if (ev.type === 'tuck') {
         audio.fx('tuck');
         world.puff(ev.x, 1.4, ev.z, 6, ['#2fa84f', '#ffe066'], 1.4, 0.16, 1.8, 0.5);
@@ -400,6 +408,10 @@ async function boot() {
         audio.fx('clutch_save');
         world.puff(ev.x, 1.6, ev.z, 16, ['#2fa84f', '#ffd43b', '#ffffff'], 2.4, 0.18, 2.5, 0.7);
         showBanner('CHACHA PAANWALA HIRED!', 'go', 2200);
+      } else if (ev.type === 'paratha_maker_hired') {
+        audio.fx('clutch_save');
+        world.puff(ev.x, 1.6, ev.z, 16, ['#ffb81c', '#ff7a1c', '#ffffff'], 2.4, 0.18, 2.5, 0.7);
+        showBanner('USTAD PARATHAWALA HIRED!', 'gold', 2200);
       } else if (ev.type === 'paan_walkup_served') {
         audio.fx('sweep_coins');
         world.spawnFlyingCoins(ev.x, 1.3, ev.z, 4);
@@ -573,27 +585,28 @@ async function boot() {
     tipEl.textContent = tip;
     tipEl.classList.toggle('on', !!tip);
 
-    // 3D-projected station badges
-    const chaiPt = world.projectToScreen(STATIONS.chai.x, 2.35, STATIONS.chai.z - 0.35);
+    // 3D-projected station badges lifted cleanly above counter so zero back-table bubbles ever cover them!
+    const chaiPt = world.projectToScreen(STATIONS.chai.x - 0.25, 2.65, STATIONS.chai.z - 0.35);
     stationBadges.chai.style.left = `${chaiPt.x}px`;
     stationBadges.chai.style.top = `${chaiPt.y}px`;
     stationBadges.chai.className = `st-badge${chaiGold ? ' gold' : ''}`;
     stationBadges.chai.innerHTML = `<span class="st-ico">${ITEM_SVGS.chai}</span><b>${chaiGold ? 'PHENTA!' : `${engine.chaiStation.cups}/${engine.chaiStation.maxCups}`}</b>`;
 
-    const tawaPt = world.projectToScreen(STATIONS.tawa.x, 2.05, STATIONS.tawa.z - 0.38);
+    const tawaPt = world.projectToScreen(STATIONS.tawa.x + 0.15, 2.38, STATIONS.tawa.z - 0.38);
     stationBadges.tawa.style.left = `${tawaPt.x}px`;
     stationBadges.tawa.style.top = `${tawaPt.y}px`;
     const slot0 = engine.tawaSlots[0];
-    let tawaTxt = 'TAWA';
+    const tawaCap = engine.tawaSlots.length;
+    let tawaTxt = tawaCap > 1 ? `TAWA ${readyParathas}/${tawaCap}` : 'TAWA';
     let tawaCls = 'st-badge';
     if (burntParathas > 0) { tawaTxt = 'BURNT! TAP'; tawaCls += ' warn'; }
     else if (flipParathas) { tawaTxt = 'FLIP NOW!'; tawaCls += ' gold'; }
-    else if (readyParathas > 0) { tawaTxt = 'READY!'; tawaCls += ' good'; }
+    else if (readyParathas > 0) { tawaTxt = tawaCap > 1 ? `READY ${readyParathas}/${tawaCap}` : 'READY!'; tawaCls += ' good'; }
     else if (slot0 && slot0.state === 'cooking') { tawaTxt = `${Math.round(slot0.progress * 100)}%`; }
     stationBadges.tawa.className = tawaCls;
     stationBadges.tawa.innerHTML = `<span class="st-ico">${ITEM_SVGS.paratha}</span><b>${tawaTxt}</b>`;
 
-    const tuckPt = world.projectToScreen(STATIONS.tuck.x + 0.25, 2.55, STATIONS.tuck.z - 0.3);
+    const tuckPt = world.projectToScreen(STATIONS.tuck.x + 0.25, 2.82, STATIONS.tuck.z - 0.3);
     stationBadges.tuck.style.left = `${tuckPt.x}px`;
     stationBadges.tuck.style.top = `${tuckPt.y}px`;
     stationBadges.tuck.className = `st-badge${engine.chachaLuckyTimer > 0 ? ' good' : ''}`;

@@ -200,6 +200,22 @@
       "maxLevel": 1
     },
     {
+      "id": "parathamaker",
+      "name": "Hire Ustad Parathawala",
+      "desc": "Ustad auto-cooks & stacks parathas up to your Tawa pan size (and keeps them warm!)",
+      "baseCost": 95,
+      "growth": 1.0,
+      "maxLevel": 1
+    },
+    {
+      "id": "tawa",
+      "name": "Big Paratha Tawa",
+      "desc": "Expand Tawa pan size (1 → 2 → 3 → 4 parathas at once!) & faster sizzle",
+      "baseCost": 60,
+      "growth": 1.65,
+      "maxLevel": 6
+    },
+    {
       "id": "tuck",
       "name": "Multi-Paan Counter",
       "desc": "Stock up to 3 ready Paans at once, faster prep & bigger Paan profits!",
@@ -208,26 +224,18 @@
       "maxLevel": 6
     },
     {
-      "id": "chappals",
-      "name": "Quick Chappals",
-      "desc": "Chotu sprints faster between counter & tables",
-      "baseCost": 50,
+      "id": "samovar",
+      "name": "Brass Samovar",
+      "desc": "Stock up to 4 ready Chais at once & faster frothy brew",
+      "baseCost": 55,
       "growth": 1.55,
       "maxLevel": 6
     },
     {
-      "id": "tawa",
-      "name": "Double Tawa",
-      "desc": "Unlock 2nd paratha slot & faster golden sizzle",
-      "baseCost": 65,
-      "growth": 1.6,
-      "maxLevel": 6
-    },
-    {
-      "id": "samovar",
-      "name": "Brass Samovar",
-      "desc": "Faster frothy Doodh Patti & extra cup reserve",
-      "baseCost": 55,
+      "id": "chappals",
+      "name": "Quick Chappals",
+      "desc": "Chotu sprints faster between counter & tables",
+      "baseCost": 50,
       "growth": 1.55,
       "maxLevel": 6
     },

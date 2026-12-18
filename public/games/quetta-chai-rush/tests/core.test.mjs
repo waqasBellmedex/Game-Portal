@@ -5,9 +5,11 @@ import {
   CafeEngine,
   BASE_TRAY_CAPACITY,
   MAX_TRAY_CAPACITY,
+  MAX_TAWA_CAPACITY,
   MAX_QUEUE,
   LAST_SPAWN_CUTOFF,
   STATIONS,
+  TABLE_POSITIONS,
   createDefaultSave,
   parseSave,
 } from '../src/core/CafeEngine.js';
@@ -79,13 +81,83 @@ test('Crisp v3: Multi-Paan counter upgrades stock & picks up multiple Paans at o
   assert.equal(eng.buyUpgrade('shopkeeper'), true); // Chacha boosts max stock to 3!
 
   assert.equal(eng.paanStation.maxStock, 3);
+  // Test multi-Paan pickup when 3 customers want Paan!
+  eng.tables.forEach((t) => { t.customer = null; });
+  eng.spawnCustomer('driver', ['tuck']);
+  eng.spawnCustomer('friends', ['tuck']);
+  eng.spawnCustomer('office', ['tuck']);
   eng.paanStation.stock = 3;
   eng.chotu.hands = [];
-  eng.chotu.autoPickupCooldown = 1.0; // test explicit multi-pickup on tap
+  eng.chotu.autoPickupCooldown = 1.0;
   eng.commandStation('tuck');
   advance(eng, 2);
   assert.equal(eng.chotu.hands.length, 3);
   assert.ok(eng.chotu.hands.every((h) => h.id === 'tuck'));
+});
+
+test('Crisp v4: Multi-Chai & mixed-item Tray (2 Chais + 1 Paratha + 1 Paan together!)', () => {
+  const eng = new CafeEngine(config, createDefaultSave(), 52);
+  eng.save.coins = 1000;
+  eng.buyUpgrade('tray'); // 2
+  eng.buyUpgrade('tray'); // 3
+  eng.buyUpgrade('tray'); // 4 slots!
+  eng.buyUpgrade('samovar');
+  eng.buyUpgrade('samovar');
+  eng.chaiStation.cups = 4;
+
+  // Seat 2 Chai customers, 1 Paratha customer, 1 Paan customer
+  eng.tables.forEach((t) => { t.customer = null; });
+  eng.spawnCustomer('driver', ['chai']);
+  eng.spawnCustomer('office', ['chai']);
+  eng.spawnCustomer('friends', ['paratha']);
+
+  // Single tap on CHAI picks up 2 Chais (matching demand), leaving 2 slots open for Paratha + Paan!
+  eng.commandStation('chai');
+  advance(eng, 2);
+  assert.equal(eng.chotu.hands.length, 2);
+  assert.ok(eng.chotu.hands.every((h) => h.id === 'chai'));
+
+  // Now mix a ready Paratha and a Paan on the SAME tray!
+  eng.tawaSlots[0].state = 'ready';
+  eng.commandStation('tawa');
+  advance(eng, 2);
+  eng.commandStation('tuck');
+  advance(eng, 2);
+  assert.equal(eng.chotu.hands.length, 4);
+  assert.deepEqual(
+    eng.chotu.hands.map((h) => h.id),
+    ['chai', 'chai', 'paratha', 'tuck']
+  );
+});
+
+test('Crisp v4: Paratha Tawa expands 1->4 & Hire Ustad auto-cooks capped at pan size without burning', () => {
+  const eng = new CafeEngine(config, createDefaultSave(), 61);
+  assert.equal(eng.getTawaCapacity(), 1);
+  assert.equal(eng.hasParathaMaker(), false);
+
+  eng.save.coins = 1000;
+  eng.buyUpgrade('tawa');
+  assert.equal(eng.getTawaCapacity(), 2);
+  eng.buyUpgrade('tawa');
+  assert.equal(eng.getTawaCapacity(), 3);
+  eng.buyUpgrade('tawa');
+  assert.equal(eng.getTawaCapacity(), MAX_TAWA_CAPACITY);
+  assert.equal(eng.tawaSlots.length, 4);
+
+  // Move Chotu away from tawa so he doesn't auto-scoop while testing Ustad
+  eng.chotu.x = 0;
+  eng.chotu.z = 3.0;
+  assert.equal(eng.buyUpgrade('parathamaker'), true);
+  assert.equal(eng.hasParathaMaker(), true);
+
+  // Advance 18 seconds -> Ustad fills all 4 slots to 'ready', NEVER exceeds 4, and NEVER burns!
+  advance(eng, 18);
+  assert.equal(eng.tawaSlots.length, 4);
+  assert.ok(eng.tawaSlots.every((s) => s.state === 'ready'));
+
+  // Verify back tables sit clearly below station counters (zero badge overlap)
+  assert.ok(TABLE_POSITIONS[0].z - STATIONS.chai.z >= 3.5);
+  assert.ok(TABLE_POSITIONS[1].z - STATIONS.tuck.z >= 3.2);
 });
 
 test('Crisp v3: Hire Chacha Shopkeeper spawns direct walk-up Paan customers for passive coins', () => {
