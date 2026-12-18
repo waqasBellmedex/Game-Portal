@@ -1,5 +1,37 @@
 [
   {
+    "slug": "auntys-watching",
+    "title": "Aunty's Watching",
+    "description": "Run while Aunty's back is turned and freeze when she shouts! Dodge flying chappals, hide behind rickshaws, thaw frozen friends, and earn stars across 4 neighbourhoods.",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/auntys-watching/thumb.jpg",
+    "entryUrl": "/games/auntys-watching/index.html",
+    "orientation": "any",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Hold anywhere (or W/Click) to run • Slide or A/D to steer • Let go to freeze!",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
+    "slug": "skysnip",
+    "title": "Skysnip",
+    "description": "Duel rival kites above painted rooftops! Cross lines to snip them loose, catch falling kites, upgrade your manjha, and fill your 20-kite album across 5 skies.",
+    "category": "Arcade",
+    "thumbnail": "/games/skysnip/thumb.jpg",
+    "entryUrl": "/games/skysnip/index.html",
+    "orientation": "any",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag (or move mouse / WASD) to steer your kite • Hold Pull (or Click / Space) to cut faster!",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "rickshaw-hill-climb",
     "title": "Rickshaw Hill Climb",
     "description": "Drive your Truck-Art Auto-Rickshaw over 4 scenic hills, pull off flips, grab Chai Turbo & Petrol Cans, and upgrade Speed, Tires, Brakes, Suspension & Fuel!",
