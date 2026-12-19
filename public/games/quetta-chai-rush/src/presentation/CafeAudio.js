@@ -177,9 +177,21 @@ export class CafeAudio {
       this.tone(465, 455, 0.2, 0.24, 'square', t + 0.2);
       this.tone(585, 575, 0.2, 0.16, 'square', t + 0.2);
     } else if (kind === 'chacha_lucky') {
-      // Bright brass counter shop bell!
       note(19, 0.28, 0.22, 'sine', t);
       note(24, 0.34, 0.22, 'sine', t + 0.11);
+    } else if (kind === 'cricket_sixer') {
+      this.noise(1100, 0.55, 0.32, 'bandpass', t, this.master, 0.8);
+      [0, 4, 7, 12, 16].forEach((s, i) => note(s, 0.26, 0.22, 'sawtooth', t + i * 0.065));
+    } else if (kind === 'barish') {
+      this.noise(2400, 0.55, 0.24, 'bandpass', t, this.master, 0.7);
+      this.tone(180, 95, 0.4, 0.2, 'sine', t);
+    } else if (kind === 'cat_meow') {
+      this.tone(540, 880, 0.16, 0.22, 'triangle', t);
+      this.tone(880, 420, 0.22, 0.2, 'triangle', t + 0.15);
+    } else if (kind === 'khata_alert') {
+      note(0, 0.07, 0.18, 'square', t);
+      note(3, 0.07, 0.18, 'square', t + 0.09);
+      note(6, 0.09, 0.18, 'square', t + 0.18);
     } else if (kind === 'burn' || kind === 'walkout') {
       this.noise(900, 0.24, 0.28, 'lowpass', t);
       this.tone(260, 120, 0.28, 0.28, 'sawtooth', t);

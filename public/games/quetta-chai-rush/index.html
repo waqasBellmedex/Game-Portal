@@ -89,6 +89,7 @@
     .center-bar { display: flex; align-items: center; gap: 5px; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 999px; padding: 3px 8px 3px 4px; box-shadow: 0 3px 0 var(--ink); }
     .mood-pill { border-radius: 999px; padding: 3px 9px; font-family: 'Lalezar', sans-serif; font-size: 15px; line-height: 1.1; letter-spacing: 0.03em; color: #fff; background: var(--teal); }
     .mood-pill.khush { background: #16a34a; }
+    .mood-pill.rain { background: #0284c7; }
     .mood-pill.garam { background: var(--red); animation: pulseFast 0.45s infinite alternate; }
     .mood-pill.blackout { background: #24122e; color: var(--gold); animation: pulseFast 0.5s infinite alternate; }
     @keyframes pulseFast { from { transform: scale(1); } to { transform: scale(1.09); } }
@@ -115,6 +116,7 @@
     .ev-banner.gold { background: var(--gold); color: var(--ink); }
     .ev-banner.go { background: var(--go); color: var(--ink); }
     .ev-banner.red { background: var(--red); color: #fff; }
+    .ev-banner.rain { background: #0284c7; color: #fff; }
     .ev-banner.dark { background: #1c1030; color: var(--gold); border-color: var(--gold); }
 
     /* World 3D-Projected Bubbles */
@@ -148,7 +150,17 @@
     .order-bubble.impatient { border-color: #d97706; background: #fffbeb; }
     .order-bubble.self-taunt { z-index: 24; border-color: var(--ink); background: #fef08a; }
     .order-bubble.self-taunt .ob-speech { background: var(--ink); color: var(--gold); font-size: 12px; padding: 3px 9px; }
+    .order-bubble.fussy { z-index: 23; border-color: #0284c7; background: #e0f2fe; animation: pulseFast 0.4s infinite alternate; }
+    .order-bubble.fussy .ob-speech { background: #0284c7; color: #fff; font-size: 11px; }
     .order-bubble.arguing { border-color: var(--red); background: #fff0ed; animation: wiggle 0.3s infinite alternate; }
+    .comedy-btn {
+      position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; z-index: 25;
+      padding: 5px 11px; border-radius: 999px; border: 2.5px solid var(--ink);
+      font-family: inherit; font-size: 11px; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 4px 0 var(--ink); animation: pulseFast 0.38s infinite alternate;
+    }
+    .comedy-btn.khata { background: var(--red); color: #fff; }
+    .comedy-btn.cat { background: #fbbf24; color: var(--ink); }
     @keyframes wiggle { from { transform: translate(-50%, -100%) rotate(-3.5deg); } to { transform: translate(-50%, -100%) rotate(3.5deg); } }
     .ob-speech { font-size: 10px; font-weight: 800; color: #fff; background: var(--ink); border-radius: 8px; padding: 2px 6px; white-space: nowrap; }
     .order-bubble.impatient .ob-speech { background: #d97706; }
@@ -305,6 +317,8 @@
       .q-btn { width: 46px; height: 46px; }
       .q-btn.bin { width: 40px; height: 40px; }
       .tray-slot { width: 28px; height: 28px; }
+      .st-badge { padding: 2px 7px; font-size: 10px; gap: 3px; border-width: 2px; }
+      .st-ico { width: 14px; height: 14px; }
     }
   </style>
 </head>

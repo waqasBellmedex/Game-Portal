@@ -135,6 +135,28 @@ async function boot() {
   chotuBubble.hidden = true;
   worldUi.appendChild(chotuBubble);
 
+  const khataBtn = document.createElement('button');
+  khataBtn.type = 'button';
+  khataBtn.className = 'comedy-btn khata';
+  khataBtn.hidden = true;
+  khataBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audio.init();
+    engine.catchKhataRunner();
+  });
+  worldUi.appendChild(khataBtn);
+
+  const catBtn = document.createElement('button');
+  catBtn.type = 'button';
+  catBtn.className = 'comedy-btn cat';
+  catBtn.hidden = true;
+  catBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audio.init();
+    engine.shooStreetCat();
+  });
+  worldUi.appendChild(catBtn);
+
   function spawnFloat(text, wx, wy, wz, color = '#ffe066') {
     const pt = world.projectToScreen(wx, wy, wz);
     if (!pt.visible) return;
@@ -156,6 +178,8 @@ async function boot() {
     audio.fx('tap');
     if (hit.kind === 'station') engine.commandStation(hit.id);
     else if (hit.kind === 'table') engine.commandTable(hit.id);
+    else if (hit.kind === 'cat') engine.shooStreetCat();
+    else if (hit.kind === 'khata') engine.catchKhataRunner();
   });
 
   document.querySelectorAll('[data-quick]').forEach((btn) => {
@@ -498,6 +522,50 @@ async function boot() {
       } else if (ev.type === 'chacha_lucky_start') {
         audio.fx('chacha_lucky');
         showBanner('CHACHA SPECIAL PAAN! TAP PAAN SHOP!', 'go', 2600);
+      } else if (ev.type === 'cricket_fever_start') {
+        audio.fx('cricket_sixer');
+        world.zoomPunch = 0.65;
+        world.shake = 0.4;
+        world.puff(0.45, 2.6, -3.3, 18, ['#22c55e', '#ffd43b', '#ffffff'], 2.8, 0.18, 2.8, 0.8);
+        showBanner('SIXER!! PATIENCE PAUSED 5s!', 'go', 2600);
+      } else if (ev.type === 'barish_start') {
+        audio.fx('barish');
+        showBanner('BARISH AA GAYI! +50% CHAI & PARATHA!', 'rain', 2800);
+      } else if (ev.type === 'cat_spawn') {
+        audio.fx('cat_meow');
+      } else if (ev.type === 'cat_shooed') {
+        audio.fx('cat_meow');
+        audio.fx('sweep_coins');
+        world.spawnFlyingCoins(ev.x, 0.8, ev.z, 4);
+        world.puff(ev.x, 0.7, ev.z, 10, ['#f59e0b', '#ffd43b', '#ffffff'], 2.2, 0.16, 2.2, 0.55);
+        spawnFloat(`BHAAG BILLI! +${ev.bonus}`, ev.x, 1.8, ev.z, '#ffd43b');
+        syncScoreBridge();
+      } else if (ev.type === 'cat_swipe') {
+        audio.fx('cat_meow');
+        spawnFloat('Meow! Tip le gayi!', ev.x, 1.8, ev.z, '#ff9f1c');
+      } else if (ev.type === 'khata_start') {
+        audio.fx('khata_alert');
+        showBanner('KHATA RUNNER! TAP TO CATCH!', 'red', 2200);
+      } else if (ev.type === 'khata_caught') {
+        audio.fx('clutch_save');
+        world.zoomPunch = 0.6;
+        world.shake = 0.45;
+        world.spawnFlyingCoins(ev.x, 1.3, ev.z, 6);
+        world.puff(ev.x, 1.4, ev.z, 14, ['#ffd43b', '#06d6a0', '#ffffff'], 2.5, 0.18, 2.5, 0.65);
+        spawnFloat(`BILL MILA! +${ev.bonus}`, ev.x, 2.3, ev.z, '#06d6a0');
+        syncScoreBridge();
+      } else if (ev.type === 'khata_escaped') {
+        audio.fx('drop');
+        spawnFloat('Khata chala gaya!', -3.5, 2.0, 3.5, '#ff9f1c');
+      } else if (ev.type === 'fussy_start') {
+        audio.fx('argue');
+      } else if (ev.type === 'fussy_fixed') {
+        audio.fx('karak_pour');
+        world.zoomPunch = 0.45;
+        world.spawnFlyingCoins(ev.x, 1.4, ev.z, 5);
+        world.puff(ev.x, 1.7, ev.z, 12, ['#d9822b', '#ffd43b', '#ffffff'], 2.2, 0.16, 2.4, 0.65);
+        spawnFloat(`WAH USTAD! +${ev.bonus}`, ev.x, 2.4, ev.z, '#ffd43b');
+        syncScoreBridge();
       } else if (ev.type === 'lucky_paan_claimed') {
         audio.fx('clutch_save');
         world.zoomPunch = 0.6;
@@ -525,10 +593,14 @@ async function boot() {
 
     const ms = engine.chotu.moodState;
     const moodPill = $('hud-mood');
-    moodPill.className = `mood-pill ${engine.loadShedding > 0 ? 'blackout' : ms}`;
+    moodPill.className = `mood-pill ${engine.loadShedding > 0 ? 'blackout' : engine.cricketFever > 0 ? 'khush' : engine.rainTimer > 0 ? 'rain' : ms}`;
     moodPill.textContent = engine.loadShedding > 0
       ? 'UPS 2×!'
-      : ms === 'khush' ? 'KHUSH ×2' : ms === 'garam' ? 'GARAM!' : 'CHILL';
+      : engine.cricketFever > 0
+        ? 'SIXER!'
+        : engine.rainTimer > 0
+          ? 'BARISH!'
+          : ms === 'khush' ? 'KHUSH ×2' : ms === 'garam' ? 'GARAM!' : 'CHILL';
 
     const sec = Math.ceil(engine.timeLeft);
     const mm = Math.floor(sec / 60);
@@ -597,14 +669,14 @@ async function boot() {
 
     // 3D-projected station badges lifted cleanly above counter so zero back-table bubbles ever cover them!
     stationBadges.chai.hidden = hideKitchenBadges;
-    const chaiPt = world.projectToScreen(STATIONS.chai.x - 0.25, 2.65, STATIONS.chai.z - 0.35);
+    const chaiPt = world.projectToScreen(STATIONS.chai.x - 0.42, 2.58, STATIONS.chai.z - 0.35);
     stationBadges.chai.style.left = `${chaiPt.x}px`;
     stationBadges.chai.style.top = `${chaiPt.y}px`;
     stationBadges.chai.className = `st-badge${chaiGold ? ' gold' : ''}`;
     stationBadges.chai.innerHTML = `<span class="st-ico">${ITEM_SVGS.chai}</span><b>${chaiGold ? 'PHENTA!' : `${engine.chaiStation.cups}/${engine.chaiStation.maxCups}`}</b>`;
 
     stationBadges.tawa.hidden = hideKitchenBadges;
-    const tawaPt = world.projectToScreen(STATIONS.tawa.x + 0.15, 2.38, STATIONS.tawa.z - 0.38);
+    const tawaPt = world.projectToScreen(STATIONS.tawa.x + 0.12, 2.42, STATIONS.tawa.z - 0.38);
     stationBadges.tawa.style.left = `${tawaPt.x}px`;
     stationBadges.tawa.style.top = `${tawaPt.y}px`;
     const slot0 = engine.tawaSlots[0];
@@ -644,7 +716,8 @@ async function boot() {
       if (!el) return;
       const cust = tbl.customer;
       const isSelfWalk = cust && (cust.state === 'walking_to_paan' || cust.state === 'at_paan' || cust.state === 'walking_back');
-      if (!cust || (cust.state !== 'seated' && !isSelfWalk)) { el.hidden = true; return; }
+      const isFussy = cust && cust.fussySip;
+      if (!cust || (cust.state !== 'seated' && !isSelfWalk && !isFussy)) { el.hidden = true; return; }
       const seatX = isSelfWalk ? cust.x : (tbl.x < 0 ? tbl.x - 0.6 : tbl.x + 0.6);
       const seatZ = isSelfWalk ? cust.z : tbl.z;
       const pt = world.projectToScreen(seatX, 2.05, seatZ);
@@ -654,27 +727,63 @@ async function boot() {
       el.style.top = `${Math.max(82, Math.min(world.height - 110, pt.y))}px`;
       el.classList.toggle('impatient', (cust.frustrationStage === 1 && !cust.arguing) || isSelfWalk);
       el.classList.toggle('self-taunt', Boolean(isSelfWalk));
+      el.classList.toggle('fussy', Boolean(isFussy));
       el.classList.toggle('arguing', cust.arguing);
 
       const spEl = el.querySelector('.ob-speech');
-      if (cust.speech) { spEl.textContent = cust.speech; spEl.hidden = false; }
-      else { spEl.hidden = true; }
+      if (isFussy) {
+        spEl.textContent = `${cust.speech} TAP!`;
+        spEl.hidden = false;
+      } else if (cust.speech) {
+        spEl.textContent = cust.speech;
+        spEl.hidden = false;
+      } else {
+        spEl.hidden = true;
+      }
 
       const servedCopy = [...cust.served];
-      el.querySelector('.ob-items').innerHTML = cust.order
-        .map((itemId) => {
-          const doneIdx = servedCopy.indexOf(itemId);
-          const done = doneIdx !== -1;
-          if (done) servedCopy.splice(doneIdx, 1);
-          return `<span class="ob-item ${done ? 'done' : ''}">${ITEM_SVGS[itemId] || ''}</span>`;
-        })
-        .join('');
+      el.querySelector('.ob-items').innerHTML = isFussy
+        ? `<span class="ob-item">${ITEM_SVGS.chai}</span>`
+        : cust.order
+          .map((itemId) => {
+            const doneIdx = servedCopy.indexOf(itemId);
+            const done = doneIdx !== -1;
+            if (done) servedCopy.splice(doneIdx, 1);
+            return `<span class="ob-item ${done ? 'done' : ''}">${ITEM_SVGS[itemId] || ''}</span>`;
+          })
+          .join('');
 
-      const pct = Math.max(0, Math.min(100, (cust.patience / cust.maxPatience) * 100));
+      const pct = isFussy
+        ? Math.max(0, Math.min(100, (cust.fussyTimer / 4.2) * 100))
+        : Math.max(0, Math.min(100, (cust.patience / cust.maxPatience) * 100));
       const bar = el.querySelector('.ob-bar i');
       bar.style.width = `${pct}%`;
-      bar.style.background = pct > 50 ? '#06d6a0' : pct > 25 ? '#ffb81c' : '#ff3b20';
+      bar.style.background = isFussy ? '#38bdf8' : pct > 50 ? '#06d6a0' : pct > 25 ? '#ffb81c' : '#ff3b20';
     });
+
+    // Tappable Sneaky Khata Runner bubble!
+    if (engine.khataRunner && !engine.khataRunner.caught) {
+      const kr = engine.khataRunner;
+      const pt = world.projectToScreen(kr.x, 2.05, kr.z);
+      khataBtn.hidden = !pt.visible;
+      khataBtn.style.left = `${Math.max(76, Math.min(world.width - 76, pt.x))}px`;
+      khataBtn.style.top = `${Math.max(82, Math.min(world.height - 110, pt.y))}px`;
+      khataBtn.textContent = `${kr.speech} TAP!`;
+    } else {
+      khataBtn.hidden = true;
+    }
+
+    // Tappable Cheeky Mohalla Cat bubble!
+    if (engine.streetCat && !engine.streetCat.shooed) {
+      const cat = engine.streetCat;
+      const pt = world.projectToScreen(cat.x, 1.05, cat.z);
+      catBtn.hidden = !pt.visible;
+      catBtn.style.left = `${Math.max(62, Math.min(world.width - 62, pt.x))}px`;
+      catBtn.style.top = `${Math.max(82, Math.min(world.height - 110, pt.y))}px`;
+      catBtn.textContent = 'Hatt Billi! TAP!';
+    } else {
+      catBtn.hidden = true;
+    }
 
     if (engine.chotu.speech) {
       const pt = world.projectToScreen(engine.chotu.x, 2.15, engine.chotu.z);

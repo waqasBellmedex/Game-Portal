@@ -167,7 +167,12 @@ export class CafeEngine {
     this.slowMo = 0;
     this.loadShedding = 0;
     this.chachaLuckyTimer = 0;
-    this.streetEventCooldown = 14;
+    this.cricketFever = 0;
+    this.rainTimer = 0;
+    this.streetEventCooldown = 12;
+    this.khataRunner = null;
+    this.khataCooldown = 0;
+    this.streetCat = null;
 
     this.chotu = this._makeChotu();
     this.chaiStation = { cups: 2, maxCups: 2, brewProgress: 0, goldTimer: 0, goldCooldown: 5.5 };
@@ -286,7 +291,8 @@ export class CafeEngine {
     const moodMult = this.chotu.moodState === 'khush' ? 2.0 : this.chotu.moodState === 'garam' ? 0.9 : 1.0;
     const comboMult = 1 + Math.min(4, Math.max(0, this.combo - 1)) * 0.15;
     const blackoutMult = this.loadShedding > 0 ? 2.0 : 1.0;
-    return moodMult * comboMult * blackoutMult;
+    const cricketMult = this.cricketFever > 0 ? 1.3 : 1.0;
+    return moodMult * comboMult * blackoutMult * cricketMult;
   }
 
   startShift(index, seed = null) {
@@ -315,7 +321,12 @@ export class CafeEngine {
     this.slowMo = 0;
     this.loadShedding = 0;
     this.chachaLuckyTimer = 0;
-    this.streetEventCooldown = 13 + this.rng() * 5;
+    this.cricketFever = 0;
+    this.rainTimer = 0;
+    this.streetEventCooldown = 11 + this.rng() * 5;
+    this.khataRunner = null;
+    this.khataCooldown = 0;
+    this.streetCat = null;
 
     const up = this.getUpgrades();
     this.chotu = this._makeChotu();
@@ -399,6 +410,8 @@ export class CafeEngine {
       fetchedPaanSelf: false,
       selfServedPaan: false,
       paanWaitTimer: 0,
+      fussySip: false,
+      fussyTimer: 0,
       state: emptyTable ? 'walking_in' : 'queued',
       tableId: emptyTable ? emptyTable.id : -1,
       x: -4.8,
@@ -463,7 +476,59 @@ export class CafeEngine {
     if (this.mode !== 'play' || this.paused) return false;
     const tbl = this.tables.find((t) => t.id === tableId);
     if (!tbl) return false;
+    // Instant Fussy Uncle Chai-Splash fix on tap!
+    if (tbl.customer && tbl.customer.fussySip) {
+      return this.fixFussySip(tableId);
+    }
     this.chotu.target = { kind: 'table', id: tableId, x: tbl.standX, z: tbl.standZ };
+    return true;
+  }
+
+  /** Tap the sneaky Khata / Udhaar runner before they escape! */
+  catchKhataRunner() {
+    if (this.mode !== 'play' || this.paused || !this.khataRunner || this.khataRunner.caught) return false;
+    const kr = this.khataRunner;
+    kr.caught = true;
+    kr.timer = 0.7;
+    const bonus = kr.billAmount * 2;
+    this.coinsEarned += bonus;
+    this.hitstop = 0.05;
+    this._setChotuSpeech('Oye bill de ke ja!', 1.5);
+    kr.speech = 'Sorry bhai le lo!';
+    this._emit('khata_caught', { x: kr.x, z: kr.z, bonus });
+    return true;
+  }
+
+  /** Tap the cheeky mohalla cat to shoo it away for a lucky coin! */
+  shooStreetCat() {
+    if (this.mode !== 'play' || this.paused || !this.streetCat || this.streetCat.shooed) return false;
+    const cat = this.streetCat;
+    cat.shooed = true;
+    cat.jumpTimer = 0.85;
+    const bonus = 20;
+    this.coinsEarned += bonus;
+    this._setChotuSpeech('Bhaag billi!', 1.2);
+    this._emit('cat_shooed', { x: cat.x, z: cat.z, bonus });
+    return true;
+  }
+
+  /** One quick tap makes Chotu do a high-arc splash for a fussy Uncle! */
+  fixFussySip(tableId) {
+    const tbl = this.tables.find((t) => t.id === tableId);
+    if (!tbl || !tbl.customer || !tbl.customer.fussySip) return false;
+    const cust = tbl.customer;
+    cust.fussySip = false;
+    cust.fussyTimer = 0;
+    cust.state = 'leaving_happy';
+    cust.happyTimer = 0.8;
+    cust.speech = 'Wah ab maza aaya!';
+    cust.speechTimer = 1.4;
+    const bonus = 25;
+    this.coinsEarned += bonus;
+    this.hitstop = 0.04;
+    this._setChotuSpeech('Ab check karo!', 1.3);
+    this._changeMood(14, 'fussy_fix');
+    this._emit('fussy_fixed', { tableId, x: tbl.x, z: tbl.z, bonus });
     return true;
   }
 
@@ -924,6 +989,8 @@ export class CafeEngine {
       if (!def) continue;
       let val = def.price;
       if (itemId === 'tuck') val *= 1 + 0.14 * (up.tuck || 0);
+      // Rainstorm Barish Bonus: +50% on Chai & Paratha!
+      if (this.rainTimer > 0 && (itemId === 'chai' || itemId === 'paratha')) val *= 1.5;
       base += val;
     }
 
@@ -968,12 +1035,49 @@ export class CafeEngine {
       if (!viaSlide) this._setChotuSpeech(this.chotu.moodState === 'khush' ? 'Khush raho bhai!' : 'Shukriya!', 1.1);
     }
 
-    cust.state = 'leaving_happy';
-    cust.arguing = false;
-    cust.frustrationStage = 0;
-    cust.happyTimer = 0.75;
-    cust.speech = cust.selfServedPaan ? 'Khud hi le liya!' : isClutch ? 'Bach gaya!' : this._pick(arch.lines.happy);
-    cust.speechTimer = 1.4;
+    // Funny Event 1: Sneaky "Khata / Udhaar" runner (~24% on friends/driver once per cooldown!)
+    const canKhata = !this.khataRunner && this.khataCooldown <= 0 && !cust.selfServedPaan && (cust.archetype === 'friends' || cust.archetype === 'driver');
+    if (canKhata && this.rng() < 0.28) {
+      const khataLines = this.config.khataLines || ['Khata likh le!'];
+      this.khataRunner = {
+        id: cust.id,
+        archetype: cust.archetype,
+        skinTone: cust.skinTone,
+        x: tbl.x,
+        z: tbl.z,
+        facing: -Math.PI / 2,
+        walkPhase: 0,
+        billAmount: Math.max(18, instantPay),
+        speech: this._pick(khataLines),
+        caught: false,
+        timer: 4.5,
+      };
+      this.khataCooldown = 20;
+      tbl.customer = null;
+      this._seatNextQueued(tbl);
+      this._emit('khata_start', { x: tbl.x, z: tbl.z, line: this.khataRunner.speech });
+      return;
+    }
+
+    // Funny Event 5: Fussy Uncle Sip Reaction (~24% when serving Chai to office/vip!)
+    const canFussy = !cust.selfServedPaan && cust.order.includes('chai') && (cust.archetype === 'office' || cust.archetype === 'vip');
+    if (canFussy && this.rng() < 0.26) {
+      const fussyLines = this.config.fussyLines || ['Cheeni kam hai!'];
+      cust.fussySip = true;
+      cust.fussyTimer = 4.2;
+      cust.state = 'fussy_wait';
+      cust.arguing = false;
+      cust.speech = this._pick(fussyLines);
+      cust.speechTimer = 4.2;
+      this._emit('fussy_start', { tableId: tbl.id, x: tbl.x, z: tbl.z, line: cust.speech });
+    } else {
+      cust.state = 'leaving_happy';
+      cust.arguing = false;
+      cust.frustrationStage = 0;
+      cust.happyTimer = 0.75;
+      cust.speech = cust.selfServedPaan ? 'Khud hi le liya!' : isClutch ? 'Bach gaya!' : this._pick(arch.lines.happy);
+      cust.speechTimer = 1.4;
+    }
 
     this._emit('serve', {
       tableId: tbl.id,
@@ -988,6 +1092,7 @@ export class CafeEngine {
       isClutch,
       selfServed: cust.selfServedPaan,
       blackout: this.loadShedding > 0,
+      rain: this.rainTimer > 0,
     });
   }
 
@@ -1026,6 +1131,46 @@ export class CafeEngine {
       this._emit('chacha_lucky_start', { duration: 7.5, x: STATIONS.tuck.x, z: STATIONS.tuck.z });
       return true;
     }
+    if (kind === 'cricketFever') {
+      this.cricketFever = 5.5;
+      for (const tbl of this.tables) {
+        if (tbl.customer && tbl.customer.state === 'seated') {
+          tbl.customer.speech = 'SIXER!! Zindabad!';
+          tbl.customer.speechTimer = 2.4;
+          tbl.customer.arguing = false;
+        }
+      }
+      this._emit('cricket_fever_start', { duration: 5.5 });
+      return true;
+    }
+    if (kind === 'barish') {
+      this.rainTimer = 9.0;
+      for (const tbl of this.tables) {
+        if (tbl.customer && tbl.customer.state === 'seated') {
+          tbl.customer.speech = 'Mausam ban gaya!';
+          tbl.customer.speechTimer = 2.2;
+        }
+      }
+      this._emit('barish_start', { duration: 9.0 });
+      return true;
+    }
+    if (kind === 'streetCat' && !this.streetCat) {
+      const targetTbl = this.tables.find((t) => t.tipCoins > 0) || this.tables[0];
+      this.streetCat = {
+        x: 5.1,
+        z: 2.3,
+        targetX: targetTbl.x + 0.5,
+        targetZ: targetTbl.z + 0.35,
+        tableId: targetTbl.id,
+        facing: -Math.PI / 2,
+        phase: 0,
+        shooed: false,
+        jumpTimer: 0,
+        speech: 'Meow?',
+      };
+      this._emit('cat_spawn', { x: 5.1, z: 2.3 });
+      return true;
+    }
     return false;
   }
 
@@ -1052,6 +1197,55 @@ export class CafeEngine {
       if (this.loadShedding === 0) this._emit('load_shedding_end');
     }
     if (this.chachaLuckyTimer > 0) this.chachaLuckyTimer = Math.max(0, this.chachaLuckyTimer - dt);
+    if (this.cricketFever > 0) this.cricketFever = Math.max(0, this.cricketFever - dt);
+    if (this.rainTimer > 0) this.rainTimer = Math.max(0, this.rainTimer - dt);
+    if (this.khataCooldown > 0) this.khataCooldown = Math.max(0, this.khataCooldown - dt);
+
+    // Update Sneaky Khata Runner
+    if (this.khataRunner) {
+      const kr = this.khataRunner;
+      if (kr.caught) {
+        kr.timer -= dt;
+        if (kr.timer <= 0) this.khataRunner = null;
+      } else {
+        kr.x -= 2.15 * dt;
+        kr.z += (4.2 - kr.z) * Math.min(1, dt * 1.4);
+        kr.facing = -Math.PI / 2;
+        kr.walkPhase += dt * 12;
+        kr.timer -= dt;
+        if (kr.x < -5.8 || kr.timer <= 0) {
+          this._emit('khata_escaped', { x: kr.x, z: kr.z });
+          this.khataRunner = null;
+        }
+      }
+    }
+
+    // Update Cheeky Mohalla Street Cat
+    if (this.streetCat) {
+      const cat = this.streetCat;
+      cat.phase += dt * 11;
+      if (cat.shooed) {
+        cat.x += 5.2 * dt;
+        cat.facing = Math.PI / 2;
+        cat.jumpTimer -= dt;
+        if (cat.jumpTimer <= 0 || cat.x > 6.4) this.streetCat = null;
+      } else {
+        const dx = cat.targetX - cat.x;
+        const dz = cat.targetZ - cat.z;
+        const d = Math.hypot(dx, dz);
+        if (d <= 0.2) {
+          const tbl = this.tables.find((t) => t.id === cat.tableId);
+          if (tbl && tbl.tipCoins > 0) tbl.tipCoins = Math.max(0, tbl.tipCoins - 5);
+          cat.shooed = true;
+          cat.jumpTimer = 0.7;
+          this._emit('cat_swipe', { x: cat.x, z: cat.z });
+        } else {
+          cat.x += (dx / d) * Math.min(d, 1.55 * dt);
+          cat.z += (dz / d) * Math.min(d, 1.55 * dt);
+          cat.facing = Math.atan2(dx, dz);
+        }
+      }
+    }
 
     this.streetEventCooldown -= dt;
     const allowedEvents = this.shift.events || [];
@@ -1412,7 +1606,8 @@ export class CafeEngine {
         const arch = this.config.archetypes[cust.archetype] || this.config.archetypes.driver;
         if (cust.calmCooldown > 0) cust.calmCooldown = Math.max(0, cust.calmCooldown - dt);
         const stress = arguingCount > (cust.arguing ? 1 : 0) ? 1.18 : 1.0;
-        cust.patience -= dt * stress;
+        // Cricket Match Fever pauses ALL customer patience timers!
+        if (this.cricketFever <= 0) cust.patience -= dt * stress;
 
         const ratio = cust.patience / cust.maxPatience;
 
@@ -1468,6 +1663,13 @@ export class CafeEngine {
             return;
           }
           this._seatNextQueued(tbl);
+        }
+      } else if (cust.state === 'fussy_wait') {
+        cust.fussyTimer -= dt;
+        if (cust.fussyTimer <= 0) {
+          cust.fussySip = false;
+          cust.state = 'leaving_happy';
+          cust.happyTimer = 0.5;
         }
       } else if (cust.state === 'leaving_happy') {
         cust.happyTimer -= dt;

@@ -398,6 +398,78 @@ function buildTipStackMesh() {
   return g;
 }
 
+function buildCatRig() {
+  const g = new THREE.Group();
+  const b = new Bake();
+  // Cute chunky orange-cream mohalla cat with pointy ears & pink nose
+  b.add('sph', '#f59e0b', 0, 0.24, 0, 0.42, 0.3, 0.62);
+  b.sph('#fff6df', 0, 0.2, 0.16, 0.14);
+  b.sph('#f59e0b', 0, 0.44, 0.3, 0.19);
+  b.add('cone', '#f59e0b', -0.1, 0.62, 0.28, 0.12, 0.16, 0.12, 0, 0, 0.22);
+  b.add('cone', '#f59e0b', 0.1, 0.62, 0.28, 0.12, 0.16, 0.12, 0, 0, -0.22);
+  b.sph('#ff7a9e', 0, 0.42, 0.48, 0.032);
+  for (const s of [-1, 1]) {
+    b.sph('#24121f', s * 0.075, 0.47, 0.45, 0.03);
+    b.cyl('#f59e0b', s * 0.1, 0.1, 0.18, 0.05, 0.2);
+    b.cyl('#f59e0b', s * 0.1, 0.1, -0.18, 0.05, 0.2);
+  }
+  g.add(b.mesh(TOON_VC, true, true));
+
+  const tail = new THREE.Group();
+  tail.position.set(0, 0.28, -0.3);
+  const tb = new Bake();
+  tb.cyl('#f59e0b', 0, 0.16, -0.05, 0.045, 0.36, -0.45);
+  tb.sph('#fff6df', 0, 0.32, -0.14, 0.05);
+  tail.add(tb.mesh(TOON_VC));
+  g.add(tail);
+
+  addOutline(g, 0.018);
+
+  // Generous invisible hitbox for direct 3D tapping
+  const hit = new THREE.Mesh(
+    new THREE.BoxGeometry(1.1, 1.1, 1.2),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  hit.position.set(0, 0.45, 0);
+  hit.userData = { kind: 'cat' };
+  g.add(hit);
+  return { root: g, tail, hit };
+}
+
+function makeTvTexture(sixer) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 160;
+  const x = c.getContext('2d');
+  x.fillStyle = sixer ? '#15803d' : '#166534';
+  x.fillRect(0, 0, 256, 160);
+  // Cricket pitch oval
+  x.fillStyle = '#22c55e';
+  x.beginPath();
+  x.ellipse(128, 92, 108, 52, 0, 0, TAU);
+  x.fill();
+  x.fillStyle = '#fde68a';
+  x.fillRect(116, 62, 24, 60);
+  // Score bug
+  x.fillStyle = '#1e1b4b';
+  x.fillRect(10, 10, 130, 30);
+  x.fillStyle = '#fff';
+  x.font = '800 18px Lexend, sans-serif';
+  x.fillText(sixer ? 'PAK 198/4' : 'PAK 192/4', 18, 31);
+  if (sixer) {
+    x.fillStyle = '#ffd43b';
+    x.strokeStyle = '#2a1526';
+    x.lineWidth = 8;
+    x.font = '400 54px Lalezar, sans-serif';
+    x.textAlign = 'center';
+    x.strokeText('SIXER!!', 128, 118);
+    x.fillText('SIXER!!', 128, 118);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export class CafeWorld {
   constructor(canvas, config) {
     this.canvas = canvas;
@@ -449,6 +521,13 @@ export class CafeWorld {
     this.stationRings = {};
     this.slidingPlates = [];
     this.flyingCoins = [];
+    this.catRig = null;
+    this.khataHit = null;
+    this.tvScreen = null;
+    this.tvTexNormal = null;
+    this.tvTexSixer = null;
+    this.rainMesh = null;
+    this.rainDrops = [];
 
     // Instanced particle system
     this.maxParticles = 180;
@@ -589,6 +668,71 @@ export class CafeWorld {
     this.chotuRing.rotation.x = -Math.PI / 2;
     this.chotuRing.position.y = 0.04;
     this.scene.add(this.chotuRing);
+
+    // Cute 3D Mohalla Street Cat rig + raycast target
+    this.catRig = buildCatRig();
+    this.catRig.root.visible = false;
+    this.scene.add(this.catRig.root);
+    this.pickables.push(this.catRig.hit);
+
+    // 3D Raycast hitbox for sneaky Khata runner
+    this.khataHit = new THREE.Mesh(
+      new THREE.BoxGeometry(1.3, 1.8, 1.3),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    this.khataHit.userData = { kind: 'khata' };
+    this.khataHit.visible = false;
+    this.scene.add(this.khataHit);
+    this.pickables.push(this.khataHit);
+
+    // 3D Cricket TV mounted on a classic Pakistani dhaba pole stand between Quetta Cafe & Paan Shop
+    this.tvTexNormal = makeTvTexture(false);
+    this.tvTexSixer = makeTvTexture(true);
+    const tvGroup = new THREE.Group();
+    const tvPole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.07, 1.85, 10),
+      new THREE.MeshToonMaterial({ color: '#3b2b3d', gradientMap: TOON_GRAD })
+    );
+    tvPole.position.set(0, -0.92, -0.06);
+    const tvBox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.16, 0.76, 0.16),
+      new THREE.MeshToonMaterial({ color: '#241526', gradientMap: TOON_GRAD })
+    );
+    const tvAntL = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.014, 0.014, 0.36, 6),
+      new THREE.MeshToonMaterial({ color: '#94a3b8', gradientMap: TOON_GRAD })
+    );
+    tvAntL.position.set(-0.18, 0.5, 0);
+    tvAntL.rotation.z = 0.42;
+    const tvAntR = tvAntL.clone();
+    tvAntR.position.x = 0.18;
+    tvAntR.rotation.z = -0.42;
+    this.tvScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.02, 0.62),
+      new THREE.MeshBasicMaterial({ map: this.tvTexNormal })
+    );
+    this.tvScreen.position.z = 0.085;
+    tvGroup.add(tvPole, tvBox, tvAntL, tvAntR, this.tvScreen);
+    tvGroup.position.set(1.62, 1.88, -2.72);
+    tvGroup.rotation.set(0.06, -0.14, 0);
+    this.scene.add(tvGroup);
+
+    // 3D Falling Monsoon Rain Streaks (InstancedMesh, hidden unless barish active!)
+    const rainCount = 65;
+    this.rainMesh = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.028, 0.55, 0.028),
+      new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.7 }),
+      rainCount
+    );
+    this.rainMesh.frustumCulled = false;
+    this.rainMesh.visible = false;
+    this.rainDrops = Array.from({ length: rainCount }, () => ({
+      x: (Math.random() - 0.5) * 12,
+      y: Math.random() * 8,
+      z: (Math.random() - 0.5) * 10,
+      v: 9 + Math.random() * 4,
+    }));
+    this.scene.add(this.rainMesh);
   }
 
   ensureChotu(outfitId) {
@@ -934,16 +1078,51 @@ export class CafeWorld {
     // Load-Shedding dramatic blackout lighting vs normal shift lighting!
     const theme = this.activeTheme;
     const blackout = engine.loadShedding > 0;
+    const raining = engine.rainTimer > 0;
     const flicker = blackout ? 0.72 + Math.sin(this.time * 34) * 0.14 + Math.cos(this.time * 19) * 0.1 : 1;
-    const targetSun = blackout ? 0.22 : theme.sunIntensity;
-    const targetHemi = blackout ? 0.42 : theme.hemiIntensity;
+    const targetSun = blackout ? 0.22 : raining ? theme.sunIntensity * 0.65 : theme.sunIntensity;
+    const targetHemi = blackout ? 0.42 : raining ? theme.hemiIntensity * 0.85 : theme.hemiIntensity;
     this.sun.intensity += (targetSun - this.sun.intensity) * Math.min(1, dt * 8);
     this.hemi.intensity += (targetHemi - this.hemi.intensity) * Math.min(1, dt * 8);
-    this.sun.color.set(blackout ? '#5b6ba8' : theme.sun);
-    this.hemi.color.set(blackout ? '#444b85' : theme.hemiSky);
-    this.warmLight.intensity = blackout ? 22 * flicker : theme.night > 0 ? 18 * theme.night + 6 : 0;
-    this.tuckLight.intensity = blackout ? 14 * flicker : theme.night > 0 ? 12 * theme.night + 4 : 0;
+    this.sun.color.set(blackout ? '#5b6ba8' : raining ? '#b8d8f0' : theme.sun);
+    this.hemi.color.set(blackout ? '#444b85' : raining ? '#9ec5e8' : theme.hemiSky);
+    this.warmLight.intensity = blackout ? 22 * flicker : theme.night > 0 ? 18 * theme.night + 6 : raining ? 6 : 0;
+    this.tuckLight.intensity = blackout ? 14 * flicker : theme.night > 0 ? 12 * theme.night + 4 : raining ? 4 : 0;
     this.tawaFireLight.intensity = blackout ? 18 * flicker : 4;
+
+    // Wall TV Cricket Match Fever glow!
+    const sixer = engine.cricketFever > 0;
+    this.tvScreen.material.map = sixer ? this.tvTexSixer : this.tvTexNormal;
+    this.tvScreen.scale.setScalar(sixer ? 1 + Math.sin(this.time * 14) * 0.05 : 1);
+
+    // 3D Monsoon Rain Animation!
+    this.rainMesh.visible = raining;
+    if (raining) {
+      for (let i = 0; i < this.rainDrops.length; i++) {
+        const d = this.rainDrops[i];
+        d.y -= d.v * dt;
+        d.x -= 1.2 * dt;
+        if (d.y < 0.1) {
+          d.y = 7.5 + Math.random() * 2;
+          d.x = (Math.random() - 0.5) * 12;
+          d.z = (Math.random() - 0.5) * 10;
+        }
+        this.rainMesh.setMatrixAt(i, _m.makeRotationZ(0.14).setPosition(d.x, d.y, d.z));
+      }
+      this.rainMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // Cheeky 3D Mohalla Street Cat animation!
+    if (engine.streetCat) {
+      const cat = engine.streetCat;
+      this.catRig.root.visible = true;
+      const jumpY = cat.shooed ? Math.sin(Math.min(1, cat.jumpTimer / 0.85) * Math.PI) * 1.45 : Math.abs(Math.sin(cat.phase)) * 0.08;
+      this.catRig.root.position.set(cat.x, jumpY, cat.z);
+      this.catRig.root.rotation.y = cat.facing;
+      this.catRig.tail.rotation.z = Math.sin(this.time * 12) * 0.35;
+    } else {
+      this.catRig.root.visible = false;
+    }
 
     // 1. Animate Chotu + Dynamic Growing 1..4 Slot Tray
     const c = engine.chotu;
@@ -1074,29 +1253,55 @@ export class CafeWorld {
       ex.chair.position.x = ex.baseX + (tbl.chairKnocked > 0 ? ex.side * 0.25 : 0);
     });
 
-    // 4. Sync Active Customers (seated + walking + queue + stormingOut + direct Paan walk-ups!)
+    // 4. Sync Active Customers (seated + walking + queue + stormingOut + Paan walk-ups + Khata Runner!)
     const activeIds = new Set();
     const allCusts = [...engine.queue, ...engine.stormingOut, ...engine.paanWalkups];
+    if (engine.khataRunner) {
+      allCusts.push(engine.khataRunner);
+      this.khataHit.visible = !engine.khataRunner.caught;
+      this.khataHit.position.set(engine.khataRunner.x, 0.9, engine.khataRunner.z);
+    } else {
+      this.khataHit.visible = false;
+    }
     for (const tbl of engine.tables) if (tbl.customer) allCusts.push(tbl.customer);
 
     for (const cust of allCusts) {
       activeIds.add(cust.id);
       const rig = this._syncCustomerRig(cust);
-      const seated = cust.state === 'seated' || cust.state === 'leaving_happy';
+      const isKhata = engine.khataRunner && cust.id === engine.khataRunner.id;
+      const seated = cust.state === 'seated' || cust.state === 'leaving_happy' || cust.state === 'fussy_wait';
       const storming = cust.state === 'storming_out';
       const selfWalk = cust.state === 'walking_to_paan' || cust.state === 'walking_back';
       const atPaan = cust.state === 'at_paan' || cust.state === 'buying';
+      const cheer = seated && engine.cricketFever > 0;
       const yOff = seated
-        ? (cust.arguing ? 0.16 + Math.abs(Math.sin(this.time * 12)) * 0.14 : cust.frustrationStage === 1 ? 0.06 + Math.abs(Math.sin(this.time * 7)) * 0.05 : 0.04)
+        ? (cheer ? 0.12 + Math.abs(Math.sin(this.time * 12 + cust.id)) * 0.2 : cust.arguing ? 0.16 + Math.abs(Math.sin(this.time * 12)) * 0.14 : cust.frustrationStage === 1 ? 0.06 + Math.abs(Math.sin(this.time * 7)) * 0.05 : 0.04)
         : atPaan ? 0.04 : Math.abs(Math.cos(cust.walkPhase)) * 0.08;
       const sx = seated ? (cust.x < 0 ? cust.x - 0.78 : cust.x + 0.78) : cust.x;
       rig.root.position.set(sx, yOff, cust.z);
       rig.root.rotation.y = cust.facing;
 
-      if (seated) {
-        rig.legL.rotation.x = cust.arguing ? 0 : -1.1;
-        rig.legR.rotation.x = cust.arguing ? 0 : -1.1;
-        if (cust.arguing) {
+      if (isKhata) {
+        const w = Math.sin(cust.walkPhase) * 1.1;
+        rig.legL.rotation.x = -w;
+        rig.legR.rotation.x = w;
+        rig.armL.rotation.x = cust.caught ? -2.4 : -1.0;
+        rig.armR.rotation.x = cust.caught ? -2.4 : -1.0;
+        rig.head.rotation.y = cust.caught ? 0 : 0.65;
+      } else if (seated) {
+        rig.legL.rotation.x = cust.arguing || cheer ? 0 : -1.1;
+        rig.legR.rotation.x = cust.arguing || cheer ? 0 : -1.1;
+        if (cheer) {
+          rig.armL.rotation.x = -2.5 + Math.sin(this.time * 16 + cust.id) * 0.35;
+          rig.armR.rotation.x = -2.5 - Math.sin(this.time * 16 + cust.id) * 0.35;
+          rig.browL.rotation.z = 0.18;
+          rig.browR.rotation.z = -0.18;
+        } else if (cust.fussySip) {
+          rig.armL.rotation.x = -1.4;
+          rig.armR.rotation.x = -1.6 + Math.sin(this.time * 12) * 0.3;
+          rig.browL.rotation.z = -0.35;
+          rig.browR.rotation.z = 0.35;
+        } else if (cust.arguing) {
           rig.armL.rotation.x = -1.8 + Math.sin(this.time * 18) * 0.55;
           rig.armR.rotation.x = -1.5 - Math.sin(this.time * 18) * 0.55;
           rig.browL.rotation.z = -0.48;

@@ -311,3 +311,50 @@ test('Crisp Features: 3-Stage Frustration, Crispy Flip, Golden Karak, Plate-Slid
   const bad = parseSave('{corrupt', config);
   assert.equal(bad.upgrades.shopkeeper, 0);
 });
+
+test('Crisp v5 Comedy Pack: Khata Catch, Cricket Freeze, Barish +50%, Street Cat Shoo & Fussy Uncle Splash', () => {
+  const eng = new CafeEngine(config, createDefaultSave(), 91);
+  advance(eng, 3);
+  const tbl = eng.tables[0];
+  const cust = tbl.customer;
+
+  // 1. Cricket Match Fever pauses patience completely & boosts multiplier!
+  eng.triggerStreetEvent('cricketFever');
+  assert.ok(eng.cricketFever > 0);
+  const patBefore = cust.patience;
+  advance(eng, 1.0);
+  assert.equal(cust.patience, patBefore);
+
+  // 2. Barish Rainstorm boosts Chai & Paratha payout by +50%!
+  eng.cricketFever = 0;
+  eng.triggerStreetEvent('barish');
+  assert.ok(eng.rainTimer > 0);
+
+  // 3. Cheeky Street Cat spawns & tapping shooStreetCat awards +20 lucky coins!
+  eng.triggerStreetEvent('streetCat');
+  assert.ok(eng.streetCat);
+  const coinsBeforeCat = eng.coinsEarned;
+  assert.equal(eng.shooStreetCat(), true);
+  assert.equal(eng.streetCat.shooed, true);
+  assert.equal(eng.coinsEarned, coinsBeforeCat + 20);
+
+  // 4. Sneaky Khata Runner caught before escape awards 2x bill bonus!
+  eng.khataRunner = {
+    id: 999, archetype: 'friends', skinTone: 0, x: -1, z: 2, facing: -1.5, walkPhase: 0,
+    billAmount: 25, speech: 'Khata likh le!', caught: false, timer: 4,
+  };
+  const coinsBeforeKhata = eng.coinsEarned;
+  assert.equal(eng.catchKhataRunner(), true);
+  assert.equal(eng.khataRunner.caught, true);
+  assert.equal(eng.coinsEarned, coinsBeforeKhata + 50);
+
+  // 5. Fussy Uncle Sip Reaction fixed via single tap on table for +25 bonus!
+  cust.fussySip = true;
+  cust.fussyTimer = 4.0;
+  cust.state = 'fussy_wait';
+  const coinsBeforeFussy = eng.coinsEarned;
+  assert.equal(eng.commandTable(tbl.id), true);
+  assert.equal(cust.fussySip, false);
+  assert.equal(eng.coinsEarned, coinsBeforeFussy + 25);
+});
+
