@@ -9,6 +9,8 @@ export const SAVE_VERSION = 1;
 export const BASE_TRAY_CAPACITY = 1;
 export const MAX_TRAY_CAPACITY = 4;
 export const MAX_TAWA_CAPACITY = 4;
+export const MAX_CHAI_ON_TRAY = 2;
+export const MAX_PARATHA_ON_TRAY = 2;
 export const MAX_QUEUE = 3;
 export const MAX_HEARTS = 3;
 export const LAST_SPAWN_CUTOFF = 8;
@@ -517,6 +519,22 @@ export class CafeEngine {
     };
   }
 
+  _countOnTray(itemId) {
+    let n = 0;
+    for (const h of this.chotu.hands) {
+      if (normalizeHandItem(h).id === itemId) n++;
+    }
+    return n;
+  }
+
+  /** Free slots remaining on tray respecting per-item caps (max 2 chai, max 2 paratha) */
+  _roomForItem(itemId) {
+    const freeSlots = Math.max(0, this.getTrayCapacity() - this.chotu.hands.length);
+    if (itemId === 'chai') return Math.min(freeSlots, Math.max(0, MAX_CHAI_ON_TRAY - this._countOnTray('chai')));
+    if (itemId === 'paratha') return Math.min(freeSlots, Math.max(0, MAX_PARATHA_ON_TRAY - this._countOnTray('paratha')));
+    return freeSlots;
+  }
+
   /** How many more units of itemId waiting customers currently need minus what Chotu already holds */
   _pendingDemandFor(itemId) {
     let needed = 0;
@@ -527,11 +545,7 @@ export class CafeEngine {
         if (it === itemId) needed++;
       }
     }
-    let carried = 0;
-    for (const h of this.chotu.hands) {
-      if (normalizeHandItem(h).id === itemId) carried++;
-    }
-    return Math.max(0, needed - carried);
+    return Math.max(0, needed - this._countOnTray(itemId));
   }
 
   _tryAutoPickupNear() {
@@ -539,14 +553,14 @@ export class CafeEngine {
     const cap = this.getTrayCapacity();
     if (c.autoPickupCooldown > 0 || c.busyTimer > 0 || c.hands.length >= cap) return false;
 
-    // 1. Auto-scoop READY golden/crispy paratha(s) when near Tawa!
+    // 1. Auto-scoop READY golden/crispy paratha(s) when near Tawa (hard-capped at max 2 parathas on tray!)
     const tawaDist = Math.hypot(c.x - STATIONS.tawa.x, c.z - (STATIONS.tawa.z + 0.85));
     if (tawaDist <= AUTO_PICKUP_RANGE) {
       const readySlots = this.tawaSlots.filter((s) => s.state === 'ready');
-      if (readySlots.length > 0) {
-        const freeSlots = cap - c.hands.length;
+      const room = this._roomForItem('paratha');
+      if (readySlots.length > 0 && room > 0) {
         const demand = this._pendingDemandFor('paratha');
-        const takeCount = Math.min(freeSlots, readySlots.length, Math.max(1, demand));
+        const takeCount = Math.min(room, readySlots.length, Math.max(1, demand));
         let anyCrispy = false;
         for (let i = 0; i < takeCount; i++) {
           const slot = readySlots[i];
@@ -612,11 +626,15 @@ export class CafeEngine {
         this._emit('hands_full', { capacity: cap });
         return false;
       }
+      const room = this._roomForItem('chai');
+      if (room <= 0) {
+        this._setChotuSpeech('Max 2 Chai!', 1.0);
+        this._emit('item_cap', { item: 'chai', max: MAX_CHAI_ON_TRAY });
+        return false;
+      }
       if (this.chaiStation.cups > 0) {
-        const freeSlots = cap - c.hands.length;
         const demand = this._pendingDemandFor('chai');
-        // Smart multi-chai pickup: scoops all ordered chais up to capacity & stock (min 1), leaving space to mix items!
-        const takeCount = Math.min(freeSlots, this.chaiStation.cups, Math.max(1, demand));
+        const takeCount = Math.min(room, this.chaiStation.cups, Math.max(1, demand));
         this.chaiStation.cups -= takeCount;
         const isKarak = this.chaiStation.goldTimer > 0;
         if (isKarak) {
@@ -678,9 +696,14 @@ export class CafeEngine {
           this._emit('hands_full', { capacity: cap });
           return false;
         }
-        const freeSlots = cap - c.hands.length;
+        const room = this._roomForItem('paratha');
+        if (room <= 0) {
+          this._setChotuSpeech('Max 2 Paratha!', 1.0);
+          this._emit('item_cap', { item: 'paratha', max: MAX_PARATHA_ON_TRAY });
+          return false;
+        }
         const demand = this._pendingDemandFor('paratha');
-        const takeCount = Math.min(freeSlots, readySlots.length, Math.max(1, demand));
+        const takeCount = Math.min(room, readySlots.length, Math.max(1, demand));
         let anyCrispy = false;
         for (let i = 0; i < takeCount; i++) {
           const slot = readySlots[i];

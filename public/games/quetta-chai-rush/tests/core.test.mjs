@@ -44,14 +44,61 @@ test('Tray Progression: starts at 1 item and upgrades 1 -> 2 -> 3 -> 4 via coins
   assert.equal(eng.getTrayCapacity(), MAX_TRAY_CAPACITY);
   assert.equal(eng.buyUpgrade('tray'), false);
 
+  // Now Chotu can carry up to 4 mixed items (hard-capped at max 2 Chais & max 2 Parathas on tray!)
   eng.chaiStation.cups = 4;
   eng.commandStation('chai');
   advance(eng, 2);
+  assert.equal(eng.chotu.hands.length, 2); // 2 chais on tray (max 2!)
   eng.commandStation('chai');
+  advance(eng, 2);
+  assert.equal(eng.chotu.hands.length, 2); // 3rd chai blocked so space stays open!
+  eng.tawaSlots[0].state = 'ready';
+  eng.commandStation('tawa');
   advance(eng, 2);
   eng.commandStation('tuck');
   advance(eng, 2);
   assert.equal(eng.chotu.hands.length, 4);
+});
+
+test('Tray Per-Item Cap: Never pulls more than 2 Parathas or 2 Chais on a 4-slot tray', () => {
+  const eng = new CafeEngine(config, createDefaultSave(), 73);
+  eng.save.coins = 1500;
+  eng.buyUpgrade('tray');
+  eng.buyUpgrade('tray');
+  eng.buyUpgrade('tray'); // 4 slots
+  eng.buyUpgrade('tawa');
+  eng.buyUpgrade('tawa');
+  eng.buyUpgrade('tawa'); // 4 parathas on pan!
+  eng.buyUpgrade('samovar');
+  eng.buyUpgrade('samovar'); // 4 chais on samovar!
+
+  // 4 ready parathas on Tawa & 4 paratha-hungry tables
+  eng.tables.forEach((t) => { t.customer = null; });
+  for (let i = 0; i < 3; i++) eng.spawnCustomer('driver', ['paratha']);
+  eng.tawaSlots.forEach((s) => { s.state = 'ready'; });
+
+  // Walk near Tawa (auto-pickup) -> picks at most 2 parathas, leaving 2 slots for Chai!
+  eng.chotu.x = STATIONS.tawa.x;
+  eng.chotu.z = STATIONS.tawa.z + 0.9;
+  eng.step(1 / 60);
+  assert.equal(eng.chotu.hands.length, 2);
+  assert.ok(eng.chotu.hands.every((h) => h.id === 'paratha'));
+
+  // Clicking Tawa again still blocks 3rd paratha
+  eng.chotu.autoPickupCooldown = 0;
+  eng.commandStation('tawa');
+  advance(eng, 1);
+  assert.equal(eng.chotu.hands.length, 2);
+
+  // Remaining 2 slots cleanly accept 2 Chais!
+  eng.chaiStation.cups = 4;
+  eng.tables.forEach((t) => { t.customer = null; });
+  eng.spawnCustomer('office', ['chai', 'chai']);
+  eng.commandStation('chai');
+  advance(eng, 2);
+  assert.equal(eng.chotu.hands.length, 4);
+  assert.equal(eng.chotu.hands.filter((h) => h.id === 'paratha').length, 2);
+  assert.equal(eng.chotu.hands.filter((h) => h.id === 'chai').length, 2);
 });
 
 test('Crisp v3: Auto-pickup ready Paratha when Chotu walks near Tawa (no click needed)', () => {
