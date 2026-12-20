@@ -1,5 +1,21 @@
 [
   {
+    "slug": "pakran-pakrai",
+    "title": "Pakran Pakrai",
+    "description": "Tag, the way it is played in Pakistani streets! Chase, dodge, bounce off charpais and slip through shortcuts in Baraf Pani, Oonch Neech, Chor Sipahi, Zanjeer and more. Play solo or 2-player!",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/pakran-pakrai/thumb.jpg",
+    "entryUrl": "/games/pakran-pakrai/index.html",
+    "orientation": "any",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag anywhere (or WASD/Arrows) to run • Tap Dash (Space) to burst • 2P: WASD+Space & Arrows+Enter!",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "pithoo-gol-garam",
     "title": "Pithoo Gol Garam!",
     "description": "Smash the 7-stone mohalla tower with a tape-ball, dive through Slow-Mo dodges, hide behind passing rickshaws, dodge Aunty's chappal, and stack all 7 stones across 20 street matches!",
