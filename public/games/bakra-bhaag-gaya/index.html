@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bakra Bhaag Gaya!</title>
+  <link rel="stylesheet" href="./assets/fonts.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three-0.159/three.module.min.js",
+        "three/addons/": "../../vendor/three-0.159/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --ink: #2a1526;
+      --cream: #fff6e4;
+      --gold: #ffcf3d;
+      --orange: #ff6b2b;
+      --red: #e8352e;
+      --green: #2fa84f;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: #1d1226; font-family: 'Lexend', system-ui, sans-serif; color: var(--ink);
+      touch-action: none;
+    }
+    #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #gl-canvas { display: block; width: 100%; height: 100%; }
+
+    /* Loading Splash */
+    #portal-loading-splash {
+      position: fixed; inset: 0; z-index: 90;
+      background: #241328 url('./assets/loading.jpg') center/cover no-repeat;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding: 0 22px 28px; transition: opacity 0.35s ease;
+    }
+    #portal-loading-splash.done { opacity: 0; pointer-events: none; }
+    .splash-box {
+      width: min(320px, 88vw); background: rgba(42, 21, 38, 0.86);
+      border: 3px solid var(--gold); border-radius: 18px; padding: 12px 14px;
+      text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .splash-lbl { font-family: 'Lalezar', sans-serif; color: var(--cream); font-size: 20px; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .splash-track { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; border: 2px solid var(--ink); }
+    .splash-fill { height: 100%; width: 15%; border-radius: 999px; background: linear-gradient(90deg, #ff6b2b, #ffcf3d); transition: width 0.25s ease; }
+
+    /* Top Comic HUD */
+    #hud {
+      position: absolute; top: 8px; left: 10px; right: 10px; z-index: 20;
+      display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+    }
+    #hud[hidden] { display: none; }
+    .hud-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .hud-col { display: flex; flex-direction: column; gap: 4px; }
+    .hud-right { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--cream);
+      border: 3px solid var(--ink); border-radius: 999px; padding: 4px 11px;
+      font-weight: 800; font-size: 13px; box-shadow: 0 3px 0 var(--ink); white-space: nowrap;
+    }
+    .sub-pill {
+      display: inline-flex; align-items: center; background: var(--ink); color: var(--gold);
+      border: 2px solid var(--gold); border-radius: 999px; padding: 2px 10px;
+      font-size: 11px; font-weight: 800; white-space: nowrap; align-self: flex-start;
+    }
+    .hearts { display: flex; align-items: center; gap: 3px; }
+    .hrt { width: 17px; height: 17px; transition: transform 0.2s, opacity 0.2s; }
+    .hrt.off { opacity: 0.22; transform: scale(0.8); }
+    .center-stack { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .goal-pill {
+      background: var(--cream); border: 3px solid var(--ink); border-radius: 16px;
+      padding: 3px 13px; box-shadow: 0 3px 0 var(--ink); text-align: center;
+    }
+    .goal-pill small { font-size: 10px; font-weight: 800; color: #7a4c62; display: block; line-height: 1; }
+    .goal-pill b { font-family: 'Lalezar', sans-serif; font-size: 20px; line-height: 1; letter-spacing: 0.02em; }
+    .timer-pill {
+      background: var(--ink); color: #fff; border: 2px solid var(--cream);
+      border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 12px;
+    }
+    .timer-pill.warn { background: var(--red); animation: pulse 0.45s infinite alternate; }
+    .coin-dot {
+      display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #fff3a1, #ffcf3d 55%, #d98a12);
+      border: 2px solid var(--ink); flex-shrink: 0;
+    }
+    .ico-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--ink);
+      background: var(--cream); box-shadow: 0 3px 0 var(--ink); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0; color: var(--ink);
+    }
+    .ico-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .ico-btn svg { width: 18px; height: 18px; }
+
+    /* Live Rope Tension + Eid Fever Bar */
+    .status-strip { display: flex; justify-content: center; gap: 6px; align-items: center; }
+    #tension-box {
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(42, 21, 38, 0.88);
+      color: var(--gold); border: 2px solid var(--gold); border-radius: 999px; padding: 3px 10px;
+      font-size: 11px; font-weight: 800;
+    }
+    #tension-box[hidden] { display: none; }
+    .t-track { width: 88px; height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; border: 1.5px solid #fff; }
+    #t-fill { height: 100%; width: 10%; background: #4ade80; transition: width 0.08s linear; }
+    #fever-bar {
+      display: inline-flex; align-items: center; gap: 5px; background: rgba(42, 21, 38, 0.84);
+      color: var(--gold); border: 2px solid var(--gold); border-radius: 999px; padding: 2px 9px;
+      font-size: 10.5px; font-weight: 800;
+    }
+    #fever-bar.active { background: linear-gradient(90deg, #e8352e, #ff9f1c); color: #fff; animation: pulse 0.4s infinite alternate; }
+    .fpips { display: flex; gap: 3px; }
+    .fpip { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff; background: rgba(255, 255, 255, 0.18); }
+    .fpip.on { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+
+    /* Banners & Floating World Popups */
+    #ev-banner {
+      position: absolute; top: 96px; left: 50%; transform: translateX(-50%) scale(0.9);
+      z-index: 25; pointer-events: none; opacity: 0; transition: all 0.22s ease;
+      background: var(--gold); color: var(--ink); border: 3px solid var(--ink);
+      border-radius: 14px; padding: 5px 15px; font-family: 'Lalezar', sans-serif;
+      font-size: 21px; letter-spacing: 0.03em; box-shadow: 0 4px 0 var(--ink); white-space: nowrap;
+    }
+    #ev-banner.on { opacity: 1; transform: translateX(-50%) scale(1); }
+    #ev-banner.danger { background: var(--red); color: #fff; }
+    #ev-banner.good { background: #06d6a0; color: var(--ink); }
+
+    #world-popups { position: absolute; inset: 0; pointer-events: none; z-index: 18; overflow: hidden; }
+    .w-pop {
+      position: absolute; transform: translate(-50%, -100%);
+      background: #fff; color: var(--ink); border: 3px solid var(--ink);
+      border-radius: 14px; padding: 3px 10px; font-family: 'Lalezar', sans-serif;
+      font-size: 18px; line-height: 1.05; white-space: nowrap; box-shadow: 0 3px 0 var(--ink);
+      animation: popUp 1.2s ease forwards;
+    }
+    .w-pop.gold { background: var(--gold); font-size: 21px; }
+    .w-pop.red { background: var(--red); color: #fff; }
+    .w-pop.green { background: #4ade80; color: var(--ink); }
+    @keyframes popUp {
+      0% { opacity: 0; transform: translate(-50%, -70%) scale(0.6); }
+      18% { opacity: 1; transform: translate(-50%, -115%) scale(1.08); }
+      78% { opacity: 1; transform: translate(-50%, -145%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -185%) scale(0.92); }
+    }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+    /* Bottom Controls: 360° Joystick left + CHARA & RASSI! right */
+    #controls {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+      z-index: 22; pointer-events: none;
+    }
+    #controls[hidden] { display: none; }
+    #joy-zone {
+      position: absolute; left: 16px; bottom: 16px; width: 110px; height: 110px;
+      border-radius: 50%; background: rgba(255, 255, 255, 0.24);
+      border: 3px solid rgba(255, 255, 255, 0.72); pointer-events: auto;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    #joy-knob {
+      width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.94);
+      border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+      transform: translate(0, 0); pointer-events: none;
+    }
+    .action-cluster {
+      position: absolute; right: 14px; bottom: 16px;
+      display: flex; align-items: flex-end; gap: 10px; pointer-events: auto;
+    }
+    #btn-chara {
+      width: 66px; height: 66px; border-radius: 50%; border: 3.5px solid var(--ink);
+      background: radial-gradient(circle at 35% 28%, #86efac, #22c55e 65%, #15803d);
+      box-shadow: 0 4px 0 var(--ink); cursor: pointer; color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'Lalezar', sans-serif; font-size: 16px; line-height: 1;
+      text-shadow: 0 1.5px 0 var(--ink);
+    }
+    #btn-chara small { font-family: 'Lexend', sans-serif; font-size: 9px; font-weight: 800; text-shadow: none; color: #f0fdf4; }
+    #btn-chara.cd { opacity: 0.55; filter: grayscale(0.5); }
+    #btn-chara:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+
+    #btn-rassi {
+      width: 92px; height: 92px; border-radius: 50%; border: 4px solid var(--ink);
+      background: radial-gradient(circle at 35% 28%, #ffe77a, #ffae19 60%, #ff6b2b);
+      box-shadow: 0 5px 0 var(--ink); cursor: pointer; color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'Lalezar', sans-serif; font-size: 22px; line-height: 1;
+    }
+    #btn-rassi.yank { background: radial-gradient(circle at 35% 28%, #a7f3d0, #10b981 60%, #059669); color: #fff; text-shadow: 0 1.5px 0 var(--ink); }
+    #btn-rassi small { font-family: 'Lexend', sans-serif; font-size: 9px; font-weight: 800; }
+    #btn-rassi:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+
+    /* Modals */
+    .overlay {
+      position: absolute; inset: 0; z-index: 40; background: rgba(26, 12, 30, 0.62);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay[hidden] { display: none; }
+    .card {
+      width: min(390px, 94vw); max-height: 86dvh; overflow-y: auto;
+      background: var(--cream); border: 4px solid var(--ink); border-radius: 22px;
+      padding: 16px; box-shadow: 0 7px 0 var(--ink); display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h2 {
+      margin: 0; font-family: 'Lalezar', sans-serif; font-size: 32px; line-height: 1;
+      text-align: center; color: var(--orange); text-shadow: 0 2.5px 0 var(--ink);
+      -webkit-text-stroke: 1px var(--ink);
+    }
+    .card p.sub { margin: 0; text-align: center; font-size: 13px; color: #5b3d4f; font-weight: 600; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tab-btn { border: 2.5px solid var(--ink); border-radius: 12px; padding: 7px 4px; background: #fff; font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .tab-btn.on { background: var(--gold); }
+    .hub-list { display: flex; flex-direction: column; gap: 8px; max-height: 44dvh; overflow-y: auto; padding-right: 2px; }
+    .hub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 9px 10px; }
+    .hub-row strong { font-size: 13px; display: block; }
+    .hub-row small { font-size: 11px; color: #66495c; display: block; line-height: 1.25; }
+    .pips { display: flex; gap: 4px; margin-top: 4px; }
+    .pips i { width: 12px; height: 6px; border-radius: 4px; background: #e2d4c0; border: 1.5px solid var(--ink); }
+    .pips i.on { background: var(--green); }
+    .buy-btn { border: 2.5px solid var(--ink); border-radius: 11px; padding: 7px 10px; min-width: 76px; background: var(--gold); font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit; box-shadow: 0 2px 0 var(--ink); white-space: nowrap; }
+    .buy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .lvl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .l-btn { border: 2.5px solid var(--ink); border-radius: 12px; padding: 7px 3px; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; font-family: inherit; }
+    .l-btn.cur { background: var(--gold); }
+    .l-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .l-btn b { font-size: 12px; }
+    .l-btn small { font-size: 9px; color: #614454; }
+    .l-stars { font-size: 10px; color: #d6c8b4; }
+    .l-stars .on { color: var(--red); }
+
+    .btn-main { border: 3px solid var(--ink); border-radius: 15px; padding: 11px; font-family: 'Lalezar', sans-serif; font-size: 24px; letter-spacing: 0.03em; color: #fff; background: var(--red); box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+    .btn-main.green { background: var(--green); }
+    .btn-alt { border: 2.5px solid var(--ink); border-radius: 13px; padding: 9px; font-weight: 800; font-size: 13px; font-family: inherit; color: var(--ink); background: #fff; cursor: pointer; }
+    .res-stars { font-size: 40px; letter-spacing: 6px; text-align: center; color: #dfd2be; }
+    .res-stars .on { color: var(--gold); text-shadow: 0 3px 0 var(--ink); }
+    .res-stats { background: #fff; border: 2px solid rgba(42, 21, 38, 0.22); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; }
+    .res-stats div { display: flex; justify-content: space-between; }
+
+    /* Mobile 360x640 Strict Non-Clipping Layout */
+    @media (max-width: 420px) {
+      #hud { top: 6px; left: 6px; right: 6px; gap: 4px; }
+      .hud-row { gap: 4px; }
+      .pill { padding: 3px 7px; font-size: 11px; gap: 3px; border-width: 2.5px; }
+      .sub-pill { padding: 2px 7px; font-size: 9.5px; }
+      .hrt { width: 14px; height: 14px; }
+      .goal-pill { padding: 2px 9px; border-width: 2.5px; }
+      .goal-pill b { font-size: 17px; }
+      .timer-pill { font-size: 11px; padding: 2px 8px; }
+      .ico-btn { width: 32px; height: 32px; border-width: 2.5px; }
+      .ico-btn svg { width: 15px; height: 15px; }
+      #ev-banner { top: 82px; font-size: 17px; padding: 4px 12px; }
+      #joy-zone { width: 92px; height: 92px; left: 10px; bottom: 14px; }
+      #joy-knob { width: 36px; height: 36px; }
+      .action-cluster { right: 10px; bottom: 14px; gap: 8px; }
+      #btn-chara { width: 58px; height: 58px; font-size: 14px; }
+      #btn-rassi { width: 80px; height: 80px; font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="portal-loading-splash" aria-label="Loading Bakra Bhaag Gaya">
+    <div class="splash-box">
+      <div class="splash-lbl">TYING UP THE BAKRAS...</div>
+      <div class="splash-track"><div class="splash-fill" id="splash-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="stage">
+    <canvas id="gl-canvas"></canvas>
+    <div id="world-popups"></div>
+
+    <!-- Top HUD -->
+    <div id="hud" hidden>
+      <div class="hud-row">
+        <div class="hud-col">
+          <div class="pill"><div class="hearts" id="hud-hearts"></div></div>
+          <div class="sub-pill" id="hud-lvl">Level 1 · Morning Gali</div>
+        </div>
+
+        <div class="center-stack">
+          <div class="goal-pill">
+            <small>BAKRAS</small>
+            <b id="hud-bakras">0/3</b>
+          </div>
+          <div class="timer-pill" id="hud-timer">1:08</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="pill"><span class="coin-dot"></span><span id="hud-coins">0</span></div>
+          <button type="button" class="ico-btn" id="btn-hud-shop" aria-label="Mandi Dukaan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </button>
+          <button type="button" class="ico-btn" id="btn-pause" aria-label="Pause">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div id="fever-bar">
+          <span id="fever-lbl">FEVER</span>
+          <div class="fpips"><span class="fpip" id="fp0"></span><span class="fpip" id="fp1"></span><span class="fpip" id="fp2"></span></div>
+        </div>
+        <div id="tension-box" hidden>
+          <span>ROPE</span>
+          <div class="t-track"><div id="t-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ev-banner"></div>
+
+    <!-- Bottom Controls -->
+    <div id="controls" hidden>
+      <div id="joy-zone"><div id="joy-knob"></div></div>
+      <div class="action-cluster">
+        <button type="button" id="btn-chara">
+          <span>CHARA</span>
+          <small id="chara-sub">BAIT</small>
+        </button>
+        <button type="button" id="btn-rassi">
+          <span id="rassi-lbl">RASSI!</span>
+          <small id="rassi-sub">SPACE</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Modal -->
+    <div class="overlay" id="menu-modal">
+      <div class="card">
+        <h2>BAKRA BHAAG GAYA!</h2>
+        <p class="sub">Lasso runaway Eid goats, toss Taaza Chara bait, dodge Turbo headbutts, and pull every Bakra back to the Khunta Pen!</p>
+        <div class="res-stats">
+          <div><span>Current Level</span><span id="menu-lvl-lbl">Level 1 · Gali Warmup</span></div>
+          <div><span>Mandi Coins</span><span><span class="coin-dot" style="width:11px;height:11px;vertical-align:-1px;margin-right:4px;"></span><b id="menu-coins">0</b></span></div>
+        </div>
+        <button type="button" class="btn-main green" id="btn-play">PAKAD BAKRA!</button>
+        <button type="button" class="btn-alt" id="btn-open-hub">MANDI DUKAAN &amp; LEVELS</button>
+      </div>
+    </div>
+
+    <!-- Shop / Levels / Outfits Hub -->
+    <div class="overlay" id="hub-modal" hidden>
+      <div class="card">
+        <h2>MANDI DUKAAN</h2>
+        <div class="tabs">
+          <button type="button" class="tab-btn on" data-tab="upgrades">UPGRADES</button>
+          <button type="button" class="tab-btn" data-tab="levels">LEVELS</button>
+          <button type="button" class="tab-btn" data-tab="outfits">OUTFITS</button>
+        </div>
+        <div class="hub-list" id="hub-body"></div>
+        <button type="button" class="btn-main" id="btn-close-hub">BACK TO GALI</button>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div class="overlay" id="pause-modal" hidden>
+      <div class="card">
+        <h2>GAME PAUSED</h2>
+        <button type="button" class="btn-main green" id="btn-resume">RESUME</button>
+        <button type="button" class="btn-alt" id="btn-restart">RESTART LEVEL</button>
+        <button type="button" class="btn-alt" id="btn-mute">SOUND: ON</button>
+        <button type="button" class="btn-alt" id="btn-pause-hub">MANDI DUKAAN</button>
+      </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="overlay" id="result-modal" hidden>
+      <div class="card">
+        <h2 id="res-title">EID MUBARAK!</h2>
+        <div class="res-stars" id="res-stars"></div>
+        <p class="sub" id="res-sub">Sab bakray khuntay pe bandh gaye!</p>
+        <div class="res-stats">
+          <div><span>Score</span><span id="res-score">0</span></div>
+          <div><span>Coins Earned</span><span id="res-coins">+0</span></div>
+          <div><span>Bakras Tied</span><span id="res-tied">0/3</span></div>
+        </div>
+        <button type="button" class="btn-main green" id="btn-next">NEXT LEVEL</button>
+        <button type="button" class="btn-alt" id="btn-retry">PLAY AGAIN</button>
+        <button type="button" class="btn-alt" id="btn-res-hub">MANDI DUKAAN</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

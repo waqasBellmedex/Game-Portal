@@ -1,5 +1,21 @@
 [
   {
+    "slug": "bakra-bhaag-gaya",
+    "title": "Bakra Bhaag Gaya!",
+    "description": "Chand Raat chaos in the mohalla! Lasso runaway Eid goats, toss Taaza Chara bait, dodge Turbo Bakra headbutts, save Uncle's Sabzi Thela, and pull every Bakra back to the Khunta Pen across 20 levels!",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/bakra-bhaag-gaya/thumb.jpg",
+    "entryUrl": "/games/bakra-bhaag-gaya/index.html",
+    "orientation": "any",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Drag 360° Joystick / WASD to run • Tap any Bakra or RASSI! (Space) to lasso & yank • Tap CHARA (E) to toss grass bait!",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "pakran-pakrai",
     "title": "Pakran Pakrai",
     "description": "Tag, the way it is played in Pakistani streets! Chase, dodge, bounce off charpais and slip through shortcuts in Baraf Pani, Oonch Neech, Chor Sipahi, Zanjeer and more. Play solo or 2-player!",

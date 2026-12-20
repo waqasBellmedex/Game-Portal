@@ -1,0 +1,190 @@
+{
+  "arena": {
+    "minX": -4.6,
+    "maxX": 4.6,
+    "minZ": -3.3,
+    "maxZ": 3.7,
+    "pen": { "x": 0, "z": -2.35, "w": 2.45, "d": 1.65 }
+  },
+  "themes": [
+    {
+      "id": "morning",
+      "name": "Morning Gali",
+      "skyTop": "#7fd4ff",
+      "skyMid": "#d4f0ff",
+      "skyBot": "#ffe5b8",
+      "fog": "#ffe7c2",
+      "sun": "#fff3d1",
+      "sunIntensity": 1.35,
+      "hemiSky": "#fff5dc",
+      "hemiGround": "#c98b5b",
+      "brickA": "#d89563",
+      "brickB": "#c37d4e",
+      "night": false
+    },
+    {
+      "id": "mandi",
+      "name": "Bakra Mandi",
+      "skyTop": "#4fb8ff",
+      "skyMid": "#c2ebff",
+      "skyBot": "#fff0c4",
+      "fog": "#fff0cb",
+      "sun": "#fff8df",
+      "sunIntensity": 1.48,
+      "hemiSky": "#ffffff",
+      "hemiGround": "#d99d62",
+      "brickA": "#de9e6b",
+      "brickB": "#c78554",
+      "night": false
+    },
+    {
+      "id": "shaam",
+      "name": "Shaam Bazaar",
+      "skyTop": "#f47b54",
+      "skyMid": "#ffb870",
+      "skyBot": "#ffe1a8",
+      "fog": "#ffcf96",
+      "sun": "#ffd485",
+      "sunIntensity": 1.24,
+      "hemiSky": "#ffd7a6",
+      "hemiGround": "#8c4a42",
+      "brickA": "#cc7c56",
+      "brickB": "#b36542",
+      "night": false
+    },
+    {
+      "id": "chandraat",
+      "name": "Chand Raat Chaos",
+      "skyTop": "#1b1d45",
+      "skyMid": "#2f2c66",
+      "skyBot": "#543c78",
+      "fog": "#322b5e",
+      "sun": "#ffe099",
+      "sunIntensity": 0.94,
+      "hemiSky": "#8694e8",
+      "hemiGround": "#442f54",
+      "brickA": "#92645a",
+      "brickB": "#7c524a",
+      "night": true
+    }
+  ],
+  "bakraTypes": {
+    "desi": {
+      "label": "Desi Bakra",
+      "speed": 2.95,
+      "pullResist": 0.34,
+      "tensionRate": 0.24,
+      "reward": 35,
+      "scale": 0.96,
+      "coat": "#a8683a",
+      "belly": "#f5e3c6"
+    },
+    "vip": {
+      "label": "VIP Dumba",
+      "speed": 2.35,
+      "pullResist": 0.62,
+      "tensionRate": 0.38,
+      "reward": 75,
+      "scale": 1.24,
+      "coat": "#fff9ef",
+      "belly": "#f5e6cc"
+    },
+    "turbo": {
+      "label": "Turbo Bakra",
+      "speed": 3.2,
+      "pullResist": 0.48,
+      "tensionRate": 0.32,
+      "reward": 55,
+      "scale": 1.06,
+      "coat": "#2e2430",
+      "belly": "#4e4152"
+    },
+    "sabzi": {
+      "label": "Sabzi Chor",
+      "speed": 3.05,
+      "pullResist": 0.38,
+      "tensionRate": 0.26,
+      "reward": 45,
+      "scale": 0.98,
+      "coat": "#d48a4e",
+      "belly": "#fff3dc"
+    }
+  },
+  "upgrades": [
+    {
+      "id": "rope",
+      "name": "Mazboot Rassi",
+      "desc": "Longer lasso throw range, faster Yank reel-in & slower rope snap.",
+      "baseCost": 70,
+      "stepCost": 75,
+      "maxLevel": 3
+    },
+    {
+      "id": "chara",
+      "name": "Taaza Chara",
+      "desc": "Shorter Chara grass cooldown & wider goat-magnet lure radius!",
+      "baseCost": 75,
+      "stepCost": 80,
+      "maxLevel": 3
+    },
+    {
+      "id": "chappal",
+      "name": "Peshawari Grip",
+      "desc": "Faster 360 sprint & stronger pull power on heavy VIP Dumbas.",
+      "baseCost": 85,
+      "stepCost": 85,
+      "maxLevel": 3
+    },
+    {
+      "id": "helper",
+      "name": "Chotu Helper",
+      "desc": "Hire mohalla kids who herd runaway Bakras toward the Khunta Pen!",
+      "baseCost": 110,
+      "stepCost": 120,
+      "maxLevel": 3
+    }
+  ],
+  "outfits": [
+    { "id": "teal", "name": "Mohalla Kurta & Vest", "cost": 0, "kurta": "#fff6e4", "vest": "#2c2e47", "pants": "#1ca8b8", "shoes": "#3a2538" },
+    { "id": "mandi", "name": "Mandi Master Teal", "cost": 130, "kurta": "#1ca8b8", "vest": "#a85a24", "pants": "#1d4e78", "shoes": "#ff6b35" },
+    { "id": "eid", "name": "Chand Raat Sherwani", "cost": 220, "kurta": "#f6c945", "vest": "#c2186b", "pants": "#fff5e1", "shoes": "#9e3b24" },
+    { "id": "champ", "name": "Gali Champ Hoodie", "cost": 310, "kurta": "#e84a3c", "vest": "#1e293b", "pants": "#2c2e47", "shoes": "#06d6a0" }
+  ],
+  "callouts": {
+    "bleat": ["MEEEH!!", "NAHI JAANA!", "CHHOR DO!", "MEEEH BHAI!"],
+    "tied": ["PAKDA GAYA!", "KHUNTAY PE BANDHA!", "SHABAASH!", "EID MUBARAK!"],
+    "snap": ["RASSI TOOT GAYI!", "BHAAG GAYA!!", "ZOR LAGAO!"],
+    "charge": ["TAKKAAR!!", "BACH KE!", "GUSSA BAKRA!"],
+    "dizzy": ["CHAKKAR AA GAYE!", "AB PAKDO!!", "BONK!!"],
+    "chara": ["YUM! CHARA!", "TAAZA GHAAS!", "AA RAHA HOON!"],
+    "sabzi": ["MERAY TAMATAR!", "SABZI KHA GAYA!", "OYE CHOR BAKRA!"],
+    "clothes": ["MERA DUPATTA CHABA GAYA!", "OYE MERA SUIT!", "AUNTY NARAAZ!"],
+    "hit": ["AAH! TAKKAR LAGI!", "OYE AARAM SE!", "SEENG MAAR DIYA!"],
+    "fever": ["EID FEVER!! ZERO SNAP!", "FULL POWER QASAI BHAI!"]
+  },
+  "levels": [
+    { "id": 1, "name": "Gali Warmup", "theme": 0, "duration": 68, "bakras": ["desi", "desi", "sabzi"], "reward": 80 },
+    { "id": 2, "name": "VIP Arrival", "theme": 0, "duration": 68, "bakras": ["desi", "sabzi", "vip"], "reward": 95 },
+    { "id": 3, "name": "Takkar Alert!", "theme": 0, "duration": 66, "bakras": ["desi", "turbo", "sabzi"], "reward": 110 },
+    { "id": 4, "name": "Dupatta Chor", "theme": 0, "duration": 66, "bakras": ["sabzi", "sabzi", "vip", "desi"], "reward": 125 },
+    { "id": 5, "name": "Morning Final", "theme": 0, "duration": 65, "bakras": ["desi", "vip", "turbo", "sabzi"], "reward": 145 },
+
+    { "id": 6, "name": "Mandi Gates Open", "theme": 1, "duration": 66, "bakras": ["desi", "vip", "vip", "sabzi"], "reward": 155 },
+    { "id": 7, "name": "Horned Trouble", "theme": 1, "duration": 65, "bakras": ["turbo", "turbo", "desi", "sabzi"], "reward": 165 },
+    { "id": 8, "name": "Double Dumba", "theme": 1, "duration": 65, "bakras": ["vip", "vip", "turbo", "desi"], "reward": 180 },
+    { "id": 9, "name": "Sabzi Raid", "theme": 1, "duration": 64, "bakras": ["sabzi", "sabzi", "turbo", "vip", "desi"], "reward": 195 },
+    { "id": 10, "name": "Mandi Champion", "theme": 1, "duration": 64, "bakras": ["vip", "vip", "turbo", "sabzi", "desi"], "reward": 215 },
+
+    { "id": 11, "name": "Shaam Rush", "theme": 2, "duration": 63, "bakras": ["desi", "turbo", "turbo", "vip", "sabzi"], "reward": 225 },
+    { "id": 12, "name": "Tamatar Storm", "theme": 2, "duration": 62, "bakras": ["sabzi", "sabzi", "sabzi", "turbo", "vip"], "reward": 240 },
+    { "id": 13, "name": "Three Kings", "theme": 2, "duration": 64, "bakras": ["vip", "vip", "vip", "turbo"], "reward": 255 },
+    { "id": 14, "name": "Bazaar Stampede", "theme": 2, "duration": 62, "bakras": ["turbo", "turbo", "sabzi", "vip", "desi"], "reward": 270 },
+    { "id": 15, "name": "Sunset Showdown", "theme": 2, "duration": 61, "bakras": ["vip", "vip", "turbo", "turbo", "sabzi"], "reward": 290 },
+
+    { "id": 16, "name": "Chand Raat Begins", "theme": 3, "duration": 62, "bakras": ["desi", "vip", "turbo", "sabzi", "turbo"], "reward": 305 },
+    { "id": 17, "name": "Midnight Dumba", "theme": 3, "duration": 62, "bakras": ["vip", "vip", "vip", "sabzi", "turbo"], "reward": 325 },
+    { "id": 18, "name": "Gussa Gang", "theme": 3, "duration": 60, "bakras": ["turbo", "turbo", "turbo", "vip", "sabzi"], "reward": 345 },
+    { "id": 19, "name": "Mohalla Madness", "theme": 3, "duration": 60, "bakras": ["vip", "vip", "turbo", "turbo", "sabzi", "desi"], "reward": 370 },
+    { "id": 20, "name": "Grand Eid Cup!", "theme": 3, "duration": 62, "bakras": ["vip", "vip", "vip", "turbo", "turbo", "sabzi"], "reward": 450 }
+  ]
+}
