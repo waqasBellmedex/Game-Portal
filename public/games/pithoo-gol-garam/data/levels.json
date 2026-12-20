@@ -1,0 +1,148 @@
+{
+  "arena": {
+    "minX": -4.6,
+    "maxX": 4.6,
+    "minZ": -3.4,
+    "maxZ": 3.6,
+    "circleRadius": 1.08,
+    "stoneCount": 7
+  },
+  "themes": [
+    {
+      "id": "morning",
+      "name": "Morning Gali",
+      "skyTop": "#7fd4ff",
+      "skyMid": "#d4f0ff",
+      "skyBot": "#ffe5b8",
+      "fog": "#ffe7c2",
+      "sun": "#fff3d1",
+      "sunIntensity": 1.35,
+      "hemiSky": "#fff5dc",
+      "hemiGround": "#c98b5b",
+      "brickA": "#d48f60",
+      "brickB": "#c0784c",
+      "night": false
+    },
+    {
+      "id": "dopahar",
+      "name": "Dopahar Chauk",
+      "skyTop": "#4fb8ff",
+      "skyMid": "#bfe9ff",
+      "skyBot": "#fff0c4",
+      "fog": "#fff0cb",
+      "sun": "#fff8df",
+      "sunIntensity": 1.5,
+      "hemiSky": "#ffffff",
+      "hemiGround": "#d99d62",
+      "brickA": "#dc9a68",
+      "brickB": "#c78252",
+      "night": false
+    },
+    {
+      "id": "shaam",
+      "name": "Shaam Bazaar",
+      "skyTop": "#f47b54",
+      "skyMid": "#ffb870",
+      "skyBot": "#ffe1a8",
+      "fog": "#ffcf96",
+      "sun": "#ffd485",
+      "sunIntensity": 1.25,
+      "hemiSky": "#ffd7a6",
+      "hemiGround": "#8c4a42",
+      "brickA": "#c97955",
+      "brickB": "#b06342",
+      "night": false
+    },
+    {
+      "id": "raat",
+      "name": "Raat Floodlight Cup",
+      "skyTop": "#1b1d45",
+      "skyMid": "#2f2c66",
+      "skyBot": "#543c78",
+      "fog": "#322b5e",
+      "sun": "#ffe099",
+      "sunIntensity": 0.92,
+      "hemiSky": "#7f8de6",
+      "hemiGround": "#3f2c4d",
+      "brickA": "#8e6258",
+      "brickB": "#784f48",
+      "night": true
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "joggers",
+      "name": "Joggers Grip",
+      "desc": "Faster gali sprint & shorter Slow-Mo Dodge cooldown.",
+      "baseCost": 70,
+      "stepCost": 75,
+      "maxLevel": 3
+    },
+    {
+      "id": "hands",
+      "name": "Haath Ki Safai",
+      "desc": "Faster stone stacking — Lv2+ carries 2 stones at once!",
+      "baseCost": 95,
+      "stepCost": 95,
+      "maxLevel": 3
+    },
+    {
+      "id": "rocket",
+      "name": "Tape-Ball Rocket",
+      "desc": "Wider Gold Strike zone & closer stone scatter after hit.",
+      "baseCost": 80,
+      "stepCost": 85,
+      "maxLevel": 3
+    },
+    {
+      "id": "squad",
+      "name": "Buddy Squad",
+      "desc": "Hire Pappu & Bhola to decoy throws and nudge stones in!",
+      "baseCost": 110,
+      "stepCost": 120,
+      "maxLevel": 3
+    }
+  ],
+  "outfits": [
+    { "id": "teal", "name": "Mohalla Teal Kurta", "cost": 0, "kurta": "#1ca8b8", "trim": "#ffcf3d", "pants": "#1d5b7a", "shoes": "#ff6b35" },
+    { "id": "cricket", "name": "Cricket #10 Jersey", "cost": 140, "kurta": "#199c4c", "trim": "#ffd43b", "pants": "#164e36", "shoes": "#ffffff" },
+    { "id": "hoodie", "name": "Gali Champ Hoodie", "cost": 220, "kurta": "#e84a3c", "trim": "#ffcf3d", "pants": "#2c2e47", "shoes": "#06d6a0" },
+    { "id": "eid", "name": "Festive Sherwani", "cost": 320, "kurta": "#f6c945", "trim": "#c2186b", "pants": "#fff5e1", "shoes": "#9e3b24" }
+  ],
+  "callouts": {
+    "dodge": ["BACH GAYA!", "USTAAD!!", "SHOAIB STYLE!", "KYA DIVE HAI!", "FULL MATRIX!"],
+    "hit": ["AAH! LAGA!", "CHEATING HAI!", "LINE SE PHENK!", "OYE AARAM SE!"],
+    "aunty": ["MERA GAMLA TOD DIYA!", "CHUP KARO NALAYAKO!", "AMMI KO BATAOON?!", "CHAPPAL KHAO GE!"],
+    "rickshaw": ["SIDE DO BHAI!", "PEEP PEEP!", "RAASTA CHORO!"],
+    "sheru": ["OYE SHERU BALL DE!", "SHERU CHOR!!", "AAJ FREE TIME!"],
+    "rivalThrow": ["LE PHIR!", "PAKAD ISKO!", "IDHAR PHENK!", "OUT KARO!"],
+    "garam": ["GARAM MODE!!", "TENSION NAHI LENE KA!", "FULL SPEED BHAI!"],
+    "pithoo": ["PITHOO GOL GARAM!!", "JEET GAYE BHAI!", "CHAMPS OF GALI!"],
+    "ballRecover": ["NAALI SE MIL GAYI!", "BALL WAPIS AAYI!"]
+  },
+  "matches": [
+    { "id": 1, "name": "Gali Warmup", "theme": 0, "mode": "scramble", "duration": 72, "rivals": 2, "throwSpeed": 6.4, "throwCd": 2.9, "events": ["rickshaw"], "reward": 75 },
+    { "id": 2, "name": "Pehla Pithoo", "theme": 0, "mode": "scramble", "duration": 70, "rivals": 2, "throwSpeed": 6.8, "throwCd": 2.65, "events": ["rickshaw", "sheru"], "reward": 90 },
+    { "id": 3, "name": "Aunty Alert", "theme": 0, "mode": "scramble", "duration": 68, "rivals": 2, "throwSpeed": 7.1, "throwCd": 2.45, "events": ["aunty", "rickshaw"], "reward": 105 },
+    { "id": 4, "name": "Fielding Turn!", "theme": 0, "mode": "fielding", "duration": 36, "rivals": 3, "throwSpeed": 12.5, "throwCd": 0.55, "events": ["rickshaw"], "reward": 130 },
+    { "id": 5, "name": "Morning Final", "theme": 0, "mode": "scramble", "duration": 66, "rivals": 3, "throwSpeed": 7.4, "throwCd": 2.35, "events": ["aunty", "sheru", "rickshaw"], "reward": 135 },
+
+    { "id": 6, "name": "Dopahar Heat", "theme": 1, "mode": "scramble", "duration": 66, "rivals": 3, "throwSpeed": 7.6, "throwCd": 2.25, "events": ["rickshaw", "aunty"], "reward": 145 },
+    { "id": 7, "name": "Tuk-Tuk Shield", "theme": 1, "mode": "scramble", "duration": 64, "rivals": 3, "throwSpeed": 7.9, "throwCd": 2.15, "events": ["rickshaw", "sheru"], "reward": 155 },
+    { "id": 8, "name": "Chauk Target Cup", "theme": 1, "mode": "fielding", "duration": 35, "rivals": 4, "throwSpeed": 13.0, "throwCd": 0.5, "events": ["rickshaw"], "reward": 175 },
+    { "id": 9, "name": "Chappal Rain", "theme": 1, "mode": "scramble", "duration": 63, "rivals": 3, "throwSpeed": 8.1, "throwCd": 2.05, "events": ["aunty", "rickshaw"], "reward": 170 },
+    { "id": 10, "name": "Dopahar Derby", "theme": 1, "mode": "scramble", "duration": 62, "rivals": 3, "throwSpeed": 8.4, "throwCd": 1.95, "events": ["aunty", "sheru", "rickshaw"], "reward": 190 },
+
+    { "id": 11, "name": "Shaam Bunting", "theme": 2, "mode": "scramble", "duration": 62, "rivals": 3, "throwSpeed": 8.6, "throwCd": 1.9, "events": ["sheru", "aunty"], "reward": 200 },
+    { "id": 12, "name": "Bazaar Showdown", "theme": 2, "mode": "fielding", "duration": 34, "rivals": 4, "throwSpeed": 13.4, "throwCd": 0.48, "events": ["aunty", "rickshaw"], "reward": 225 },
+    { "id": 13, "name": "Sheru Ki Daud", "theme": 2, "mode": "scramble", "duration": 60, "rivals": 3, "throwSpeed": 8.9, "throwCd": 1.82, "events": ["sheru", "rickshaw", "aunty"], "reward": 220 },
+    { "id": 14, "name": "Garam Gali", "theme": 2, "mode": "scramble", "duration": 59, "rivals": 4, "throwSpeed": 9.1, "throwCd": 1.78, "events": ["aunty", "rickshaw"], "reward": 240 },
+    { "id": 15, "name": "Sunset Semi", "theme": 2, "mode": "scramble", "duration": 58, "rivals": 4, "throwSpeed": 9.3, "throwCd": 1.72, "events": ["aunty", "sheru", "rickshaw"], "reward": 265 },
+
+    { "id": 16, "name": "Floodlight On!", "theme": 3, "mode": "fielding", "duration": 33, "rivals": 5, "throwSpeed": 13.8, "throwCd": 0.45, "events": ["rickshaw"], "reward": 285 },
+    { "id": 17, "name": "Raat Yorkers", "theme": 3, "mode": "scramble", "duration": 58, "rivals": 4, "throwSpeed": 9.6, "throwCd": 1.65, "events": ["aunty", "sheru"], "reward": 280 },
+    { "id": 18, "name": "Mohalla Clash", "theme": 3, "mode": "scramble", "duration": 56, "rivals": 4, "throwSpeed": 9.9, "throwCd": 1.58, "events": ["rickshaw", "aunty", "sheru"], "reward": 310 },
+    { "id": 19, "name": "Ustaad Derby", "theme": 3, "mode": "scramble", "duration": 55, "rivals": 4, "throwSpeed": 10.2, "throwCd": 1.52, "events": ["aunty", "sheru", "rickshaw"], "reward": 340 },
+    { "id": 20, "name": "Grand Pithoo Cup!", "theme": 3, "mode": "fielding", "duration": 32, "rivals": 5, "throwSpeed": 14.2, "throwCd": 0.42, "events": ["aunty", "rickshaw"], "reward": 420 }
+  ]
+}

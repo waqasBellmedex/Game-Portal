@@ -1,5 +1,21 @@
 [
   {
+    "slug": "pithoo-gol-garam",
+    "title": "Pithoo Gol Garam!",
+    "description": "Smash the 7-stone mohalla tower with a tape-ball, dive through Slow-Mo dodges, hide behind passing rickshaws, dodge Aunty's chappal, and stack all 7 stones across 20 street matches!",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/pithoo-gol-garam/thumb.jpg",
+    "entryUrl": "/games/pithoo-gol-garam/index.html",
+    "orientation": "any",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Tap THROW (or Space) to smash the 7 stones • Drag Joystick / WASD to run & auto-stack • Tap DODGE (Space) for Slow-Mo!",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "quetta-chai-rush",
     "title": "Quetta Chai Rush",
     "description": "Brew steaming Doodh Patti, flip sizzling Lacha Parathas, dash to Chacha's Paan & Tuck Shop, and juggle impatient office-break customers & Chotu's fiery mood across 20 shifts!",
