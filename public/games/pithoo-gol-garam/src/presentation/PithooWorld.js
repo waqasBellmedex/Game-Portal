@@ -463,6 +463,16 @@ export class PithooWorld {
     this.playerRing.position.y = 0.035;
     this.scene.add(this.playerRing);
 
+    // Click-to-Auto-Run 3D Destination Ring (gold on clicked stone/circle, cyan on ground)
+    this.targetRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.32, 0.48, 26),
+      new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+    );
+    this.targetRing.rotation.x = -Math.PI / 2;
+    this.targetRing.position.y = 0.048;
+    this.targetRing.visible = false;
+    this.scene.add(this.targetRing);
+
     // Primary Tape-Ball + Comet Trail
     this.ballMesh = makeTapeBallMesh();
     this.scene.add(this.ballMesh);
@@ -851,13 +861,24 @@ export class PithooWorld {
 
     // Player aura ring
     this.playerRing.position.set(p.x, 0.035, p.z);
-    if (engine.garamTimer > 0 || p.dodgeTimer > 0) {
+    if (engine.garamTimer > 0 || p.dodgeTimer > 0 || p.dodgeGraceTimer > 0) {
       this.playerRing.material.color.set('#ffd43b');
       const sc = 1.18 + Math.sin(this.time * 14) * 0.1;
       this.playerRing.scale.set(sc, sc, 1);
     } else {
       this.playerRing.material.color.set('#06d6a0');
       this.playerRing.scale.set(1, 1, 1);
+    }
+
+    // Click-to-Auto-Run target indicator ring
+    if (engine.phase === 'scramble' && p.targetX !== null && p.targetZ !== null) {
+      this.targetRing.visible = true;
+      this.targetRing.position.set(p.targetX, 0.048, p.targetZ);
+      this.targetRing.material.color.set(p.targetKind === 'ground' ? '#38bdf8' : '#ffd43b');
+      const tsc = 0.92 + Math.sin(this.time * 12) * 0.16;
+      this.targetRing.scale.set(tsc, tsc, 1);
+    } else {
+      this.targetRing.visible = false;
     }
 
     // Sync 7 Pithoo Stones + golden pickup rings

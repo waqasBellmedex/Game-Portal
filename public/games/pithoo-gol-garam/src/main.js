@@ -247,37 +247,43 @@ async function boot() {
     engine.triggerDodge();
   });
 
-  // Virtual Thumbstick for Touch / Pointer Drag
+  // Silky 360° Virtual Thumbstick (fixed bottom-left pad + seamless floating 360° drag anywhere on canvas!)
   const joyZone = $('joy-zone');
   const joyKnob = $('joy-knob');
   let joyPointerId = null;
+  let joyOriginX = 0;
+  let joyOriginY = 0;
 
-  function updateJoy(clientX, clientY) {
-    const rect = joyZone.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const maxR = rect.width * 0.38;
-    const dx = clientX - cx;
-    const dy = clientY - cy;
+  function applyJoyVector(dx, dy, maxR) {
     const dist = Math.hypot(dx, dy);
     const clamped = Math.min(maxR, dist);
     const ang = Math.atan2(dy, dx);
-    const kx = Math.cos(ang) * clamped;
-    const ky = Math.sin(ang) * clamped;
+    const kx = dist > 0.5 ? Math.cos(ang) * clamped : 0;
+    const ky = dist > 0.5 ? Math.sin(ang) * clamped : 0;
     joyKnob.style.transform = `translate(${kx}px, ${ky}px)`;
     engine.setMoveInput(kx / maxR, ky / maxR);
   }
 
+  function updateFixedJoy(clientX, clientY) {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = Math.max(24, rect.width * 0.42);
+    applyJoyVector(clientX - cx, clientY - cy, maxR);
+  }
+
   joyZone.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
     e.stopPropagation();
     audio.unlock();
     joyPointerId = e.pointerId;
     joyZone.setPointerCapture(e.pointerId);
-    updateJoy(e.clientX, e.clientY);
+    updateFixedJoy(e.clientX, e.clientY);
   });
   joyZone.addEventListener('pointermove', (e) => {
     if (e.pointerId !== joyPointerId) return;
-    updateJoy(e.clientX, e.clientY);
+    e.preventDefault();
+    updateFixedJoy(e.clientX, e.clientY);
   });
   const resetJoy = (e) => {
     if (e.pointerId !== joyPointerId) return;
@@ -288,20 +294,63 @@ async function boot() {
   joyZone.addEventListener('pointerup', resetJoy);
   joyZone.addEventListener('pointercancel', resetJoy);
 
-  // Canvas Tap-to-Move (Scramble) or Tap-to-Throw (Fielding)
-  $('gl-canvas').addEventListener('pointerdown', (e) => {
+  // Canvas Interaction:
+  // - Quick Click/Tap from distance -> Smart Auto-Run straight to clicked stone / chalk circle / gali spot!
+  // - Press & Drag (>14px) in Scramble -> Silky 360° analog steering anywhere on screen!
+  const canvas = $('gl-canvas');
+  let canvasPointerId = null;
+  let canvasDragging = false;
+
+  canvas.addEventListener('pointerdown', (e) => {
     audio.unlock();
     if (engine.paused) return;
-    const pt = world.screenToGround(e.clientX, e.clientY);
-    if (!pt) return;
     if (engine.phase === 'fielding') {
-      engine.throwFieldingBall(pt.x, pt.z);
-    } else if (engine.phase === 'scramble') {
-      engine.setMoveTarget(pt.x, pt.z);
+      const pt = world.screenToGround(e.clientX, e.clientY);
+      if (pt) engine.throwFieldingBall(pt.x, pt.z);
+      return;
+    }
+    if (engine.phase !== 'scramble') return;
+    canvasPointerId = e.pointerId;
+    canvasDragging = false;
+    joyOriginX = e.clientX;
+    joyOriginY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== canvasPointerId || engine.paused || engine.phase !== 'scramble') return;
+    const dx = e.clientX - joyOriginX;
+    const dy = e.clientY - joyOriginY;
+    if (!canvasDragging && Math.hypot(dx, dy) >= 14) {
+      canvasDragging = true;
+    }
+    if (canvasDragging) {
+      applyJoyVector(dx, dy, 48);
     }
   });
 
-  // Keyboard Controls (WASD / Arrows + Space to Throw or Dodge)
+  const endCanvasPointer = (e) => {
+    if (e.pointerId !== canvasPointerId) return;
+    const wasDragging = canvasDragging;
+    canvasPointerId = null;
+    canvasDragging = false;
+    if (wasDragging) {
+      joyKnob.style.transform = 'translate(0, 0)';
+      engine.setMoveInput(0, 0);
+    } else if (!engine.paused && engine.phase === 'scramble') {
+      const pt = world.screenToGround(e.clientX, e.clientY);
+      if (pt) {
+        engine.setMoveTarget(pt.x, pt.z);
+        if (engine.player.targetKind === 'stone') {
+          world.spawnBurst(engine.player.targetX, 0.25, engine.player.targetZ, '#ffd43b', 6);
+        }
+      }
+    }
+  };
+  canvas.addEventListener('pointerup', endCanvasPointer);
+  canvas.addEventListener('pointercancel', endCanvasPointer);
+
+  // Keyboard Controls (WASD / Arrows normalized 360° + Space to Throw or Dodge)
   const keys = new Set();
   function syncKeys() {
     let dx = 0;
@@ -310,7 +359,9 @@ async function boot() {
     if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
     if (keys.has('KeyW') || keys.has('ArrowUp')) dz -= 1;
     if (keys.has('KeyS') || keys.has('ArrowDown')) dz += 1;
-    if (joyPointerId === null) engine.setMoveInput(dx, dz);
+    const len = Math.hypot(dx, dz);
+    if (len > 1) { dx /= len; dz /= len; }
+    if (joyPointerId === null && !canvasDragging) engine.setMoveInput(dx, dz);
   }
   window.addEventListener('keydown', (e) => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();

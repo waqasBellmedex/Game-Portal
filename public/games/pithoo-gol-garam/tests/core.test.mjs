@@ -251,3 +251,59 @@ test('Edge Case 8: Corrupt / NaN / negative save data sanitizes safely without c
   assert.equal(clean.outfit, 'teal');
   assert.ok(upgradeCost(config.upgrades[0], 0) > 0);
 });
+
+test('Gameplay Feel Fix: Smart Dodge always sidesteps & saves from head-on ball, 360° move works, and distant click auto-runs to pick stone', () => {
+  const eng = new PithooEngine(config, null, makeRng(9));
+  eng.startMatch(0);
+  eng.throwStrike(0, 0.65);
+  advance(eng, 0.6);
+  for (const r of eng.rivals) r.knockdownTimer = 20;
+
+  // 1. Head-on ball flying straight at player along -Z while player is moving straight along +Z
+  eng.player.x = 0;
+  eng.player.z = 1.5;
+  eng.setMoveInput(0, -1); // Moving straight INTO the ball!
+  eng.ball.state = 'flying';
+  eng.ball.x = 0;
+  eng.ball.z = 0.2;
+  eng.ball.vx = 0;
+  eng.ball.vz = 7.5;
+
+  assert.equal(eng.triggerDodge(), true);
+  // Dodge auto-sidesteps perpendicularly (|dodgeDirX| > 0.9) instead of diving along Z into the ball!
+  assert.ok(Math.abs(eng.player.dodgeDirX) > 0.9, 'dodge sidestepped perpendicularly out of ball path');
+  advance(eng, 0.9);
+  assert.equal(eng.hearts, 3, 'player survived head-on ball with 0 damage');
+  assert.ok(eng.stylishDodges >= 1, 'awarded stylish slow-mo dodge');
+
+  // 2. Smooth 360° arbitrary angle movement (37 degrees)
+  eng.player.x = 0;
+  eng.player.z = 0;
+  eng.player.vx = 0;
+  eng.player.vz = 0;
+  const ang = (37 * Math.PI) / 180;
+  eng.setMoveInput(Math.cos(ang), Math.sin(ang));
+  advance(eng, 0.45);
+  const actualAng = Math.atan2(eng.player.z, eng.player.x);
+  assert.ok(Math.abs(actualAng - ang) < 0.08, '360° movement followed exact 37° heading');
+  eng.setMoveInput(0, 0);
+
+  // 3. Distant click near a stone locks on, auto-runs from far away, and auto-picks it up!
+  const targetStone = eng.stones.find((s) => s.state === 'ground');
+  for (const s of eng.stones) {
+    if (s.id !== targetStone.id) { s.x = -4.2; s.z = -3.0; }
+  }
+  targetStone.x = 3.2;
+  targetStone.z = -2.1;
+  eng.player.x = -2.5;
+  eng.player.z = 2.0;
+  eng.player.carrying = [];
+  // Click slightly offset (0.72u away) from the distant stone -> snaps onto stone & auto-runs!
+  eng.setMoveTarget(targetStone.x - 0.6, targetStone.z + 0.4);
+  assert.equal(eng.player.targetKind, 'stone');
+  assert.equal(eng.player.targetStoneId, targetStone.id);
+
+  advance(eng, 2.2);
+  assert.equal(eng.player.carrying.includes(targetStone.id), true, 'auto-ran across gali and picked up clicked stone');
+});
+

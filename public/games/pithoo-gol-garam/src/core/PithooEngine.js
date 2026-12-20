@@ -18,6 +18,12 @@ export function dist2D(ax, az, bx, bz) {
   return Math.hypot(bx - ax, bz - az);
 }
 
+function lerpAngle(a, b, t) {
+  let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  return a + diff * clamp(t, 0, 1);
+}
+
 export function upgradeCost(up, level) {
   return Math.round(up.baseCost + level * up.stepCost);
 }
@@ -100,6 +106,8 @@ export class PithooEngine {
       facing: Math.PI,
       carrying: [],
       dodgeTimer: 0,
+      dodgeGraceTimer: 0,
+      dodgeSaved: false,
       dodgeCd: 0,
       dodgeDirX: 0,
       dodgeDirZ: -1,
@@ -109,6 +117,8 @@ export class PithooEngine {
       inputZ: 0,
       targetX: null,
       targetZ: null,
+      targetStoneId: null,
+      targetKind: null,
       throwCd: 0,
       animPhase: 0,
       celebrateTimer: 0,
@@ -275,6 +285,8 @@ export class PithooEngine {
     this.player.facing = Math.PI;
     this.player.carrying = [];
     this.player.dodgeTimer = 0;
+    this.player.dodgeGraceTimer = 0;
+    this.player.dodgeSaved = false;
     this.player.dodgeCd = 0;
     this.player.invulnTimer = 0;
     this.player.stackHold = 0;
@@ -282,6 +294,8 @@ export class PithooEngine {
     this.player.inputZ = 0;
     this.player.targetX = null;
     this.player.targetZ = null;
+    this.player.targetStoneId = null;
+    this.player.targetKind = null;
     this.player.throwCd = 0;
     this.player.celebrateTimer = 0;
 
@@ -391,21 +405,59 @@ export class PithooEngine {
 
   setMoveInput(dx, dz) {
     const len = Math.hypot(dx, dz);
-    if (len > 0.05) {
-      this.player.inputX = clamp(dx / Math.max(1, len), -1, 1);
-      this.player.inputZ = clamp(dz / Math.max(1, len), -1, 1);
+    if (len > 0.06) {
+      const mag = clamp((len - 0.06) / 0.94, 0, 1);
+      this.player.inputX = (dx / len) * mag;
+      this.player.inputZ = (dz / len) * mag;
       this.player.targetX = null;
       this.player.targetZ = null;
+      this.player.targetStoneId = null;
+      this.player.targetKind = null;
     } else {
       this.player.inputX = 0;
       this.player.inputZ = 0;
     }
   }
 
+  /** Click/tap anywhere from a distance -> smart snap to clicked stone or chalk circle and auto-run! */
   setMoveTarget(wx, wz) {
     if (this.phase !== 'scramble') return;
-    this.player.targetX = clamp(wx, ARENA.minX, ARENA.maxX);
-    this.player.targetZ = clamp(wz, ARENA.minZ, ARENA.maxZ);
+    const cx = clamp(wx, ARENA.minX, ARENA.maxX);
+    const cz = clamp(wz, ARENA.minZ, ARENA.maxZ);
+
+    // 1. If clicking near any ground stone (within 1.55 units), lock straight onto that stone!
+    let bestStone = null;
+    let bestDist = 1.55;
+    for (const st of this.stones) {
+      if (st.state !== 'ground') continue;
+      const d = dist2D(cx, cz, st.x, st.z);
+      if (d < bestDist) {
+        bestDist = d;
+        bestStone = st;
+      }
+    }
+    if (bestStone && this.player.carrying.length < this.getCarryCapacity()) {
+      this.player.targetStoneId = bestStone.id;
+      this.player.targetX = bestStone.x;
+      this.player.targetZ = bestStone.z;
+      this.player.targetKind = 'stone';
+      return;
+    }
+
+    // 2. If carrying stone(s) and clicking near the center chalk circle, lock onto center!
+    if (this.player.carrying.length > 0 && dist2D(cx, cz, 0, 0) <= 1.7) {
+      this.player.targetStoneId = null;
+      this.player.targetX = 0;
+      this.player.targetZ = 0;
+      this.player.targetKind = 'circle';
+      return;
+    }
+
+    // 3. Otherwise auto-run smoothly to the clicked ground spot
+    this.player.targetStoneId = null;
+    this.player.targetX = cx;
+    this.player.targetZ = cz;
+    this.player.targetKind = 'ground';
   }
 
   /** Phase A: Throw tape-ball at the 7-stone tower! */
@@ -507,49 +559,111 @@ export class PithooEngine {
     });
   }
 
-  /** Phase B: Dive / Slow-Mo Dodge! */
+  /** Phase B: Smart Perpendicular Dive / Slow-Mo Dodge that ALWAYS saves from an incoming ball! */
   triggerDodge() {
     if (this.phase !== 'scramble') return false;
     if (this.player.dodgeCd > 0 || this.player.dodgeTimer > 0) return false;
 
-    let dx = this.player.inputX;
-    let dz = this.player.inputZ;
-    if (Math.hypot(dx, dz) < 0.1) {
-      dx = Math.sin(this.player.facing);
-      dz = Math.cos(this.player.facing);
+    const p = this.player;
+    let dx = p.inputX;
+    let dz = p.inputZ;
+    const hasManualInput = Math.hypot(dx, dz) >= 0.15;
+    if (!hasManualInput) {
+      dx = Math.sin(p.facing);
+      dz = Math.cos(p.facing);
     }
-    const len = Math.hypot(dx, dz) || 1;
-    this.player.dodgeDirX = dx / len;
-    this.player.dodgeDirZ = dz / len;
-    this.player.dodgeTimer = 0.38;
-    this.player.dodgeCd = this.getDodgeCooldown();
+    const baseLen = Math.hypot(dx, dz) || 1;
+    dx /= baseLen;
+    dz /= baseLen;
+
+    // Detect incoming ball or rival aim vector so dodge sidesteps OUT of the ball's path instead of along it!
+    let threatDirX = 0;
+    let threatDirZ = 0;
+    let hasThreat = false;
+    if (this.ball.state === 'flying') {
+      const bSpd = Math.hypot(this.ball.vx, this.ball.vz);
+      if (bSpd > 0.5) {
+        threatDirX = this.ball.vx / bSpd;
+        threatDirZ = this.ball.vz / bSpd;
+        hasThreat = true;
+      }
+    } else {
+      const aiming = this.rivals.find((r) => r.aimTimer > 0 && !r.out);
+      if (aiming) {
+        const ax = p.x - aiming.x;
+        const az = p.z - aiming.z;
+        const ad = Math.hypot(ax, az) || 1;
+        threatDirX = ax / ad;
+        threatDirZ = az / ad;
+        hasThreat = true;
+      }
+    }
+
+    if (hasThreat) {
+      // If desired direction is nearly parallel to incoming ball line (front or back), auto-sidestep perpendicularly!
+      const parallelDot = Math.abs(dx * threatDirX + dz * threatDirZ);
+      if (!hasManualInput || parallelDot > 0.65) {
+        const perp1x = -threatDirZ;
+        const perp1z = threatDirX;
+        const perp2x = threatDirZ;
+        const perp2z = -threatDirX;
+        // Pick whichever perpendicular side stays safely inside the gali & closer to center
+        const p1x = clamp(p.x + perp1x * 1.6, ARENA.minX, ARENA.maxX);
+        const p1z = clamp(p.z + perp1z * 1.6, ARENA.minZ, ARENA.maxZ);
+        const p2x = clamp(p.x + perp2x * 1.6, ARENA.minX, ARENA.maxX);
+        const p2z = clamp(p.z + perp2z * 1.6, ARENA.minZ, ARENA.maxZ);
+        const move1 = dist2D(p.x, p.z, p1x, p1z) - dist2D(p1x, p1z, 0, 0) * 0.25;
+        const move2 = dist2D(p.x, p.z, p2x, p2z) - dist2D(p2x, p2z, 0, 0) * 0.25;
+        if (move1 >= move2) {
+          dx = perp1x;
+          dz = perp1z;
+        } else {
+          dx = perp2x;
+          dz = perp2z;
+        }
+      }
+    }
+
+    p.dodgeDirX = dx;
+    p.dodgeDirZ = dz;
+    p.dodgeTimer = 0.46;
+    p.dodgeGraceTimer = 0.28; // Extra post-dive i-frame grace so incoming balls ALWAYS miss cleanly!
+    p.dodgeSaved = false;
+    p.dodgeCd = this.getDodgeCooldown();
 
     // Check if dodging right before an incoming ball or Aunty chappal -> Matrix Slow-Mo!
     let stylish = false;
     if (this.ball.state === 'flying') {
-      const d = dist2D(this.player.x, this.player.z, this.ball.x, this.ball.z);
-      if (d <= 2.6) stylish = true;
+      const d = dist2D(p.x, p.z, this.ball.x, this.ball.z);
+      if (d <= 3.1) stylish = true;
     }
     if (this.aunty.chappal) {
-      const dc = dist2D(this.player.x, this.player.z, this.aunty.chappal.tx, this.aunty.chappal.tz);
-      if (dc <= 1.5 && this.aunty.chappal.t > this.aunty.chappal.dur * 0.45) stylish = true;
+      const dc = dist2D(p.x, p.z, this.aunty.chappal.tx, this.aunty.chappal.tz);
+      if (dc <= 1.65 && this.aunty.chappal.t > this.aunty.chappal.dur * 0.35) stylish = true;
     }
 
     if (stylish) {
-      this.slowMoTimer = 0.45;
-      this.stylishDodges += 1;
-      this.garamCharge = Math.min(3, this.garamCharge + 1);
-      this._awardCoins(25, 'Stylish Slow-Mo Dodge!');
-      this.emit('stylish_dodge', { line: this.pickLine('dodge'), garamCharge: this.garamCharge });
-      if (this.garamCharge >= 3 && this.garamTimer <= 0) {
-        this.garamCharge = 0;
-        this.garamTimer = 6.0;
-        this.emit('garam_mode', { line: this.pickLine('garam') });
-      }
+      this._awardStylishDodge();
     } else {
       this.emit('dodge', {});
     }
     return true;
+  }
+
+  _awardStylishDodge() {
+    if (this.player.dodgeSaved) return;
+    this.player.dodgeSaved = true;
+    this.player.dodgeGraceTimer = Math.max(this.player.dodgeGraceTimer, 0.42);
+    this.slowMoTimer = 0.45;
+    this.stylishDodges += 1;
+    this.garamCharge = Math.min(3, this.garamCharge + 1);
+    this._awardCoins(25, 'Stylish Slow-Mo Dodge!');
+    this.emit('stylish_dodge', { line: this.pickLine('dodge'), garamCharge: this.garamCharge });
+    if (this.garamCharge >= 3 && this.garamTimer <= 0) {
+      this.garamCharge = 0;
+      this.garamTimer = 6.0;
+      this.emit('garam_mode', { line: this.pickLine('garam') });
+    }
   }
 
   /** Bonus Fielding Mode: Player throws tape-ball at (tx, tz) to tag rival runners! */
@@ -709,56 +823,92 @@ export class PithooEngine {
   _stepScramble(dt) {
     const p = this.player;
     if (p.dodgeCd > 0) p.dodgeCd = Math.max(0, p.dodgeCd - dt);
+    if (p.dodgeGraceTimer > 0 && p.dodgeTimer <= 0) {
+      p.dodgeGraceTimer = Math.max(0, p.dodgeGraceTimer - dt);
+    }
     if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
     if (this.garamTimer > 0) this.garamTimer = Math.max(0, this.garamTimer - dt);
 
-    // Move Player
+    // Keep locked stone target synced if a buddy nudges it!
+    if (p.targetStoneId !== null) {
+      const locked = this.stones[p.targetStoneId];
+      if (locked && locked.state === 'ground' && p.carrying.length < this.getCarryCapacity()) {
+        p.targetX = locked.x;
+        p.targetZ = locked.z;
+      } else {
+        p.targetStoneId = null;
+        p.targetX = null;
+        p.targetZ = null;
+        p.targetKind = null;
+      }
+    }
+
+    // Move Player with silky 360° analog steering & smooth auto-run
     let speed = this.getMoveSpeed();
     if (this.aunty.puddle && dist2D(p.x, p.z, this.aunty.puddle.x, this.aunty.puddle.z) <= this.aunty.puddle.r) {
       speed *= 0.62;
     }
+    let desiredVx = 0;
+    let desiredVz = 0;
+    let instantMove = false;
     if (p.dodgeTimer > 0) {
       p.dodgeTimer = Math.max(0, p.dodgeTimer - dt);
-      const diveSpd = speed * 1.9;
-      p.vx = p.dodgeDirX * diveSpd;
-      p.vz = p.dodgeDirZ * diveSpd;
+      const diveSpd = speed * 2.05;
+      desiredVx = p.dodgeDirX * diveSpd;
+      desiredVz = p.dodgeDirZ * diveSpd;
       p.facing = Math.atan2(p.dodgeDirX, p.dodgeDirZ);
-    } else if (Math.hypot(p.inputX, p.inputZ) > 0.05) {
-      p.vx = p.inputX * speed;
-      p.vz = p.inputZ * speed;
-      p.facing = Math.atan2(p.vx, p.vz);
+      instantMove = true;
+    } else if (Math.hypot(p.inputX, p.inputZ) > 0.02) {
+      desiredVx = p.inputX * speed;
+      desiredVz = p.inputZ * speed;
     } else if (p.targetX !== null && p.targetZ !== null) {
       const dx = p.targetX - p.x;
       const dz = p.targetZ - p.z;
       const d = Math.hypot(dx, dz);
-      if (d < 0.16) {
-        p.vx = 0;
-        p.vz = 0;
+      if (d < 0.2) {
         p.targetX = null;
         p.targetZ = null;
+        p.targetStoneId = null;
+        p.targetKind = null;
       } else {
-        p.vx = (dx / d) * speed;
-        p.vz = (dz / d) * speed;
-        p.facing = Math.atan2(p.vx, p.vz);
+        desiredVx = (dx / d) * speed;
+        desiredVz = (dz / d) * speed;
       }
+    }
+
+    if (instantMove) {
+      p.vx = desiredVx;
+      p.vz = desiredVz;
     } else {
-      p.vx = 0;
-      p.vz = 0;
+      const blend = 1 - Math.exp(-16 * dt);
+      p.vx += (desiredVx - p.vx) * blend;
+      p.vz += (desiredVz - p.vz) * blend;
+      if (Math.hypot(desiredVx, desiredVz) > 0.15) {
+        p.facing = lerpAngle(p.facing, Math.atan2(desiredVx, desiredVz), 1 - Math.exp(-18 * dt));
+      }
     }
 
     p.x = clamp(p.x + p.vx * dt, ARENA.minX, ARENA.maxX);
     p.z = clamp(p.z + p.vz * dt, ARENA.minZ, ARENA.maxZ);
-    if (Math.hypot(p.vx, p.vz) > 0.2) p.animPhase += dt * 11;
+    const spdNow = Math.hypot(p.vx, p.vz);
+    if (spdNow > 0.2) p.animPhase += dt * (7 + spdNow * 1.15);
 
-    // Auto-Pickup nearby stones (up to carry capacity)
+    // Generous Auto-Pickup whenever moving near any ground stone (1.18u normal, 1.45u Garam Mode!)
     const cap = this.getCarryCapacity();
+    const pickRadius = this.garamTimer > 0 ? 1.45 : 1.18;
     if (p.carrying.length < cap) {
       for (const st of this.stones) {
         if (st.state !== 'ground') continue;
-        if (dist2D(p.x, p.z, st.x, st.z) <= 0.88) {
+        if (dist2D(p.x, p.z, st.x, st.z) <= pickRadius) {
           st.state = 'carried';
           st.carrierId = 'player';
           p.carrying.push(st.id);
+          if (p.targetStoneId === st.id) {
+            p.targetStoneId = null;
+            p.targetX = null;
+            p.targetZ = null;
+            p.targetKind = null;
+          }
           this.emit('stone_picked', { stoneId: st.id, carrying: p.carrying.length });
           if (p.carrying.length >= cap) break;
         }
@@ -894,9 +1044,12 @@ export class PithooEngine {
       ch.z = ch.sz + (ch.tz - ch.sz) * u;
       ch.y = 3.4 * (1 - u) + 0.15 + Math.sin(u * Math.PI) * 1.1;
       if (u >= 1) {
-        // Check splash/chappal hit on player
+        // Check splash/chappal hit on player (dodge & dodgeGraceTimer always save!)
         const hitDist = dist2D(this.player.x, this.player.z, ch.tx, ch.tz);
-        if (hitDist <= 0.95 && this.player.dodgeTimer <= 0 && this.player.invulnTimer <= 0) {
+        const dodgeProtected = this.player.dodgeTimer > 0 || this.player.dodgeGraceTimer > 0;
+        if (hitDist <= 0.95 && dodgeProtected) {
+          this._awardStylishDodge();
+        } else if (hitDist <= 0.95 && this.player.invulnTimer <= 0) {
           this._hitPlayer('aunty_chappal');
         }
         this.aunty.puddle = { x: ch.tx, z: ch.tz, r: 1.1, timer: 5.5 };
@@ -970,6 +1123,8 @@ export class PithooEngine {
       if (b.trail.length > 8) b.trail.shift();
 
       // Rickshaw moving cover blocks rival tape-balls!
+      const ballPlayerDist = dist2D(b.x, b.z, p.x, p.z);
+      const dodgeProtected = p.dodgeTimer > 0 || p.dodgeGraceTimer > 0;
       if (this.rickshaw.active && Math.abs(b.x - this.rickshaw.x) < 1.25 && Math.abs(b.z - this.rickshaw.z) < 0.78) {
         b.state = 'loose';
         b.vx = -b.vx * 0.2;
@@ -978,7 +1133,10 @@ export class PithooEngine {
         b.looseTimer = 0;
         b.trail = [];
         this.emit('rickshaw_block', { x: b.x, z: b.z });
-      } else if (dist2D(b.x, b.z, p.x, p.z) <= 0.62 && p.dodgeTimer <= 0 && p.invulnTimer <= 0) {
+      } else if (ballPlayerDist <= 1.25 && dodgeProtected) {
+        // Dodge ALWAYS saves from incoming ball — award Stylish Slow-Mo Dodge on close graze!
+        this._awardStylishDodge();
+      } else if (ballPlayerDist <= 0.62 && p.invulnTimer <= 0) {
         b.state = 'loose';
         b.vx = 0;
         b.vz = 0;
