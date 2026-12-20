@@ -145,6 +145,26 @@ export class BakraAudio {
         this._tone(587, 0.1, 'sine', 0.16, 880, 0);
         this._tone(880, 0.14, 'sine', 0.16, 1174, 0.08);
         break;
+      case 'poo':
+        this._noise(0.16, 0.18, 0, 320);
+        this._tone(240, 0.22, 'sawtooth', 0.15, 78);
+        break;
+      case 'poot':
+        // Hilarious BOO BAKRA comic fart puff!
+        this._tone(118, 0.28, 'sawtooth', 0.17, 62);
+        this._noise(0.18, 0.09, 0.04, 480);
+        break;
+      case 'mask':
+        this._tone(520, 0.1, 'sine', 0.15, 780, 0);
+        this._tone(780, 0.14, 'sine', 0.15, 1040, 0.08);
+        break;
+      case 'juke':
+        this._tone(340, 0.12, 'triangle', 0.14, 680);
+        break;
+      case 'rope_bonus':
+        this._tone(660, 0.1, 'triangle', 0.15, 880, 0);
+        this._tone(880, 0.16, 'triangle', 0.16, 1320, 0.08);
+        break;
       case 'lose':
         [330, 294, 247, 196].forEach((f, i) => this._tone(f, 0.22, 'sawtooth', 0.11, f * 0.9, i * 0.11));
         break;

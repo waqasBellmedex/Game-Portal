@@ -342,9 +342,50 @@ async function boot() {
           audio.fx('lasso');
           break;
         case 'bakra_lassoed':
-          audio.fx('bleat', ev.type);
-          world.spawnBurst(ev.x, 0.8, ev.z, '#ffcf3d', 14);
-          spawnWorldPopup(ev.x, 1.45, ev.z, ev.line, 'gold');
+          audio.fx(ev.type === 'boo' ? 'poot' : 'bleat', ev.type);
+          world.spawnBurst(ev.x, 0.8, ev.z, ev.smelly ? '#84cc16' : '#ffcf3d', 14);
+          spawnWorldPopup(ev.x, 1.45, ev.z, ev.line, ev.smelly ? 'red' : 'gold');
+          if ((ev.smelly || ev.type === 'boo') && engine.player.maskTimer <= 0) {
+            showBanner(ev.type === 'boo' ? 'BOO BAKRA!! JALDI PEN MEIN DAALO YA MASK PEHNO!' : 'SMELLY BAKRA! GRAB THE BLUE MASK!', 'danger');
+          }
+          break;
+        case 'bakra_juked':
+          audio.fx('juke');
+          world.spawnBurst(ev.x, 0.4, ev.z, '#fff6e4', 10);
+          spawnWorldPopup(ev.x, 1.45, ev.z, ev.line);
+          break;
+        case 'bakra_poo':
+          world.spawnBurst(ev.x, 0.25, ev.z, '#7d4923', 6);
+          break;
+        case 'bakra_susu':
+          audio.fx('poot');
+          world.spawnBurst(ev.x, 0.4, ev.z, '#facc15', 14);
+          showBanner(ev.line, 'danger');
+          spawnWorldPopup(ev.x, 1.5, ev.z, ev.line, 'red');
+          break;
+        case 'boo_poot':
+          audio.fx('poot');
+          world.spawnBurst(ev.x, 0.7, ev.z, '#84cc16', 14);
+          break;
+        case 'mask_spawned':
+          showBanner('BLUE MASK DROPPED! GRAB FOR SMELL IMMUNITY!', 'good');
+          break;
+        case 'mask_equipped':
+          audio.fx('mask');
+          world.spawnBurst(ev.x, 0.8, ev.z, '#38bdf8', 16);
+          spawnWorldPopup(ev.x, 1.55, ev.z, ev.line, 'green');
+          break;
+        case 'rope_pickup_spawned':
+          showBanner('+1 RASSI BUNDLE DROPPED IN GALI!', 'good');
+          break;
+        case 'rope_bonus':
+          audio.fx('rope_bonus');
+          world.spawnBurst(ev.x, 0.9, ev.z, '#ffd43b', 16);
+          spawnWorldPopup(ev.x, 1.75, ev.z, ev.line, 'gold');
+          break;
+        case 'no_rope':
+          audio.fx('snap');
+          showBanner(ev.line, 'danger');
           break;
         case 'stylish_catch':
           world.spawnFlyingCoins(ev.x, 1.1, ev.z, 5);
@@ -394,9 +435,9 @@ async function boot() {
           spawnWorldPopup(ev.x, 1.7, ev.z, ev.line, 'red');
           break;
         case 'player_hit':
-          audio.fx('hit');
-          world.addShake(0.42);
-          world.spawnBurst(ev.x, 0.7, ev.z, '#e8352e', 18);
+          audio.fx(ev.reason === 'poo' ? 'poo' : ev.reason === 'stink' ? 'poot' : 'hit');
+          world.addShake(0.38);
+          world.spawnBurst(ev.x, 0.7, ev.z, ev.reason === 'poo' ? '#7d4923' : ev.reason === 'stink' ? '#84cc16' : '#e8352e', 18);
           spawnWorldPopup(ev.x, 1.65, ev.z, ev.line, 'red');
           break;
         case 'eid_fever':
@@ -432,7 +473,10 @@ async function boot() {
     $('res-stars').innerHTML = [1, 2, 3].map((i) => `<span class="${won && i <= (ev.stars || 0) ? 'on' : ''}">★</span>`).join('');
     const failMap = {
       time_up: 'Time khatam ho gaya! Bakray gali se nikal gaye!',
-      headbutted: 'Turbo Bakre ne takkar maar ke gira diya!',
+      headbutted: 'Gussa Bakre ne takkar maar ke gira diya!',
+      stepped_poo: 'Chee!! Bakre ke gobar par slip ho gaye!',
+      stink_knockout: 'BOO BAKRA ki badboo se behosh ho gaye! Mask pehno!',
+      out_of_ropes: 'Saari rassiyan khatam ho gayin! Chara bait use karo!',
     };
     $('res-sub').textContent = won ? 'Sab bakray khuntay pe bandh gaye!' : (failMap[ev.reason] || 'Dobara try karo!');
     $('res-score').textContent = engine.score;
@@ -460,7 +504,29 @@ async function boot() {
     tEl.textContent = `${m}:${s}`;
     tEl.classList.toggle('warn', engine.phase === 'playing' && sec <= 12);
 
-    // Tension & Fever strips
+    // Ropes Left, Mask Timer, Breath / Stink Meter, Tension & Fever strips
+    const remaining = engine.bakras.length - engine.tiedCount;
+    const lowRopes = engine.ropes <= remaining && !engine.tetheredId;
+    $('hud-ropes').textContent = engine.ropes;
+    $('rope-pill').classList.toggle('low', lowRopes);
+    const rBadge = $('rassi-badge');
+    rBadge.textContent = engine.ropes;
+    rBadge.classList.toggle('low', lowRopes);
+
+    const hasMask = engine.player.maskTimer > 0;
+    $('mask-pill').hidden = !hasMask;
+    if (hasMask) $('mask-sec').textContent = `${Math.ceil(engine.player.maskTimer)}s`;
+
+    const held = engine.tetheredId ? engine.bakras.find((b) => b.id === engine.tetheredId) : null;
+    const inhalingStink = Boolean(held && (held.smelly || held.type === 'boo') && !hasMask);
+    $('breath-box').hidden = !inhalingStink;
+    if (inhalingStink) {
+      const bp = Math.round(clamp(engine.player.breath, 0, 1) * 100);
+      const bf = $('b-fill');
+      bf.style.width = `${bp}%`;
+      bf.style.background = bp < 35 ? '#ff3b30' : bp < 65 ? '#facc15' : '#84cc16';
+    }
+
     const hasTether = Boolean(engine.tetheredId);
     $('tension-box').hidden = !hasTether;
     if (hasTether) {

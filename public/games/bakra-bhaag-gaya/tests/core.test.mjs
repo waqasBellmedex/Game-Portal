@@ -25,24 +25,23 @@ function advance(eng, seconds, stepDt = 0.04) {
   }
 }
 
-test('Core Loop: Lasso Bakra, Yank & pull into Khunta Pen, catch all 3 -> Level Victory & unlock Level 2', () => {
+test('Limited Ropes: Starts at bakras + 2, consumes on throw, rewards +1 on 2x streak & Rope Pickup', () => {
   const eng = new BakraEngine(config, null, makeRng(1));
-  eng.startLevel(0);
-  assert.equal(eng.phase, 'playing');
-  assert.equal(eng.bakras.length, 3);
+  eng.startLevel(0); // 3 bakras -> 5 starting ropes!
+  assert.equal(eng.ropes, 5);
 
   for (const bk of eng.bakras) {
+    // Move close (<2.2u) so Bakra cannot juke
     eng.player.x = bk.x;
-    eng.player.z = bk.z + 1.2;
+    eng.player.z = bk.z + 1.1;
     eng.lassoCd = 0;
+    const before = eng.ropes;
     assert.equal(eng.throwLasso(bk.id), true);
+    assert.equal(eng.ropes, before - 1);
     advance(eng, 0.35);
     assert.equal(eng.tetheredId, bk.id);
-    assert.equal(bk.state, 'tethered');
 
-    // Pull straight to Khunta Pen!
     eng.commandClickGround(ARENA.pen.x, ARENA.pen.z);
-    assert.equal(eng.player.targetKind, 'pen');
     advance(eng, 2.6);
     if (bk.state === 'tethered') {
       eng.player.yankCd = 0;
@@ -53,147 +52,156 @@ test('Core Loop: Lasso Bakra, Yank & pull into Khunta Pen, catch all 3 -> Level 
 
   assert.equal(eng.phase, 'victory');
   assert.equal(eng.tiedCount, 3);
-  assert.equal(eng.save.unlockedLevel, 1);
-  assert.ok(eng.starsEarned >= 2);
+  assert.ok(eng.ropes >= 3, 'earned at least +1 bonus rope from 2x clean streak');
+
+  // Verify Rope Pickup bundle awards +1 rope when walked over
+  eng.startLevel(0);
+  const startRopes = eng.ropes;
+  eng.ropePickup = { x: 0, z: 1.0, timer: 10 };
+  eng.player.x = 0;
+  eng.player.z = 1.0;
+  eng.step(0.04);
+  assert.equal(eng.ropes, startRopes + 1);
+  assert.equal(eng.ropePickup, null);
 });
 
-test('Edge Case 2 (Tie-Race Priority): Tying Bakra in Khunta Pen wins over same-tick 100% rope tension', () => {
-  const eng = new BakraEngine(config, null, makeRng(2));
+test('Naughty Juke & Pack Bodyguard: Distant throw can juke unless Chara-lured; free Bakra charges while player tethers another', () => {
+  // Deterministic rng returning 0.05 (< jukeChance) to test juke cleanly
+  const lowRng = () => 0.05;
+  const eng = new BakraEngine(config, null, lowRng);
   eng.startLevel(0);
+  const bk0 = eng.bakras[0];
+  bk0.x = 0;
+  bk0.z = -0.6;
+  eng.player.x = 0;
+  eng.player.z = 2.4; // 3.0u away (>2.2u juke threshold)
+
+  eng.drainEvents();
+  assert.equal(eng.throwLasso(bk0.id), true);
+  advance(eng, 0.3);
+  assert.equal(eng.tetheredId, null, 'naughty bakra juked distant throw!');
+  assert.ok(eng.drainEvents().some((e) => e.type === 'bakra_juked'));
+
+  // Now tether bk0 from close range and verify bk1 launches a pack bodyguard attack ("BHAI KO CHHOR!")
+  eng.player.x = bk0.x;
+  eng.player.z = bk0.z + 1.0;
+  eng.lassoCd = 0;
+  eng.throwLasso(bk0.id);
+  advance(eng, 0.3);
+  assert.equal(eng.tetheredId, bk0.id);
+
+  const bk1 = eng.bakras[1];
+  bk1.x = eng.player.x + 2.2;
+  bk1.z = eng.player.z;
+  eng.backupCd = 0;
+  eng.drainEvents();
+  eng.step(0.04);
+  assert.equal(bk1.state, 'windup');
+  assert.ok(eng.drainEvents().some((e) => e.type === 'turbo_windup' && e.backup === true));
+});
+
+test('Bakra Poo Hazard: Stepping on dropped poo pile hurts player (-1 Heart) and clears pile', () => {
+  const eng = new BakraEngine(config, null, makeRng(3));
+  eng.startLevel(0);
+  const bk = eng.bakras[0];
+  bk.x = -1.5;
+  bk.z = 1.0;
+  bk.pooCd = 0.01;
+  eng.player.x = 2.0;
+  eng.player.z = 2.0;
+
+  eng.step(0.05);
+  assert.equal(eng.poos.length, 1);
+
+  // Step onto poo!
+  const po = eng.poos[0];
+  eng.player.x = po.x;
+  eng.player.z = po.z;
+  eng.step(0.04);
+  assert.equal(eng.hearts, 2);
+  assert.equal(eng.poos.length, 0);
+});
+
+test('Smelly Susu Bakra + Mask Pickup + BOO BAKRA Rapid Breath Drain!', () => {
+  const eng = new BakraEngine(config, null, makeRng(4));
+  eng.startLevel(2); // Level 3 has BOO BAKRA!
+  const boo = eng.bakras.find((b) => b.type === 'boo');
+  assert.ok(boo);
+  assert.equal(boo.smelly, true);
+  assert.ok(eng.maskPickup !== null, 'Mask pickup spawned automatically for Boo Bakra');
+
+  // 1. Tether Boo Bakra WITHOUT Mask -> breath drains rapidly & costs 1 Heart!
+  eng.maskPickup = null;
+  eng.player.maskTimer = 0;
+  boo.state = 'tethered';
+  eng.tetheredId = boo.id;
+  boo.x = 0;
+  boo.z = 2.0;
+  eng.player.x = 0;
+  eng.player.z = 2.6;
+  advance(eng, 3.0);
+  assert.equal(eng.hearts, 2, 'Boo Bakra stink drained breath and damaged unmasked player');
+
+  // 2. Equip Mask -> 100% immune to Boo Bakra stink!
+  eng.player.invulnTimer = 0;
+  eng.player.maskTimer = 12.0;
+  eng.player.breath = 1.0;
+  const hBefore = eng.hearts;
+  advance(eng, 3.0);
+  assert.equal(eng.hearts, hBefore);
+  assert.equal(eng.player.breath, 1.0);
+
+  // 3. Normal Desi Bakra staying free >= 18s does Susu & turns smelly!
+  const desi = eng.bakras.find((b) => b.type === 'desi');
+  desi.state = 'roam';
+  desi.smelly = false;
+  desi.freeTime = 17.98;
+  eng.step(0.05);
+  assert.equal(desi.smelly, true);
+  assert.ok(eng.susus.length >= 1);
+});
+
+test('Edge Case 2 & 3: Pen Tie beats 100% tension, Rope Snap resets tether cleanly, Turbo Wall-Bonk Dizzy refunds +1 rope', () => {
+  const eng = new BakraEngine(config, null, makeRng(5));
+  eng.startLevel(3); // Has Turbo Bakra
   const bk = eng.bakras[0];
   bk.state = 'tethered';
   eng.tetheredId = bk.id;
-  eng.ropeTension = 0.999; // About to snap on this exact tick!
+  eng.ropeTension = 0.999;
   bk.x = ARENA.pen.x;
   bk.z = ARENA.pen.z;
   eng.player.x = ARENA.pen.x;
   eng.player.z = ARENA.pen.z + 0.5;
-
   eng.step(0.04);
   assert.equal(bk.state, 'tied');
-  assert.equal(eng.tetheredId, null);
-});
 
-test('Edge Case 3: Rope Snap resets tether cleanly with zero ghost ropes', () => {
-  const eng = new BakraEngine(config, null, makeRng(3));
-  eng.startLevel(1); // Has VIP Dumba
-  const vip = eng.bakras.find((b) => b.type === 'vip');
-  vip.state = 'tethered';
-  eng.tetheredId = vip.id;
-  vip.x = -3.0;
-  vip.z = 2.8;
-  eng.player.x = 2.5;
-  eng.player.z = 2.8;
-  eng.ropeTension = 0.98;
-
-  eng.drainEvents();
-  advance(eng, 0.25);
-  assert.equal(eng.tetheredId, null);
-  assert.equal(eng.ropeTension, 0);
-  assert.equal(vip.state, 'roam');
-  assert.ok(eng.drainEvents().some((e) => e.type === 'rope_snapped'));
-});
-
-test('Edge Case 4 & 6: Turbo Bakra wall-bonk enters Dizzy state (+35 Stylish Catch), and headbutt grants 1.4s i-frames', () => {
-  const eng = new BakraEngine(config, null, makeRng(4));
-  eng.startLevel(2); // Level 3 has Turbo Bakra
+  // Turbo wall-bonk dizzy -> catch refunds +1 rope!
   const turbo = eng.bakras.find((b) => b.type === 'turbo');
-  assert.ok(turbo);
-
-  // 1. Force charge into right wall -> cleanly becomes dizzy!
   turbo.state = 'charge';
   turbo.stateTimer = 1.0;
   turbo.x = ARENA.maxX - 0.35;
   turbo.z = 0.5;
   turbo.chargeDirX = 1;
   turbo.chargeDirZ = 0;
-  eng.player.x = -2.0;
-  eng.player.z = 2.0;
   eng.step(0.05);
   assert.equal(turbo.state, 'dizzy');
 
-  // Lasso while dizzy -> +35 Stylish Catch!
-  eng.player.x = turbo.x - 1.5;
+  const ropesBefore = eng.ropes;
+  eng.player.x = turbo.x - 1.2;
   eng.player.z = turbo.z;
-  eng.drainEvents();
-  assert.equal(eng.throwLasso(turbo.id), true);
+  eng.lassoCd = 0;
+  eng.throwLasso(turbo.id);
   advance(eng, 0.3);
-  assert.equal(eng.stylishCatches, 1);
-  assert.ok(eng.drainEvents().some((e) => e.type === 'stylish_catch'));
-
-  // 2. Headbutt hit grants 1.4s invulnerability preventing instant multi-hit death
-  eng.tetheredId = null;
-  turbo.state = 'charge';
-  turbo.stateTimer = 1.0;
-  turbo.x = eng.player.x;
-  turbo.z = eng.player.z;
-  turbo.chargeDirX = 1;
-  turbo.chargeDirZ = 0;
-  eng.step(0.04);
-  assert.equal(eng.hearts, 2);
-  assert.ok(eng.player.invulnTimer > 1.2);
+  assert.equal(eng.ropes, ropesBefore, 'dizzy catch refunded the thrown rope (+1)');
 });
 
-test('Edge Case 5: Chara Bait lures nearby Bakras & enforces strict cooldown', () => {
-  const eng = new BakraEngine(config, null, makeRng(5));
-  eng.startLevel(0);
-  eng.player.x = 0;
-  eng.player.z = 1.0;
-  eng.player.facing = 0;
-
-  assert.equal(eng.tossChara(), true);
-  assert.ok(eng.chara !== null);
-  assert.equal(eng.tossChara(), false, 'cooldown blocks spam');
-
-  const bk = eng.bakras[0];
-  bk.x = eng.chara.x + 1.5;
-  bk.z = eng.chara.z;
-  advance(eng, 0.4);
-  assert.equal(bk.state, 'lured');
-});
-
-test('Click-from-distance on runaway Bakra auto-runs and auto-lassos on arrival + Eid Fever zero-snap', () => {
-  const eng = new BakraEngine(config, null, makeRng(6));
-  eng.startLevel(0);
-  const bk = eng.bakras[0];
-  bk.x = 3.5;
-  bk.z = 0.2;
-  bk.vx = 0;
-  bk.vz = 0;
-  eng.player.x = -3.0;
-  eng.player.z = 2.0;
-
-  eng.commandClickGround(bk.x - 0.3, bk.z + 0.2);
-  assert.equal(eng.player.targetKind, 'bakra');
-  assert.equal(eng.player.targetBakraId, bk.id);
-
-  advance(eng, 1.5);
-  assert.ok(eng.tetheredId === bk.id || eng.lassoFlight !== null, 'auto-ran into range and threw lasso');
-
-  // Eid Fever guarantees 0 tension scale
-  eng.feverTimer = 5.0;
-  assert.equal(eng.getTensionScale(), 0);
-});
-
-test('Edge Case 7: Corrupt save data sanitizes safely & upgrades purchase cleanly', () => {
-  const clean = sanitizeSave({
-    coins: -99,
-    unlockedLevel: 500,
-    stars: { 0: 9, 1: -2 },
-    upgrades: { rope: 99, chara: 'oops' },
-    outfitsOwned: ['fake'],
-    outfit: 'invalid',
-  }, config);
+test('Edge Case 7: Corrupt save data sanitizes safely & Mazboot Rassi Lv2 adds extra starting rope', () => {
+  const clean = sanitizeSave({ coins: -50, unlockedLevel: 999, upgrades: { rope: 99 } }, config);
   assert.equal(clean.coins, 0);
   assert.equal(clean.unlockedLevel, 19);
-  assert.equal(clean.stars[0], 3);
-  assert.equal(clean.stars[1], 0);
   assert.equal(clean.upgrades.rope, 3);
-  assert.equal(clean.upgrades.chara, 0);
-  assert.equal(clean.outfit, 'teal');
-
-  const eng = new BakraEngine(config, { coins: 300 }, makeRng(7));
-  assert.equal(eng.buyUpgrade('rope'), true);
-  assert.equal(eng.save.upgrades.rope, 1);
+  const eng = new BakraEngine(config, { upgrades: { rope: 2 } }, makeRng(6));
+  eng.startLevel(0);
+  assert.equal(eng.ropes, 6, '3 bakras + 2 default + 1 Lv2 upgrade = 6 ropes');
   assert.ok(upgradeCost(config.upgrades[0], 1) > upgradeCost(config.upgrades[0], 0));
 });

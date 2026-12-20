@@ -218,9 +218,20 @@ function buildHeroRig(opts) {
   }
   hb.sph('#9e2a3b', 0, -0.11, 0.245, 0.046, 0.45, 0.5);
   head.add(hb.mesh(TOON_VC));
+
+  // Wearable 3D Blue Protective Face Mask (shown when player grabs Mask Pickup!)
+  const faceMask = new THREE.Mesh(
+    new THREE.BoxGeometry(0.32, 0.16, 0.14),
+    new THREE.MeshToonMaterial({ color: '#38bdf8', gradientMap: TOON_GRAD })
+  );
+  faceMask.position.set(0, -0.08, 0.23);
+  addOutline(faceMask, 0.018);
+  faceMask.visible = false;
+  head.add(faceMask);
+
   body.add(head);
 
-  return { root, body, legL, legR, armL, armR, head };
+  return { root, body, legL, legR, armL, armR, head, faceMask };
 }
 
 /** Builds a hilarious, expressive chunky 3D toon Pakistani Bakra / Dumba rig! */
@@ -234,6 +245,7 @@ function buildBakraRig(type, def) {
   const hornCol = type === 'turbo' ? '#f5d08a' : '#8c6844';
   const isVip = type === 'vip';
   const isSabzi = type === 'sabzi';
+  const isBoo = type === 'boo';
 
   const b = new Bake();
   // Chunky torso (+ extra wool clouds for fluffy VIP Dumba!)
@@ -267,9 +279,13 @@ function buildBakraRig(type, def) {
   // Wide expressive cartoon eyes
   for (const s of [-1, 1]) {
     b.sph('#ffffff', s * 0.12, 0.85, 0.53, 0.068);
-    b.sph(type === 'turbo' ? '#e8352e' : '#24121f', s * 0.12, 0.85, 0.58, 0.036);
+    b.sph(type === 'turbo' ? '#e8352e' : isBoo ? '#84cc16' : '#24121f', s * 0.12, 0.85, 0.58, 0.036);
     // Curved Horns!
     b.add('cone', hornCol, s * 0.11, 1.04, 0.34, 0.09, 0.32, 0.09, -0.55, 0, s * -0.28);
+  }
+  if (isBoo) {
+    // Goofy sticking-out pink tongue on BOO BAKRA!
+    b.box('#ff5c9e', 0.04, 0.61, 0.72, 0.08, 0.14, 0.05, 0, 0.35, -0.2);
   }
   body.add(b.mesh(TOON_VC));
 
@@ -319,18 +335,86 @@ function buildBakraRig(type, def) {
   dizzyGroup.visible = false;
   body.add(dizzyGroup);
 
-  // Status ring underneath (Gold for VIP, Red for Turbo, Green check glow when tied)
-  const ringCol = isVip ? '#ffd43b' : type === 'turbo' ? '#ff3b30' : '#fff6e4';
+  // Toxic green floating stink cloud puffs (shown on Smelly Susu Bakras & BOO BAKRA!)
+  const stinkGroup = new THREE.Group();
+  stinkGroup.position.set(0, 0.95, 0);
+  const stinkMat = new THREE.MeshBasicMaterial({ color: '#84cc16', transparent: true, opacity: 0.72 });
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.13 + (i % 2) * 0.04, 10, 8), stinkMat);
+    puff.position.set(Math.cos(a) * 0.38, (i % 2) * 0.22, Math.sin(a) * 0.38);
+    stinkGroup.add(puff);
+  }
+  stinkGroup.visible = isBoo;
+  body.add(stinkGroup);
+
+  // Status ring underneath (Gold for VIP, Red for Turbo, Neon-Green for BOO BAKRA!)
+  const ringCol = isBoo ? '#84cc16' : isVip ? '#ffd43b' : type === 'turbo' ? '#ff3b30' : '#fff6e4';
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.42, 0.55, 24),
-    new THREE.MeshBasicMaterial({ color: ringCol, transparent: true, opacity: isVip || type === 'turbo' ? 0.85 : 0.45, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: ringCol, transparent: true, opacity: isBoo || isVip || type === 'turbo' ? 0.88 : 0.45, side: THREE.DoubleSide })
   );
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.03;
   root.add(ring);
 
   root.scale.setScalar(def.scale || 1);
-  return { root, body, legs, tail, dupatta, dizzyGroup, ring };
+  return { root, body, legs, tail, dupatta, dizzyGroup, stinkGroup, ring };
+}
+
+function buildPooMesh() {
+  const g = new THREE.Group();
+  const b = new Bake();
+  b.sph('#6b3e1d', 0, 0.09, 0, 0.24, 0.65, 1);
+  b.sph('#7d4923', 0, 0.21, 0, 0.17, 0.72, 1);
+  b.add('cone', '#6b3e1d', 0, 0.34, 0, 0.16, 0.18, 0.16);
+  g.add(b.mesh(TOON_VC));
+  // Orbiting tiny cartoon flies!
+  const flies = new THREE.Group();
+  flies.position.y = 0.46;
+  const fm = new THREE.MeshBasicMaterial({ color: '#1f1224' });
+  for (let i = 0; i < 2; i++) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.038, 6, 6), fm);
+    f.position.set(i === 0 ? 0.22 : -0.22, i * 0.08, 0);
+    flies.add(f);
+  }
+  g.add(flies);
+  g.userData.flies = flies;
+  return g;
+}
+
+function buildMaskPickupMesh() {
+  const g = new THREE.Group();
+  const b = new Bake();
+  b.box('#38bdf8', 0, 0.45, 0, 0.56, 0.34, 0.12);
+  b.box('#e0f2fe', 0, 0.45, 0.065, 0.44, 0.22, 0.04);
+  b.add('tor', '#ffffff', -0.32, 0.45, 0, 0.18, 0.22, 0.18);
+  b.add('tor', '#ffffff', 0.32, 0.45, 0, 0.18, 0.22, 0.18);
+  g.add(b.mesh(TOON_VC));
+  const halo = new THREE.Mesh(
+    new THREE.RingGeometry(0.48, 0.64, 24),
+    new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+  );
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.y = 0.04;
+  g.add(halo);
+  return g;
+}
+
+function buildRopePickupMesh() {
+  const g = new THREE.Group();
+  const b = new Bake();
+  b.add('tor', '#f5b942', 0, 0.36, 0, 0.58, 0.58, 0.32, Math.PI / 2);
+  b.add('tor', '#ffd43b', 0, 0.46, 0, 0.44, 0.44, 0.28, Math.PI / 2);
+  g.add(b.mesh(TOON_VC));
+  const halo = new THREE.Mesh(
+    new THREE.RingGeometry(0.48, 0.64, 24),
+    new THREE.MeshBasicMaterial({ color: '#ffd43b', transparent: true, opacity: 0.88, side: THREE.DoubleSide })
+  );
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.y = 0.04;
+  g.add(halo);
+  return g;
 }
 
 function buildCharaMesh() {
@@ -470,6 +554,34 @@ export class BakraWorld {
     this.charaRing.position.y = 0.03;
     this.charaRing.visible = false;
     this.scene.add(this.charaRing);
+
+    // Mask Pickup, Rope Bundle Pickup, Poo Pile Pool (max 5), & Susu Puddle Pool (max 5)
+    this.maskPickupMesh = buildMaskPickupMesh();
+    this.maskPickupMesh.visible = false;
+    this.scene.add(this.maskPickupMesh);
+
+    this.ropePickupMesh = buildRopePickupMesh();
+    this.ropePickupMesh.visible = false;
+    this.scene.add(this.ropePickupMesh);
+
+    this.pooPool = Array.from({ length: 6 }, () => {
+      const m = buildPooMesh();
+      m.visible = false;
+      this.scene.add(m);
+      return m;
+    });
+
+    this.susuPool = Array.from({ length: 6 }, () => {
+      const m = new THREE.Mesh(
+        new THREE.CircleGeometry(0.7, 20),
+        new THREE.MeshToonMaterial({ color: '#facc15', transparent: true, opacity: 0.78, gradientMap: TOON_GRAD })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = 0.026;
+      m.visible = false;
+      this.scene.add(m);
+      return m;
+    });
 
     // Instanced Dust / Tomato / Confetti Particles
     this.maxParticles = 120;
@@ -704,12 +816,22 @@ export class BakraWorld {
       rig.dizzyGroup.visible = bk.state === 'dizzy';
       if (bk.state === 'dizzy') rig.dizzyGroup.rotation.y += dt * 7;
 
+      const isStinky = bk.state !== 'tied' && (bk.smelly || bk.type === 'boo');
+      rig.stinkGroup.visible = isStinky;
+      if (isStinky) {
+        rig.stinkGroup.rotation.y += dt * 2.4;
+        rig.stinkGroup.position.y = 0.95 + Math.sin(this.time * 6 + bk.penSlot) * 0.12;
+      }
+
       if (bk.state === 'tied') {
         rig.ring.material.color.set('#22c55e');
         rig.ring.material.opacity = 0.65;
       } else if (bk.state === 'tethered') {
         rig.ring.material.color.set('#ffd43b');
         rig.ring.material.opacity = 0.95;
+      } else if (bk.smelly || bk.type === 'boo') {
+        rig.ring.material.color.set('#84cc16');
+        rig.ring.material.opacity = 0.9;
       }
     }
 
@@ -766,6 +888,7 @@ export class BakraWorld {
       pr.armR.rotation.x = engine.tetheredId ? -1.2 : swing * 0.85;
     }
     pr.root.visible = p.invulnTimer <= 0 || Math.floor(this.time * 16) % 2 === 0;
+    if (pr.faceMask) pr.faceMask.visible = p.maskTimer > 0;
 
     // Player ring + Click-target ring
     this.playerRing.position.set(p.x, 0.035, p.z);
@@ -853,6 +976,43 @@ export class BakraWorld {
       this.charaMesh.visible = false;
       this.charaRing.visible = false;
     }
+
+    // Mask Pickup & Rope Bundle Pickup
+    if (engine.maskPickup) {
+      this.maskPickupMesh.visible = true;
+      this.maskPickupMesh.position.set(engine.maskPickup.x, Math.sin(this.time * 5) * 0.08, engine.maskPickup.z);
+      this.maskPickupMesh.rotation.y += dt * 2.2;
+    } else {
+      this.maskPickupMesh.visible = false;
+    }
+    if (engine.ropePickup) {
+      this.ropePickupMesh.visible = true;
+      this.ropePickupMesh.position.set(engine.ropePickup.x, Math.sin(this.time * 5 + 1) * 0.08, engine.ropePickup.z);
+      this.ropePickupMesh.rotation.y += dt * 2.0;
+    } else {
+      this.ropePickupMesh.visible = false;
+    }
+
+    // Poo Piles & Susu Puddles
+    this.pooPool.forEach((m, i) => {
+      const po = engine.poos[i];
+      if (po) {
+        m.visible = true;
+        m.position.set(po.x, 0, po.z);
+        if (m.userData.flies) m.userData.flies.rotation.y += dt * 7;
+      } else {
+        m.visible = false;
+      }
+    });
+    this.susuPool.forEach((m, i) => {
+      const su = engine.susus[i];
+      if (su) {
+        m.visible = true;
+        m.position.set(su.x, 0.026, su.z);
+      } else {
+        m.visible = false;
+      }
+    });
 
     // Particles
     const zMat = new THREE.Matrix4().makeScale(0, 0, 0);

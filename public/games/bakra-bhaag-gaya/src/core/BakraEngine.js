@@ -1,4 +1,4 @@
-// Pure decoupled core engine for Bakra Bhaag Gaya!
+// Pure decoupled core engine for Bakra Bhaag Gaya! (v2: Limited Ropes, Naughty Juke, Pack Attack, Poo, Susu+Mask, BOO BAKRA)
 // Zero DOM, zero Three.js imports — 100% unit-testable in Node.
 
 export const ARENA = {
@@ -91,7 +91,7 @@ export class BakraEngine {
     this.failReason = null;
     this.score = 0;
     this.levelCoins = 0;
-    this.timeLeft = 68;
+    this.timeLeft = 72;
     this.elapsed = 0;
     this.hearts = 3;
     this.maxHearts = 3;
@@ -99,9 +99,17 @@ export class BakraEngine {
     this.propertyWrecks = 0;
     this.stylishCatches = 0;
 
-    // Eid Fever (3x streak ties -> 6s zero-snap golden super pull!)
+    // Eid Fever & Clean Rope Streak
     this.feverStreak = 0;
     this.feverTimer = 0;
+    this.cleanCatchStreak = 0;
+
+    // Limited Ropes (bakras.length + 2 + upgrade bonus)
+    this.ropes = 5;
+    this.maxStartingRopes = 5;
+    this.ropePickup = null; // { x, z, timer }
+    this.ropeDropTimer = 13;
+    this.ropeDropsUsed = 0;
 
     // Player Hero
     this.player = {
@@ -119,19 +127,26 @@ export class BakraEngine {
       invulnTimer: 0,
       stunTimer: 0,
       yankCd: 0,
+      maskTimer: 0, // >0 wearing 3D mask (immune to Smelly & Boo Bakra stink!)
+      breath: 1.0, // 1.0 -> 0.0 drains fast when holding Smelly / Boo Bakra without mask!
       animPhase: 0,
       celebrateTimer: 0,
     };
 
     // Lasso & Rope Physics
     this.tetheredId = null;
-    this.ropeTension = 0; // 0..1 (snaps at 1 unless Eid Fever!)
-    this.lassoFlight = null; // { sx, sz, tx, tz, x, z, targetId, t, dur }
+    this.ropeTension = 0;
+    this.lassoFlight = null;
     this.lassoCd = 0;
 
-    // Chara Grass Bait
-    this.chara = null; // { x, z, timer, radius }
+    // Chara Grass Bait, Mask Pickup, Poo Piles, Susu Puddles
+    this.chara = null;
     this.charaCd = 0;
+    this.maskPickup = null; // { x, z, timer }
+    this.poos = []; // { id, x, z, timer }
+    this.susus = []; // { id, x, z, timer }
+    this._hazardSeq = 1;
+    this.backupCd = 2.8;
 
     // Entities
     this.bakras = [];
@@ -156,7 +171,7 @@ export class BakraEngine {
     return out;
   }
 
-  // Upgrade stats
+  // Upgrade getters
   getMoveSpeed() {
     const lv = this.save.upgrades.chappal || 0;
     const base = 4.4 + lv * 0.4;
@@ -169,8 +184,14 @@ export class BakraEngine {
     return this.feverTimer > 0 ? base + 1.1 : base;
   }
 
+  getStartingRopes(bakraCount) {
+    const lv = this.save.upgrades.rope || 0;
+    const extra = lv >= 3 ? 2 : lv >= 2 ? 1 : 0;
+    return bakraCount + 2 + extra;
+  }
+
   getTensionScale() {
-    if (this.feverTimer > 0) return 0; // Zero snap in Eid Fever!
+    if (this.feverTimer > 0) return 0;
     const lv = this.save.upgrades.rope || 0;
     return Math.max(0.55, 1.0 - lv * 0.14);
   }
@@ -239,6 +260,7 @@ export class BakraEngine {
     this.stylishCatches = 0;
     this.feverStreak = 0;
     this.feverTimer = 0;
+    this.cleanCatchStreak = 0;
 
     this.player.x = 0;
     this.player.z = 2.4;
@@ -254,6 +276,8 @@ export class BakraEngine {
     this.player.invulnTimer = 0;
     this.player.stunTimer = 0;
     this.player.yankCd = 0;
+    this.player.maskTimer = 0;
+    this.player.breath = 1.0;
     this.player.celebrateTimer = 0;
 
     this.tetheredId = null;
@@ -262,11 +286,26 @@ export class BakraEngine {
     this.lassoCd = 0;
     this.chara = null;
     this.charaCd = 0;
+    this.maskPickup = null;
+    this.ropePickup = null;
+    this.ropeDropTimer = 13.5;
+    this.ropeDropsUsed = 0;
+    this.poos = [];
+    this.susus = [];
+    this.backupCd = 2.6;
     this.tiedCount = 0;
 
     this._spawnBakras();
     this._spawnHelpers();
-    this.emit('level_start', { levelIndex: idx, name: this.level.name, totalBakras: this.bakras.length });
+    this.ropes = this.getStartingRopes(this.bakras.length);
+    this.maxStartingRopes = this.ropes;
+
+    // If level starts with a BOO BAKRA, spawn a Mask pickup cleanly so players can grab it!
+    if (this.bakras.some((b) => b.type === 'boo')) {
+      this._spawnMaskPickup();
+    }
+
+    this.emit('level_start', { levelIndex: idx, name: this.level.name, totalBakras: this.bakras.length, ropes: this.ropes });
   }
 
   _spawnBakras() {
@@ -281,6 +320,7 @@ export class BakraEngine {
     this.bakras = (this.level.bakras || ['desi', 'desi']).map((typeKey, i) => {
       const def = this.config.bakraTypes[typeKey] || this.config.bakraTypes.desi;
       const sp = spots[i % spots.length];
+      const isBoo = typeKey === 'boo';
       return {
         id: `bakra_${i}`,
         type: typeKey,
@@ -296,6 +336,10 @@ export class BakraEngine {
         chargeDirZ: 1,
         raidCd: 4.5 + i * 1.5,
         chargeCd: 3.5 + i * 1.2,
+        pooCd: 5.5 + i * 2.2 + this.rng() * 3.0,
+        freeTime: 0,
+        smelly: isBoo,
+        pootCd: isBoo ? 2.4 : 99,
         animPhase: i * 1.7,
         penSlot: i,
         speech: '',
@@ -320,6 +364,23 @@ export class BakraEngine {
     }));
   }
 
+  _spawnMaskPickup() {
+    if (this.maskPickup) return;
+    const x = this.rng() < 0.5 ? -2.05 : 2.05;
+    const z = -1.05;
+    this.maskPickup = { x, z, timer: 18 };
+    this.emit('mask_spawned', { x, z });
+  }
+
+  _spawnRopePickup() {
+    if (this.ropePickup || this.ropeDropsUsed >= 3) return;
+    this.ropeDropsUsed += 1;
+    const x = clamp((this.rng() - 0.5) * 5.6, -2.8, 2.8);
+    const z = clamp(0.2 + (this.rng() - 0.5) * 2.6, -0.8, 2.4);
+    this.ropePickup = { x, z, timer: 13 };
+    this.emit('rope_pickup_spawned', { x, z });
+  }
+
   setMoveInput(dx, dz) {
     const len = Math.hypot(dx, dz);
     if (len > 0.06) {
@@ -336,17 +397,27 @@ export class BakraEngine {
     }
   }
 
-  /** Click/tap anywhere on the gali:
-   *  - Click near a runaway Bakra -> immediately throws Rassi if in range, or auto-runs & auto-lassos on arrival!
-   *  - While tethered & clicking near Khunta Pen -> auto-pulls Bakra straight into the Pen!
-   *  - Otherwise auto-runs smoothly to clicked gali spot!
-   */
   commandClickGround(wx, wz) {
     if (this.phase !== 'playing') return;
     const cx = clamp(wx, ARENA.minX, ARENA.maxX);
     const cz = clamp(wz, ARENA.minZ, ARENA.maxZ);
 
-    // If already tethered and clicking near Khunta Pen, auto-pull straight to Pen!
+    // Click near Mask or Rope Pickup -> auto-run straight to grab it!
+    if (this.maskPickup && dist2D(cx, cz, this.maskPickup.x, this.maskPickup.z) <= 1.15) {
+      this.player.targetBakraId = null;
+      this.player.targetX = this.maskPickup.x;
+      this.player.targetZ = this.maskPickup.z;
+      this.player.targetKind = 'pickup';
+      return;
+    }
+    if (this.ropePickup && dist2D(cx, cz, this.ropePickup.x, this.ropePickup.z) <= 1.15) {
+      this.player.targetBakraId = null;
+      this.player.targetX = this.ropePickup.x;
+      this.player.targetZ = this.ropePickup.z;
+      this.player.targetKind = 'pickup';
+      return;
+    }
+
     if (this.tetheredId && isInsidePen(cx, cz, 1.15)) {
       this.player.targetBakraId = null;
       this.player.targetX = ARENA.pen.x;
@@ -355,7 +426,6 @@ export class BakraEngine {
       return;
     }
 
-    // If not tethered, check if clicking near any free Bakra (1.45u snap radius)
     if (!this.tetheredId) {
       let best = null;
       let bestD = 1.45;
@@ -366,7 +436,7 @@ export class BakraEngine {
       }
       if (best) {
         const distToPlayer = dist2D(this.player.x, this.player.z, best.x, best.z);
-        if (distToPlayer <= this.getLassoRange() && !this.lassoFlight && this.lassoCd <= 0) {
+        if (distToPlayer <= this.getLassoRange() && !this.lassoFlight && this.lassoCd <= 0 && this.ropes > 0) {
           this.throwLasso(best.id);
           return;
         }
@@ -384,19 +454,15 @@ export class BakraEngine {
     this.player.targetKind = 'ground';
   }
 
-  /** Primary Action Button (RASSI! / YANK! / Space):
-   *  - If already tethered -> POWER YANK! Reels stubborn Bakra toward the Khunta Pen!
-   *  - If free -> Hurls glowing spinning Rassi Lasso at nearest/specified Bakra in range!
-   */
   throwLasso(preferredBakraId = null) {
     if (this.phase !== 'playing' || this.player.stunTimer > 0) return false;
-
-    // If already tethered, pressing RASSI! performs a tactile Power Yank toward player/pen!
-    if (this.tetheredId) {
-      return this.yankRope();
-    }
-
+    if (this.tetheredId) return this.yankRope();
     if (this.lassoFlight || this.lassoCd > 0) return false;
+
+    if (this.ropes <= 0) {
+      this.emit('no_rope', { line: 'RASSI KHATAM! BUNDLE UTHAO!' });
+      return false;
+    }
 
     const range = this.getLassoRange();
     let target = null;
@@ -415,10 +481,14 @@ export class BakraEngine {
       }
     }
 
+    // Consume 1 Rope on every throw!
+    this.ropes = Math.max(0, this.ropes - 1);
     this.lassoCd = 0.35;
+
     if (target) {
       const dx = target.x - this.player.x;
       const dz = target.z - this.player.z;
+      const throwDist = Math.hypot(dx, dz);
       this.player.facing = Math.atan2(dx, dz);
       this.lassoFlight = {
         sx: this.player.x,
@@ -428,12 +498,13 @@ export class BakraEngine {
         x: this.player.x,
         z: this.player.z,
         targetId: target.id,
+        throwDist,
         t: 0,
         dur: 0.22,
       };
-      this.emit('lasso_thrown', { targetId: target.id });
+      this.emit('lasso_thrown', { targetId: target.id, ropesLeft: this.ropes });
     } else {
-      // Throw straight ahead as visual feedback (miss)
+      this.cleanCatchStreak = 0;
       const tx = clamp(this.player.x + Math.sin(this.player.facing) * 2.4, ARENA.minX, ARENA.maxX);
       const tz = clamp(this.player.z + Math.cos(this.player.facing) * 2.4, ARENA.minZ, ARENA.maxZ);
       this.lassoFlight = {
@@ -444,10 +515,11 @@ export class BakraEngine {
         x: this.player.x,
         z: this.player.z,
         targetId: null,
+        throwDist: 2.4,
         t: 0,
         dur: 0.22,
       };
-      this.emit('lasso_thrown', { targetId: null });
+      this.emit('lasso_thrown', { targetId: null, ropesLeft: this.ropes });
     }
     return true;
   }
@@ -458,9 +530,8 @@ export class BakraEngine {
     if (!bk || bk.state !== 'tethered') return false;
 
     const lv = this.save.upgrades.rope || 0;
-    this.player.yankCd = 0.42;
-    const pullAmt = 0.78 + lv * 0.16;
-    // Pull Bakra cleanly toward player (and slightly toward pen!)
+    this.player.yankCd = 0.4;
+    const pullAmt = 0.8 + lv * 0.16;
     const tx = this.player.x * 0.65 + ARENA.pen.x * 0.35;
     const tz = this.player.z * 0.65 + ARENA.pen.z * 0.35;
     const dx = tx - bk.x;
@@ -471,14 +542,12 @@ export class BakraEngine {
     this.ropeTension = Math.max(0, this.ropeTension - 0.14);
     this.emit('rope_yank', { bakraId: bk.id, x: bk.x, z: bk.z });
 
-    // Immediate pen check on yank (Tie-Race Priority!)
     if (isInsidePen(bk.x, bk.z, 0.25)) {
       this._tieBakra(bk);
     }
     return true;
   }
 
-  /** Secondary Action Button (CHARA / E): Toss fresh grass bait to lure runaway Bakras! */
   tossChara() {
     if (this.phase !== 'playing' || this.charaCd > 0) return false;
     this.charaCd = this.getCharaCooldown();
@@ -504,23 +573,23 @@ export class BakraEngine {
     bk.hasDupatta = false;
     this.tetheredId = bk.id;
     this.ropeTension = 0.08;
-    bk.speech = this.pickLine('bleat');
-    bk.speechTimer = 1.4;
+    bk.speech = bk.type === 'boo' ? this.pickLine('boo') : this.pickLine('bleat');
+    bk.speechTimer = 1.5;
     this.player.targetBakraId = null;
 
     if (wasDizzy) {
       this.stylishCatches += 1;
-      this._awardCoins(35, 'Dizzy Turbo Catch!');
-      this.emit('stylish_catch', { bakraId: bk.id, x: bk.x, z: bk.z, line: 'SHABAASH!! +35' });
+      this.ropes += 1; // Dizzy catch refunds +1 rope!
+      this._awardCoins(35, 'Dizzy Catch +1 Rassi!');
+      this.emit('stylish_catch', { bakraId: bk.id, x: bk.x, z: bk.z, line: 'SHABAASH! +1 RASSI!' });
     }
-    this.emit('bakra_lassoed', { bakraId: bk.id, type: bk.type, x: bk.x, z: bk.z, line: bk.speech });
+    this.emit('bakra_lassoed', { bakraId: bk.id, type: bk.type, smelly: bk.smelly, x: bk.x, z: bk.z, line: bk.speech });
   }
 
   _tieBakra(bk) {
     if (bk.state === 'tied') return;
     bk.state = 'tied';
     bk.hasDupatta = false;
-    // Arrange tied Bakras neatly inside the Khunta Pen
     const cols = 3;
     const col = this.tiedCount % cols;
     const row = Math.floor(this.tiedCount / cols);
@@ -536,6 +605,8 @@ export class BakraEngine {
     }
     this.tiedCount += 1;
     this.feverStreak += 1;
+    this.cleanCatchStreak += 1;
+
     const bonus = bk.def.reward || 40;
     this._awardCoins(bonus, `${bk.def.label} Tied!`);
     this.emit('bakra_tied', {
@@ -547,6 +618,13 @@ export class BakraEngine {
       x: bk.x,
       z: bk.z,
     });
+
+    // 2x Clean Catch Streak -> Win +1 Bonus Rassi!
+    if (this.cleanCatchStreak >= 2 && this.tiedCount < this.bakras.length) {
+      this.cleanCatchStreak = 0;
+      this.ropes += 1;
+      this.emit('rope_bonus', { ropes: this.ropes, x: bk.x, z: bk.z, line: this.pickLine('ropeBonus') });
+    }
 
     if (this.feverStreak >= 3 && this.feverTimer <= 0) {
       this.feverStreak = 0;
@@ -563,6 +641,7 @@ export class BakraEngine {
     this.tetheredId = null;
     this.ropeTension = 0;
     this.feverStreak = 0;
+    this.cleanCatchStreak = 0;
     if (bk && bk.state === 'tethered') {
       bk.state = 'roam';
       bk.stateTimer = 1.6;
@@ -577,30 +656,30 @@ export class BakraEngine {
     }
   }
 
-  _hitPlayer(bk) {
+  _damagePlayer(reason, lineKey, knockFrom = null) {
     const p = this.player;
     if (p.invulnTimer > 0) return;
     this.hearts = Math.max(0, this.hearts - 1);
     p.invulnTimer = 1.45;
-    p.stunTimer = 0.42;
+    p.stunTimer = reason === 'stink' ? 0.15 : 0.36;
     this.feverStreak = 0;
 
-    // Knockback clamped cleanly inside arena bounds
-    const dx = p.x - bk.x;
-    const dz = p.z - bk.z;
-    const d = Math.hypot(dx, dz) || 1;
-    p.x = clamp(p.x + (dx / d) * 1.15, ARENA.minX + 0.3, ARENA.maxX - 0.3);
-    p.z = clamp(p.z + (dz / d) * 1.15, ARENA.minZ + 0.3, ARENA.maxZ - 0.3);
-
-    // If holding another Bakra, drop rope cleanly (no ghost rope)
-    if (this.tetheredId) {
-      const held = this.bakras.find((b) => b.id === this.tetheredId);
-      this._snapRope(held);
+    if (knockFrom) {
+      const dx = p.x - knockFrom.x;
+      const dz = p.z - knockFrom.z;
+      const d = Math.hypot(dx, dz) || 1;
+      p.x = clamp(p.x + (dx / d) * 1.1, ARENA.minX + 0.3, ARENA.maxX - 0.3);
+      p.z = clamp(p.z + (dz / d) * 1.1, ARENA.minZ + 0.3, ARENA.maxZ - 0.3);
+      // Only a physical headbutt snaps a currently held rope; smell/poo lets you keep fighting or recover cleanly
+      if (reason === 'headbutt' && this.tetheredId) {
+        const held = this.bakras.find((b) => b.id === this.tetheredId);
+        this._snapRope(held);
+      }
     }
 
-    this.emit('player_hit', { hearts: this.hearts, x: p.x, z: p.z, line: this.pickLine('hit') });
+    this.emit('player_hit', { reason, hearts: this.hearts, x: p.x, z: p.z, line: this.pickLine(lineKey) });
     if (this.hearts <= 0) {
-      this._triggerGameOver('headbutted');
+      this._triggerGameOver(reason === 'poo' ? 'stepped_poo' : reason === 'stink' ? 'stink_knockout' : 'headbutted');
     }
   }
 
@@ -666,15 +745,89 @@ export class BakraEngine {
     if (this.feverTimer > 0) this.feverTimer = Math.max(0, this.feverTimer - dt);
     if (this.lassoCd > 0) this.lassoCd = Math.max(0, this.lassoCd - dt);
     if (this.charaCd > 0) this.charaCd = Math.max(0, this.charaCd - dt);
+    if (this.backupCd > 0) this.backupCd = Math.max(0, this.backupCd - dt);
     if (this.chara) {
       this.chara.timer -= dt;
       if (this.chara.timer <= 0) this.chara = null;
     }
 
+    this._stepPickupsAndHazards(dt);
     this._stepPlayer(dt);
     this._stepLassoFlight(dt);
     this._stepHelpers(dt);
     this._stepBakras(dt);
+
+    // Check Out of Ropes fail condition cleanly (only when 0 ropes, no tether, no flight, no bundle on ground, and all 3 emergency drops used)
+    const remaining = this.bakras.length - this.tiedCount;
+    if (this.phase === 'playing' && remaining > 0 && this.ropes === 0 && !this.tetheredId && !this.lassoFlight) {
+      if (!this.ropePickup) {
+        if (this.ropeDropsUsed < 3) {
+          this._spawnRopePickup();
+        } else {
+          this._triggerGameOver('out_of_ropes');
+        }
+      }
+    }
+  }
+
+  _stepPickupsAndHazards(dt) {
+    const p = this.player;
+
+    // Periodic Rassi Bundle drop (so player can earn extra ropes!)
+    const remaining = this.bakras.length - this.tiedCount;
+    if (!this.ropePickup && this.ropeDropsUsed < 3) {
+      this.ropeDropTimer -= dt;
+      if (this.ropeDropTimer <= 0 || (this.ropes < remaining && !this.tetheredId && this.ropeDropTimer > 1.5)) {
+        this.ropeDropTimer = 14;
+        this._spawnRopePickup();
+      }
+    }
+    if (this.ropePickup) {
+      this.ropePickup.timer -= dt;
+      if (dist2D(p.x, p.z, this.ropePickup.x, this.ropePickup.z) <= 0.95) {
+        this.ropes += 1;
+        this.emit('rope_bonus', { ropes: this.ropes, x: this.ropePickup.x, z: this.ropePickup.z, line: this.pickLine('ropeBonus') });
+        this.ropePickup = null;
+      } else if (this.ropePickup.timer <= 0) {
+        this.ropePickup = null;
+      }
+    }
+
+    // Mask Pickup spawning whenever any Smelly or Boo Bakra is loose and player has no Mask!
+    const anySmelly = this.bakras.some((b) => b.state !== 'tied' && (b.smelly || b.type === 'boo'));
+    if (anySmelly && p.maskTimer <= 0 && !this.maskPickup) {
+      this._spawnMaskPickup();
+    }
+    if (this.maskPickup) {
+      this.maskPickup.timer -= dt;
+      if (dist2D(p.x, p.z, this.maskPickup.x, this.maskPickup.z) <= 0.95) {
+        p.maskTimer = 12.5;
+        p.breath = 1.0;
+        this.emit('mask_equipped', { x: this.maskPickup.x, z: this.maskPickup.z, line: this.pickLine('mask') });
+        this.maskPickup = null;
+      } else if (this.maskPickup.timer <= 0) {
+        this.maskPickup = null;
+      }
+    }
+
+    // Step Poo Piles (9s lifetime; stepping on one loses 1 Heart!)
+    for (let i = this.poos.length - 1; i >= 0; i--) {
+      const po = this.poos[i];
+      po.timer -= dt;
+      if (dist2D(p.x, p.z, po.x, po.z) <= 0.56 && p.invulnTimer <= 0) {
+        this.poos.splice(i, 1);
+        this._damagePlayer('poo', 'poo', null);
+        if (this.phase !== 'playing') return;
+        continue;
+      }
+      if (po.timer <= 0) this.poos.splice(i, 1);
+    }
+
+    // Step Susu Puddles (visual + slight slip slowdown)
+    for (let i = this.susus.length - 1; i >= 0; i--) {
+      this.susus[i].timer -= dt;
+      if (this.susus[i].timer <= 0) this.susus.splice(i, 1);
+    }
   }
 
   _stepPlayer(dt) {
@@ -682,8 +835,9 @@ export class BakraEngine {
     if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
     if (p.stunTimer > 0) p.stunTimer = Math.max(0, p.stunTimer - dt);
     if (p.yankCd > 0) p.yankCd = Math.max(0, p.yankCd - dt);
+    if (p.maskTimer > 0) p.maskTimer = Math.max(0, p.maskTimer - dt);
 
-    // If auto-chasing a clicked distant Bakra, dynamically track it & auto-lasso when in range!
+    // Track clicked distant Bakra & auto-lasso when within range
     if (p.targetBakraId) {
       const bk = this.bakras.find((b) => b.id === p.targetBakraId && b.state !== 'tied' && b.state !== 'tethered');
       if (!bk || this.tetheredId) {
@@ -694,14 +848,16 @@ export class BakraEngine {
       } else {
         p.targetX = bk.x;
         p.targetZ = bk.z;
-        if (dist2D(p.x, p.z, bk.x, bk.z) <= this.getLassoRange() * 0.92 && !this.lassoFlight && this.lassoCd <= 0) {
+        if (dist2D(p.x, p.z, bk.x, bk.z) <= this.getLassoRange() * 0.85 && !this.lassoFlight && this.lassoCd <= 0 && this.ropes > 0) {
           this.throwLasso(bk.id);
         }
       }
     }
 
     let speed = this.getMoveSpeed();
-    // Heavy tethered Bakra slows player slightly based on pullResist (less with Chappal Grip upgrade)
+    if (this.susus.some((su) => dist2D(p.x, p.z, su.x, su.z) <= 0.72)) {
+      speed *= 0.74; // Slippery susu slowdown!
+    }
     if (this.tetheredId) {
       const bk = this.bakras.find((b) => b.id === this.tetheredId);
       if (bk) {
@@ -747,6 +903,19 @@ export class BakraEngine {
 
     const spdNow = Math.hypot(p.vx, p.vz);
     if (spdNow > 0.2) p.animPhase += dt * (7 + spdNow * 1.15);
+
+    // Smelly / BOO BAKRA Breath Drain (drains rapidly if holding stinky Bakra WITHOUT a Mask!)
+    const held = this.tetheredId ? this.bakras.find((b) => b.id === this.tetheredId) : null;
+    if (held && (held.smelly || held.type === 'boo') && p.maskTimer <= 0) {
+      const drainRate = held.type === 'boo' ? 0.36 : 0.17;
+      p.breath = Math.max(0, p.breath - drainRate * dt);
+      if (p.breath <= 0) {
+        p.breath = 1.0;
+        this._damagePlayer('stink', 'boo', null);
+      }
+    } else {
+      p.breath = Math.min(1.0, p.breath + 0.55 * dt);
+    }
   }
 
   _stepLassoFlight(dt) {
@@ -766,6 +935,22 @@ export class BakraEngine {
       if (done.targetId) {
         const bk = this.bakras.find((b) => b.id === done.targetId && b.state !== 'tied');
         if (bk && dist2D(done.x, done.z, bk.x, bk.z) <= 1.25) {
+          // Naughty Bakra Juke! If thrown from far (>2.2u) and NOT lured by Chara and NOT dizzy -> cheeky side-hop dodge!
+          const canJuke = done.throwDist > 2.2 && bk.state !== 'lured' && bk.state !== 'dizzy' && this.feverTimer <= 0;
+          const jukeChance = bk.def.jukeChance || 0.25;
+          if (canJuke && this.rng() < jukeChance) {
+            this.cleanCatchStreak = 0;
+            const dx = bk.x - this.player.x;
+            const dz = bk.z - this.player.z;
+            const d = Math.hypot(dx, dz) || 1;
+            const side = this.rng() < 0.5 ? 1 : -1;
+            bk.x = clamp(bk.x + (-dz / d) * side * 1.05, ARENA.minX + 0.35, ARENA.maxX - 0.35);
+            bk.z = clamp(bk.z + (dx / d) * side * 1.05, ARENA.minZ + 0.35, ARENA.maxZ - 0.35);
+            bk.speech = this.pickLine('juke');
+            bk.speechTimer = 1.2;
+            this.emit('bakra_juked', { bakraId: bk.id, x: bk.x, z: bk.z, line: bk.speech });
+            return;
+          }
           this._attachTether(bk);
         }
       }
@@ -774,7 +959,6 @@ export class BakraEngine {
 
   _stepHelpers(dt) {
     for (const h of this.helpers) {
-      // Find farthest untied, untethered Bakra and herd it toward the Khunta Pen!
       let target = null;
       let bestD = -1;
       for (const bk of this.bakras) {
@@ -783,7 +967,6 @@ export class BakraEngine {
         if (d > bestD) { bestD = d; target = bk; }
       }
       if (!target) continue;
-      // Aim just behind the Bakra (opposite side from Pen) to push it inward
       const px = target.x - ARENA.pen.x;
       const pz = target.z - ARENA.pen.z;
       const pd = Math.hypot(px, pz) || 1;
@@ -801,7 +984,6 @@ export class BakraEngine {
         h.facing = Math.atan2(h.vx, h.vz);
         h.animPhase += dt * 9;
       }
-      // Gently nudge nearby Bakra toward Pen
       if (dist2D(h.x, h.z, target.x, target.z) <= 1.45 && target.state === 'roam') {
         target.x = clamp(target.x - (px / pd) * 1.4 * dt, ARENA.minX + 0.3, ARENA.maxX - 0.3);
         target.z = clamp(target.z - (pz / pd) * 1.4 * dt, ARENA.minZ + 0.3, ARENA.maxZ - 0.3);
@@ -811,7 +993,6 @@ export class BakraEngine {
 
   _stepBakras(dt) {
     const p = this.player;
-    // Process tethered Bakra FIRST so Pen Tie-Up always takes priority over same-tick headbutt! (Invariant #2)
     const ordered = [...this.bakras].sort((a, b) => (a.state === 'tethered' ? -1 : b.state === 'tethered' ? 1 : 0));
 
     for (const bk of ordered) {
@@ -822,13 +1003,20 @@ export class BakraEngine {
       }
       if (bk.state === 'tied') continue;
 
+      // BOO BAKRA periodic comic fart puff!
+      if (bk.type === 'boo') {
+        bk.pootCd -= dt;
+        if (bk.pootCd <= 0) {
+          bk.pootCd = 3.2 + this.rng() * 1.6;
+          this.emit('boo_poot', { bakraId: bk.id, x: bk.x, z: bk.z });
+        }
+      }
+
       if (bk.state === 'tethered') {
-        // Live Rope Tug-of-War Physics!
         const dx = p.x - bk.x;
         const dz = p.z - bk.z;
         const dist = Math.hypot(dx, dz) || 0.001;
         const maxRope = 2.05;
-        // Stubborn Bakra tries to pull slightly away from Khunta Pen!
         const awayX = bk.x - ARENA.pen.x;
         const awayZ = bk.z - ARENA.pen.z;
         const awayD = Math.hypot(awayX, awayZ) || 1;
@@ -836,14 +1024,12 @@ export class BakraEngine {
         bk.vx = (awayX / awayD) * resistSpd;
         bk.vz = (awayZ / awayD) * resistSpd;
 
-        // If rope is taut (dist > maxRope), player reels Bakra smoothly along!
         if (dist > maxRope) {
           const pull = dist - maxRope;
           bk.x += (dx / dist) * pull * 0.92;
           bk.z += (dz / dist) * pull * 0.92;
           this.ropeTension += bk.def.tensionRate * this.getTensionScale() * dt;
         } else {
-          // Relax tension slightly when slack or moving calmly
           this.ropeTension = Math.max(0.05, this.ropeTension - 0.12 * dt);
         }
 
@@ -852,7 +1038,6 @@ export class BakraEngine {
         bk.facing = Math.atan2(dx, dz);
         bk.animPhase += dt * 11;
 
-        // PRIORITY CHECK: Tie-Up inside Khunta Pen beats rope snap! (Invariant #2)
         if (isInsidePen(bk.x, bk.z, 0.25) || (isInsidePen(p.x, p.z, 0.1) && dist2D(bk.x, bk.z, ARENA.pen.x, ARENA.pen.z) <= 2.15)) {
           this._tieBakra(bk);
           continue;
@@ -861,6 +1046,25 @@ export class BakraEngine {
           this._snapRope(bk);
         }
         continue;
+      }
+
+      // Track free time -> Bakra Poo & Smelly Susu transformation!
+      bk.freeTime += dt;
+      bk.pooCd -= dt;
+      if (bk.pooCd <= 0 && bk.state === 'roam') {
+        bk.pooCd = 8.5 + this.rng() * 4.0;
+        if (this.poos.length < 5 && !isInsidePen(bk.x, bk.z, 0.9)) {
+          this.poos.push({ id: this._hazardSeq++, x: bk.x, z: bk.z, timer: 9.0 });
+          this.emit('bakra_poo', { bakraId: bk.id, x: bk.x, z: bk.z });
+        }
+      }
+      if (!bk.smelly && bk.freeTime >= 18.0 && bk.state === 'roam') {
+        bk.smelly = true;
+        this.susus.push({ id: this._hazardSeq++, x: bk.x, z: bk.z, timer: 8.5 });
+        bk.speech = this.pickLine('susu');
+        bk.speechTimer = 1.8;
+        this.emit('bakra_susu', { bakraId: bk.id, x: bk.x, z: bk.z, line: bk.speech });
+        if (p.maskTimer <= 0 && !this.maskPickup) this._spawnMaskPickup();
       }
 
       if (bk.state === 'dizzy') {
@@ -890,7 +1094,7 @@ export class BakraEngine {
         bk.facing = Math.atan2(bk.chargeDirX, bk.chargeDirZ);
         if (bk.stateTimer <= 0) {
           bk.state = 'charge';
-          bk.stateTimer = 1.15;
+          bk.stateTimer = 1.05;
           this.emit('turbo_charge', { bakraId: bk.id, x: bk.x, z: bk.z });
         }
         continue;
@@ -898,7 +1102,7 @@ export class BakraEngine {
 
       if (bk.state === 'charge') {
         bk.stateTimer -= dt;
-        const cSpd = 6.9;
+        const cSpd = bk.type === 'turbo' ? 6.9 : 5.6;
         bk.vx = bk.chargeDirX * cSpd;
         bk.vz = bk.chargeDirZ * cSpd;
         const nextX = bk.x + bk.vx * dt;
@@ -909,15 +1113,13 @@ export class BakraEngine {
         const hitProp = this._deflectProp(bk, ARENA.sabziCart) || this._deflectProp(bk, ARENA.charpai);
         bk.animPhase += dt * 18;
 
-        // Hit Player with Headbutt!
         if (dist2D(bk.x, bk.z, p.x, p.z) <= 0.82 && p.invulnTimer <= 0) {
-          this._hitPlayer(bk);
+          this._damagePlayer('headbutt', 'hit', bk);
           bk.state = 'roam';
           bk.chargeCd = 4.2;
           continue;
         }
 
-        // Invariant #6: Wall or prop bonk -> Dizzy for 2.2s!
         if (hitWall || hitProp || bk.stateTimer <= 0) {
           if (hitWall || hitProp) {
             bk.state = 'dizzy';
@@ -933,7 +1135,7 @@ export class BakraEngine {
         continue;
       }
 
-      // Chara Grass Bait Lure!
+      // Chara Grass Bait Lure
       if (this.chara && dist2D(bk.x, bk.z, this.chara.x, this.chara.z) <= this.chara.radius) {
         bk.state = 'lured';
         const dx = this.chara.x - bk.x;
@@ -957,7 +1159,21 @@ export class BakraEngine {
         bk.state = 'roam';
       }
 
-      // Turbo Bakra Headbutt Telegraph trigger
+      // Pack Bodyguard Teamwork! While player chases/tethers one Bakra, another free Bakra flanks & charges!
+      if (this.tetheredId && this.backupCd <= 0) {
+        const dp = dist2D(bk.x, bk.z, p.x, p.z);
+        if (dp <= 4.4 && dp >= 1.2) {
+          this.backupCd = 5.2;
+          bk.state = 'windup';
+          bk.stateTimer = 0.8;
+          bk.speech = this.pickLine('backup');
+          bk.speechTimer = 1.2;
+          this.emit('turbo_windup', { bakraId: bk.id, x: bk.x, z: bk.z, line: bk.speech, backup: true });
+          continue;
+        }
+      }
+
+      // Turbo Bakra solo headbutt telegraph
       if (bk.type === 'turbo') {
         bk.chargeCd = Math.max(0, bk.chargeCd - dt);
         const dp = dist2D(bk.x, bk.z, p.x, p.z);
@@ -971,14 +1187,13 @@ export class BakraEngine {
         }
       }
 
-      // Sabzi Chor Bakra raids Uncle's Sabzi Thela or Aunty's Clothesline!
+      // Sabzi Chor raid
       let raidGoal = null;
       if (bk.type === 'sabzi') {
         bk.raidCd = Math.max(0, bk.raidCd - dt);
         if (bk.raidCd <= 0) {
           raidGoal = (bk.penSlot % 2 === 0) ? ARENA.sabziCart : ARENA.clothesline;
-          const dr = dist2D(bk.x, bk.z, raidGoal.x, raidGoal.z);
-          if (dr <= 1.25) {
+          if (dist2D(bk.x, bk.z, raidGoal.x, raidGoal.z) <= 1.25) {
             bk.raidCd = 8.5;
             this.propertyWrecks += 1;
             const isCart = raidGoal === ARENA.sabziCart;
@@ -991,16 +1206,17 @@ export class BakraEngine {
         }
       }
 
-      // Default Roam / Flee from Player (stay outside Khunta Pen on their own!)
+      // Naughty Roam / Flee (with cheeky zig-zag sway!)
       const dPlayer = dist2D(bk.x, bk.z, p.x, p.z);
       let vx = bk.vx;
       let vz = bk.vz;
-      if (dPlayer < 2.6) {
+      if (dPlayer < 2.9) {
         const fx = bk.x - p.x;
         const fz = bk.z - p.z;
         const fd = Math.hypot(fx, fz) || 1;
-        vx = (fx / fd) * bk.def.speed;
-        vz = (fz / fd) * bk.def.speed;
+        const zig = Math.sin(this.elapsed * 4.5 + bk.penSlot * 2.1) * 0.45;
+        vx = ((fx / fd) + (-fz / fd) * zig) * bk.def.speed;
+        vz = ((fz / fd) + (fx / fd) * zig) * bk.def.speed;
       } else if (raidGoal) {
         const rx = raidGoal.x - bk.x;
         const rz = raidGoal.z - bk.z;
@@ -1010,14 +1226,13 @@ export class BakraEngine {
       } else {
         bk.stateTimer -= dt;
         if (bk.stateTimer <= 0 || Math.hypot(vx, vz) < 0.3) {
-          bk.stateTimer = 1.2 + this.rng() * 1.6;
+          bk.stateTimer = 1.0 + this.rng() * 1.3;
           const ang = this.rng() * Math.PI * 2;
-          vx = Math.cos(ang) * bk.def.speed * 0.72;
-          vz = Math.sin(ang) * bk.def.speed * 0.72;
+          vx = Math.cos(ang) * bk.def.speed * 0.78;
+          vz = Math.sin(ang) * bk.def.speed * 0.78;
         }
       }
 
-      // Keep free Bakras gently away from the Khunta Pen
       if (isInsidePen(bk.x + vx * dt, bk.z + vz * dt, 0.35)) {
         vz = Math.abs(vz) + 1.5;
       }
