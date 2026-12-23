@@ -1,5 +1,21 @@
 [
   {
+    "slug": "pitthu-garam-pro",
+    "title": "Pitthu Garam Pro",
+    "description": "Advance 3D team-vs-team Pitthu Garam (Seven Stones)! Break the stack, rebuild while dodging, then swap sides to field & hit rivals. Build a 15-player squad across Faisalabad, Multan, Peshawar & Hunza! (Pro Edition alongside Pithoo Gol Garam!)",
+    "category": "3D & Arcade",
+    "thumbnail": "/games/pitthu-garam-pro/thumb.jpg",
+    "entryUrl": "/games/pitthu-garam-pro/index.html",
+    "orientation": "any",
+    "featured": true,
+    "enabled": true,
+    "controlsHint": "Pull back mouse/touch to throw • WASD / Arrows or Thumbstick to run • Space to dodge/throw • E to pass/switch!",
+    "license": {
+      "type": "MIT",
+      "sourceUrl": "https://github.com/waqasBellmedex/Game-Portal"
+    }
+  },
+  {
     "slug": "bottle-and-beast",
     "title": "Bottle & Beast",
     "description": "Night falls on the Eastern temple courtyard! Tap to shatter glowing emerald bottles for x5 streaks and bonus ammo, avoid the sweeping circular saw, banish flaming Oni Heads, and push back armored Dragon Turtles across 12 waves!",
