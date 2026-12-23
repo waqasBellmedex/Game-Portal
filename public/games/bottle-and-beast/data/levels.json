@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "config": {
+    "magSize": 12,
+    "reloadDuration": 0.75,
+    "maxHearts": 3,
+    "maxCombo": 5,
+    "bottleBaseScore": 100,
+    "streakAmmoEvery": 3,
+    "streakAmmoBonus": 2,
+    "oniBanishScore": 500,
+    "turtleBanishScore": 400,
+    "clearTimeBonusPerSec": 20,
+    "invulnerabilitySeconds": 1.1,
+    "sawPauseSeconds": 0.3,
+    "bottleRespawnDelay": 0.55,
+    "maxActiveBottles": 5
+  },
+  "bottleSlots": [
+    { "id": 0, "x": -3.15, "y": 2.08, "z": -6.2, "mount": "pillar_far_l" },
+    { "id": 1, "x": 3.15, "y": 2.08, "z": -6.2, "mount": "pillar_far_r" },
+    { "id": 2, "x": -2.45, "y": 1.56, "z": -8.1, "mount": "fence_l" },
+    { "id": 3, "x": 2.45, "y": 1.56, "z": -8.1, "mount": "fence_r" },
+    { "id": 4, "x": -1.65, "y": 1.12, "z": -7.4, "mount": "tire_l" },
+    { "id": 5, "x": 1.85, "y": 1.12, "z": -6.9, "mount": "tire_r" },
+    { "id": 6, "x": -1.15, "y": 0.0, "z": -5.6, "mount": "ground_l" },
+    { "id": 7, "x": 0.95, "y": 0.0, "z": -5.3, "mount": "ground_r" },
+    { "id": 8, "x": -2.85, "y": 2.15, "z": -4.6, "mount": "pillar_near_l" },
+    { "id": 9, "x": 2.85, "y": 2.15, "z": -4.6, "mount": "pillar_near_r" }
+  ],
+  "waves": [
+    {
+      "wave": 1,
+      "title": "Courtyard Warmup",
+      "bottleQuota": 6,
+      "maxActiveBottles": 4,
+      "timerSeconds": 50,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7],
+      "saw": { "enabled": false, "speed": 0, "rangeX": 2.3, "y": 0.42, "z": -4.1, "radius": 0.72 },
+      "oni": { "count": 0, "hp": 0, "chargeSeconds": 4.2, "hoverSpeed": 0.7, "respawnDelay": 1.8, "isBoss": false },
+      "turtle": { "count": 0, "hp": 0, "crawlSpeed": 0.42, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.4, "respawnDelay": 2.0 }
+    },
+    {
+      "wave": 2,
+      "title": "Emerald Streak",
+      "bottleQuota": 8,
+      "maxActiveBottles": 5,
+      "timerSeconds": 50,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": false, "speed": 0, "rangeX": 2.3, "y": 0.42, "z": -4.1, "radius": 0.72 },
+      "oni": { "count": 0, "hp": 0, "chargeSeconds": 4.0, "hoverSpeed": 0.8, "respawnDelay": 1.8, "isBoss": false },
+      "turtle": { "count": 0, "hp": 0, "crawlSpeed": 0.45, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.4, "respawnDelay": 2.0 }
+    },
+    {
+      "wave": 3,
+      "title": "Oni Awakens",
+      "bottleQuota": 7,
+      "maxActiveBottles": 4,
+      "timerSeconds": 52,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7],
+      "saw": { "enabled": false, "speed": 0, "rangeX": 2.3, "y": 0.42, "z": -4.1, "radius": 0.72 },
+      "oni": { "count": 1, "hp": 3, "chargeSeconds": 4.4, "hoverSpeed": 0.85, "respawnDelay": 1.6, "isBoss": false },
+      "turtle": { "count": 0, "hp": 0, "crawlSpeed": 0.45, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.4, "respawnDelay": 2.0 }
+    },
+    {
+      "wave": 4,
+      "title": "Saw Rail Active",
+      "bottleQuota": 8,
+      "maxActiveBottles": 5,
+      "timerSeconds": 55,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": true, "speed": 1.85, "rangeX": 2.4, "y": 0.44, "z": -4.1, "radius": 0.74 },
+      "oni": { "count": 0, "hp": 0, "chargeSeconds": 4.0, "hoverSpeed": 0.9, "respawnDelay": 1.6, "isBoss": false },
+      "turtle": { "count": 1, "hp": 4, "crawlSpeed": 0.46, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.5, "respawnDelay": 1.8 }
+    },
+    {
+      "wave": 5,
+      "title": "Shell & Blade",
+      "bottleQuota": 9,
+      "maxActiveBottles": 5,
+      "timerSeconds": 55,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": true, "speed": 2.25, "rangeX": 2.55, "y": 0.48, "z": -4.1, "radius": 0.76 },
+      "oni": { "count": 1, "hp": 3, "chargeSeconds": 4.0, "hoverSpeed": 1.0, "respawnDelay": 1.6, "isBoss": false },
+      "turtle": { "count": 0, "hp": 0, "crawlSpeed": 0.5, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.4, "respawnDelay": 1.8 }
+    },
+    {
+      "wave": 6,
+      "title": "Courtyard Siege",
+      "bottleQuota": 10,
+      "maxActiveBottles": 5,
+      "timerSeconds": 58,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": true, "speed": 2.5, "rangeX": 2.6, "y": 0.52, "z": -4.1, "radius": 0.78 },
+      "oni": { "count": 1, "hp": 4, "chargeSeconds": 3.8, "hoverSpeed": 1.1, "respawnDelay": 1.5, "isBoss": false },
+      "turtle": { "count": 1, "hp": 4, "crawlSpeed": 0.52, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.35, "respawnDelay": 1.8 }
+    },
+    {
+      "wave": 7,
+      "title": "Twin Flames",
+      "bottleQuota": 10,
+      "maxActiveBottles": 5,
+      "timerSeconds": 60,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": true, "speed": 2.75, "rangeX": 2.65, "y": 0.56, "z": -4.1, "radius": 0.8 },
+      "oni": { "count": 2, "hp": 4, "chargeSeconds": 3.6, "hoverSpeed": 1.2, "respawnDelay": 1.4, "isBoss": false },
+      "turtle": { "count": 1, "hp": 4, "crawlSpeed": 0.55, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.3, "respawnDelay": 1.7 }
+    },
+    {
+      "wave": 8,
+      "title": "Armored March",
+      "bottleQuota": 10,
+      "maxActiveBottles": 5,
+      "timerSeconds": 60,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": true, "speed": 3.0, "rangeX": 2.7, "y": 0.6, "z": -4.1, "radius": 0.8 },
+      "oni": { "count": 1, "hp": 5, "chargeSeconds": 3.4, "hoverSpeed": 1.25, "respawnDelay": 1.4, "isBoss": false },
+      "turtle": { "count": 2, "hp": 5, "crawlSpeed": 0.6, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.25, "respawnDelay": 1.6 }
+    },
+    {
+      "wave": 9,
+      "title": "Crimson Sparks",
+      "bottleQuota": 12,
+      "maxActiveBottles": 6,
+      "timerSeconds": 62,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": true, "speed": 3.3, "rangeX": 2.7, "y": 0.64, "z": -4.1, "radius": 0.82 },
+      "oni": { "count": 2, "hp": 5, "chargeSeconds": 3.2, "hoverSpeed": 1.35, "respawnDelay": 1.35, "isBoss": false },
+      "turtle": { "count": 2, "hp": 5, "crawlSpeed": 0.64, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.2, "respawnDelay": 1.55 }
+    },
+    {
+      "wave": 10,
+      "title": "Demon Gate Surge",
+      "bottleQuota": 12,
+      "maxActiveBottles": 6,
+      "timerSeconds": 65,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": true, "speed": 3.55, "rangeX": 2.75, "y": 0.68, "z": -4.0, "radius": 0.82 },
+      "oni": { "count": 3, "hp": 5, "chargeSeconds": 3.0, "hoverSpeed": 1.45, "respawnDelay": 1.25, "isBoss": false },
+      "turtle": { "count": 2, "hp": 5, "crawlSpeed": 0.68, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.2, "respawnDelay": 1.45 }
+    },
+    {
+      "wave": 11,
+      "title": "Cursed Tempest",
+      "bottleQuota": 14,
+      "maxActiveBottles": 6,
+      "timerSeconds": 70,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": true, "speed": 3.85, "rangeX": 2.75, "y": 0.72, "z": -4.0, "radius": 0.84 },
+      "oni": { "count": 3, "hp": 6, "chargeSeconds": 2.8, "hoverSpeed": 1.55, "respawnDelay": 1.2, "isBoss": false },
+      "turtle": { "count": 2, "hp": 6, "crawlSpeed": 0.72, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.15, "respawnDelay": 1.4 }
+    },
+    {
+      "wave": 12,
+      "title": "Oni Lord Finale",
+      "bottleQuota": 12,
+      "maxActiveBottles": 5,
+      "timerSeconds": 75,
+      "allowedSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "saw": { "enabled": true, "speed": 4.0, "rangeX": 2.75, "y": 0.74, "z": -3.95, "radius": 0.84 },
+      "oni": { "count": 1, "hp": 14, "chargeSeconds": 2.7, "hoverSpeed": 1.65, "respawnDelay": 1.1, "isBoss": true },
+      "turtle": { "count": 2, "hp": 6, "crawlSpeed": 0.74, "startZ": -9.8, "attackZ": -2.9, "knockback": 1.15, "respawnDelay": 1.4 }
+    }
+  ]
+}

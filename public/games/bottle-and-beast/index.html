@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bottle &amp; Beast</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: #070d19;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #f8fafc;
+    }
+    [hidden] { display: none !important; }
+    #app {
+      position: relative; width: 100%; height: 100dvh;
+      margin: 0 auto; overflow: hidden; background: #162640;
+    }
+    #stage-3d {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      touch-action: none; cursor: crosshair;
+    }
+    #stage-3d canvas { display: block; width: 100%; height: 100%; }
+
+    /* Damage flash vignette */
+    #damage-flash {
+      position: absolute; inset: 0; pointer-events: none; z-index: 12;
+      background: radial-gradient(circle, rgba(239,68,68,0) 42%, rgba(239,68,68,0.65) 100%);
+      opacity: 0; transition: opacity 220ms ease-out;
+    }
+    #damage-flash.active { opacity: 1; }
+
+    /* Top Minimal HUD */
+    .top-hud {
+      position: relative; z-index: 15; pointer-events: none;
+      width: 100%; max-width: 540px; margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 12px 0;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 6px;
+    }
+    .hud-left { display: flex; align-items: center; gap: 6px; }
+    .score-pill {
+      background: rgba(10, 18, 32, 0.72); backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 10px;
+      padding: 5px 10px; font-weight: 900; font-size: 16px; letter-spacing: 0.02em;
+      color: #ffffff; text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .combo-pill {
+      border-radius: 999px; padding: 4px 8px; font-size: 12px; font-weight: 900;
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+      transition: transform 140ms ease;
+    }
+    .combo-pill.hot { transform: scale(1.12); background: linear-gradient(135deg, #4ade80, #16a34a); }
+
+    .hud-center { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 108px; }
+    .timer-bar {
+      width: 104px; height: 6px; border-radius: 999px; overflow: hidden;
+      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    #timer-fill {
+      height: 100%; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #facc15);
+      transition: width 120ms linear;
+    }
+    #timer-fill.low { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .timer-meta {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 900; text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+    }
+    #wave-badge { color: #93c5fd; }
+    #timer-text { color: #f8fafc; }
+
+    .hud-right { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    #btn-pause {
+      pointer-events: auto; width: 32px; height: 32px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(10,18,32,0.72);
+      color: #f8fafc; font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    #hearts-row { display: flex; gap: 4px; font-size: 16px; color: #ef4444; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.85)); }
+    .heart.lost { opacity: 0.28; color: #64748b; }
+
+    /* Compact objective + boss bar */
+    #obj-strip {
+      position: relative; z-index: 14; pointer-events: none;
+      margin-top: 4px; display: flex; justify-content: center; gap: 8px;
+      font-size: 11px; font-weight: 800; color: #cbd5e1;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.95);
+    }
+    .obj-chip {
+      background: rgba(10, 18, 32, 0.58); border: 1px solid rgba(148,163,184,0.22);
+      border-radius: 999px; padding: 2px 8px;
+    }
+    .obj-chip.bottles { color: #4ade80; }
+    .obj-chip.beasts { color: #c4b5fd; }
+
+    #boss-bar-wrap {
+      position: relative; z-index: 14; pointer-events: none;
+      margin: 6px auto 0; width: 62%; max-width: 240px; text-align: center;
+    }
+    .boss-bar {
+      height: 8px; border-radius: 999px; overflow: hidden;
+      background: rgba(15,23,42,0.85); border: 1px solid rgba(251,191,36,0.55);
+    }
+    #boss-fill {
+      height: 100%; width: 100%;
+      background: linear-gradient(90deg, #6366f1, #a855f7, #f59e0b);
+      transition: width 120ms ease;
+    }
+    #boss-label {
+      margin-top: 2px; font-size: 10px; font-weight: 900; letter-spacing: 0.1em;
+      color: #fde68a; text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+    }
+
+    /* Reticle snap */
+    #reticle {
+      position: absolute; left: 50%; top: 50%; width: 38px; height: 38px;
+      transform: translate(-50%, -50%) scale(0.85); pointer-events: none; z-index: 13;
+      border: 2px solid #4ade80; border-radius: 50%; opacity: 0;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.8);
+      transition: opacity 160ms ease-out, transform 140ms ease-out;
+    }
+    #reticle::before, #reticle::after {
+      content: ''; position: absolute; background: #4ade80;
+    }
+    #reticle::before { left: 50%; top: -5px; width: 2px; height: 46px; transform: translateX(-50%); opacity: 0.6; }
+    #reticle::after { top: 50%; left: -5px; height: 2px; width: 46px; transform: translateY(-50%); opacity: 0.6; }
+    #reticle.show { opacity: 0.95; transform: translate(-50%, -50%) scale(1.0); }
+    #reticle.ricochet { border-color: #fb923c; box-shadow: 0 0 14px rgba(251,146,60,0.9); }
+
+    /* Floating score pop-ups */
+    #popups { position: absolute; inset: 0; pointer-events: none; z-index: 16; overflow: hidden; }
+    .popup {
+      position: absolute; transform: translate(-50%, -50%);
+      font-weight: 900; font-size: 16px; white-space: nowrap;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95);
+      animation: floatUp 780ms ease-out forwards;
+    }
+    .popup.bottle { color: #facc15; }
+    .popup.ammo { color: #4ade80; font-size: 14px; }
+    .popup.ricochet { color: #fb923c; font-size: 14px; }
+    .popup.banish { color: #c4b5fd; font-size: 18px; }
+    .popup.hurt { color: #fb7185; font-size: 16px; }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -60%) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -180%) scale(0.95); }
+    }
+
+    /* Bottom-left ammo + reload */
+    .bottom-hud {
+      position: absolute; left: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 15; display: flex; align-items: center; gap: 8px; pointer-events: none;
+    }
+    .ammo-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(10, 18, 32, 0.78); backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 12px;
+      padding: 6px 11px; font-weight: 900; font-size: 15px; color: #f8fafc;
+    }
+    .bullet-icon {
+      display: inline-block; width: 8px; height: 18px; border-radius: 4px 4px 2px 2px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 55%, #f59e0b 100%);
+    }
+    #ammo-text.low { color: #fb7185; }
+    #btn-reload {
+      pointer-events: auto; height: 36px; padding: 0 12px; border-radius: 11px;
+      border: 1px solid rgba(251,191,36,0.45); background: rgba(15, 23, 42, 0.85);
+      color: #fde68a; font-weight: 900; font-size: 12px; cursor: pointer;
+    }
+    #btn-reload:disabled { opacity: 0.42; cursor: not-allowed; }
+    #reload-indicator {
+      font-size: 11px; font-weight: 900; color: #fde047;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: absolute; inset: 0; z-index: 30;
+      background: rgba(7, 13, 25, 0.8); backdrop-filter: blur(7px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-card {
+      width: 100%; max-width: 295px; border-radius: 22px;
+      background: linear-gradient(180deg, #162238, #0f172a);
+      border: 2px solid #f59e0b; padding: 20px 18px; text-align: center;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.65);
+    }
+    .modal-card h2 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 0.03em; }
+    .modal-card h2[data-tone="win"] { color: #4ade80; }
+    .modal-card h2[data-tone="lose"] { color: #fb7185; }
+    .modal-card h2[data-tone="neutral"] { color: #fde047; }
+    .modal-stats { font-size: 13px; font-weight: 700; color: #cbd5e1; line-height: 1.5; }
+    .btn-primary, .btn-secondary {
+      border: 0; border-radius: 13px; padding: 12px 16px; font-weight: 900; font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+    }
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.9); color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    /* 9:16 Loading Splash matching assets/loading.jpg */
+    #loading-splash {
+      position: absolute; inset: 0; z-index: 45;
+      background: #090d16 url('./assets/loading.jpg') center/cover no-repeat;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding: 0 28px max(34px, env(safe-area-inset-bottom));
+      transition: opacity 320ms ease;
+    }
+    #loading-splash.fade-out { opacity: 0; pointer-events: none; }
+    .splash-bar-wrap {
+      width: 100%; max-width: 260px; height: 11px; border-radius: 999px;
+      background: rgba(8, 14, 24, 0.88); border: 1px solid rgba(74, 222, 128, 0.55);
+      overflow: hidden; box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
+    }
+    #splash-fill {
+      height: 100%; width: 8%; border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #facc15, #f97316);
+      transition: width 160ms ease;
+    }
+    #splash-label {
+      margin-top: 9px; font-size: 11px; font-weight: 900; letter-spacing: 0.14em;
+      color: #e2e8f0; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
+    #splash-retry { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div id="loading-splash">
+      <div class="splash-bar-wrap"><div id="splash-fill"></div></div>
+      <div id="splash-label">LOADING TEMPLE COURTYARD... 0%</div>
+      <button id="splash-retry" class="btn-primary" type="button" hidden>Retry Load</button>
+    </div>
+
+    <div id="stage-3d"></div>
+    <div id="damage-flash"></div>
+    <div id="reticle"></div>
+    <div id="popups"></div>
+
+    <header class="top-hud">
+      <div class="hud-left">
+        <div id="score-text" class="score-pill">0</div>
+        <div id="combo-pill" class="combo-pill">x1</div>
+      </div>
+      <div class="hud-center">
+        <div class="timer-bar"><div id="timer-fill"></div></div>
+        <div class="timer-meta">
+          <span id="wave-badge">W1</span>
+          <span id="timer-text">0:50</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-pause" type="button" aria-label="Pause">❚❚</button>
+        <div id="hearts-row" aria-label="Hearts"></div>
+      </div>
+    </header>
+
+    <div id="obj-strip">
+      <span id="obj-bottles" class="obj-chip bottles">BOTTLES 0/6</span>
+      <span id="obj-beasts" class="obj-chip beasts" hidden>BEASTS 0</span>
+    </div>
+
+    <div id="boss-bar-wrap" hidden>
+      <div class="boss-bar"><div id="boss-fill"></div></div>
+      <div id="boss-label">ONI LORD</div>
+    </div>
+
+    <footer class="bottom-hud">
+      <div class="ammo-pill">
+        <span class="bullet-icon"></span>
+        <span id="ammo-text">12 / 12</span>
+      </div>
+      <button id="btn-reload" type="button" aria-label="Reload">↻</button>
+      <span id="reload-indicator" hidden>RELOADING...</span>
+    </footer>
+
+    <div id="pause-modal" class="modal-backdrop" hidden>
+      <div class="modal-card">
+        <h2 data-tone="neutral">PAUSED</h2>
+        <div id="pause-stats" class="modal-stats">Wave 1 • Best 0</div>
+        <button id="btn-resume" class="btn-primary" type="button">Resume</button>
+        <button id="btn-mute" class="btn-secondary" type="button">Sound: ON</button>
+        <button id="btn-restart-wave" class="btn-secondary" type="button">Restart Wave</button>
+      </div>
+    </div>
+
+    <div id="end-modal" class="modal-backdrop" hidden>
+      <div class="modal-card">
+        <h2 id="end-title" data-tone="win">WAVE CLEAR!</h2>
+        <div id="end-stats" class="modal-stats">Score: 0</div>
+        <button id="btn-end-primary" class="btn-primary" type="button">Next Wave ▶</button>
+        <button id="btn-end-secondary" class="btn-secondary" type="button" hidden>Restart Run</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three-0.159/three.module.min.js",
+        "three/addons/": "/vendor/three-0.159/"
+      }
+    }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
