@@ -177,9 +177,9 @@ export class CourtyardScene3D {
     this.scene.fog = new THREE.FogExp2(0x162640, 0.024);
     this.scene.environment = createMoonEnv(this.renderer);
 
-    this.camera = new THREE.PerspectiveCamera(56, 9 / 16, 0.1, 80);
-    this.baseCamPos = new THREE.Vector3(0, 2.05, 1.85);
-    this.baseLookAt = new THREE.Vector3(0, 1.95, -9.2);
+    this.camera = new THREE.PerspectiveCamera(62, 9 / 16, 0.1, 80);
+    this.baseCamPos = new THREE.Vector3(0, 2.15, 2.45);
+    this.baseLookAt = new THREE.Vector3(0, 1.82, -9.2);
     this.camera.position.copy(this.baseCamPos);
     this.camera.lookAt(this.baseLookAt);
     this.scene.add(this.camera);
@@ -196,6 +196,8 @@ export class CourtyardScene3D {
     this.camShake = 0;
     this.gunRecoil = 0;
     this.gunReloadBlend = 0;
+    this.gunRaiseTimer = 0;
+    this.gunRaiseBlend = 0;
     this.gunAimTarget = new THREE.Vector3(0, 1.6, -7);
     this.muzzleFlashTimer = 0;
 
@@ -291,20 +293,20 @@ export class CourtyardScene3D {
       this.scene.add(step);
     }
 
-    // Courtyard pillars matching bottleSlots mounts
+    // Courtyard pillars matching bottleSlots mounts — tucked comfortably inside 360x640 portrait FOV!
     const pillarPositions = [
-      { x: -3.15, z: -6.2, h: 2.08 },
-      { x: 3.15, z: -6.2, h: 2.08 },
-      { x: -2.85, z: -4.6, h: 2.15 },
-      { x: 2.85, z: -4.6, h: 2.15 },
+      { x: -2.18, z: -6.3, h: 1.88 },
+      { x: 2.18, z: -6.3, h: 1.88 },
+      { x: -1.78, z: -5.1, h: 1.45 },
+      { x: 1.78, z: -5.1, h: 1.45 },
     ];
     for (const p of pillarPositions) {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.82, p.h - 0.16, 0.82), stoneMat);
-      col.position.set(p.x, (p.h - 0.16) * 0.5, p.z);
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.68, p.h - 0.14, 0.68), stoneMat);
+      col.position.set(p.x, (p.h - 0.14) * 0.5, p.z);
       col.castShadow = true;
       col.receiveShadow = true;
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.16, 0.98), stoneMat);
-      cap.position.set(p.x, p.h - 0.08, p.z);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.82), stoneMat);
+      cap.position.set(p.x, p.h - 0.07, p.z);
       cap.castShadow = true;
       cap.receiveShadow = true;
       this.scene.add(col, cap);
@@ -473,14 +475,14 @@ export class CourtyardScene3D {
       this.envGroup.add(pine);
     }
 
-    // 4. Cliff rock backdrops far left/right
+    // 4. Cliff rock backdrops far left/right (lowered slightly to seal desktop horizon gap)
     for (const cfg of [
-      { x: -8.2, z: -16.8, h: 8.6, ry: 0.8 },
-      { x: 8.2, z: -16.8, h: 8.6, ry: -0.8 },
+      { x: -8.2, z: -16.8, h: 9.2, ry: 0.8 },
+      { x: 8.2, z: -16.8, h: 9.2, ry: -0.8 },
     ]) {
       const cliff = normalizeModel(this.templates.cliff.clone(true), cfg.h);
       enableShadows(cliff);
-      cliff.position.set(cfg.x, 0, cfg.z);
+      cliff.position.set(cfg.x, -0.75, cfg.z);
       cliff.rotation.y = cfg.ry;
       this.envGroup.add(cliff);
     }
@@ -502,10 +504,10 @@ export class CourtyardScene3D {
     }
 
     this.mountTopY = new Map([
-      ['pillar_far_l', 2.08],
-      ['pillar_far_r', 2.08],
-      ['pillar_near_l', 2.15],
-      ['pillar_near_r', 2.15],
+      ['pillar_far_l', 1.88],
+      ['pillar_far_r', 1.88],
+      ['pillar_near_l', 1.45],
+      ['pillar_near_r', 1.45],
       ['fence_l', 1.56],
       ['fence_r', 1.56],
       ['ground_l', 0.0],
@@ -514,8 +516,8 @@ export class CourtyardScene3D {
 
     // 6. Tire stacks + orange traffic cones matching bottleSlots tire_l & tire_r
     for (const cfg of [
-      { x: -1.65, z: -7.4, ry: 0.3, mount: 'tire_l' },
-      { x: 1.85, z: -6.9, ry: -0.4, mount: 'tire_r' },
+      { x: -1.45, z: -7.3, ry: 0.3, mount: 'tire_l' },
+      { x: 1.48, z: -7.1, ry: -0.4, mount: 'tire_r' },
     ]) {
       const tires = normalizeModel(this.templates.tire_cones.clone(true), 1.35);
       enableShadows(tires);
@@ -545,17 +547,17 @@ export class CourtyardScene3D {
       }
       railTop.castShadow = true;
       railTop.receiveShadow = true;
-      fenceGroup.position.set(side * 2.45, 0, -8.1);
+      fenceGroup.position.set(side * 2.15, 0, -8.1);
       this.envGroup.add(fenceGroup);
     }
 
-    // 8. Pistol rig (pulled into lower-right foreground so full slide & sight fit cleanly at 360x640!)
-    const pistol = normalizeModel(this.templates.pistol.clone(true), 0.36);
+    // 8. Pistol rig (compact low-ready stance; snaps up toward target when firing!)
+    const pistol = normalizeModel(this.templates.pistol.clone(true), 0.28);
     enableShadows(pistol);
-    pistol.rotation.y = Math.PI / 2 + 0.08;
+    pistol.rotation.y = Math.PI / 2 + 0.06;
     pistol.rotation.z = 0.04;
     this.gunRig.add(pistol);
-    this.muzzleLocalPos.set(-0.04, 0.12, -0.34);
+    this.muzzleLocalPos.set(-0.02, 0.09, -0.26);
     this.muzzleFlash.position.copy(this.muzzleLocalPos);
     this.muzzleLight.position.copy(this.muzzleLocalPos);
 
@@ -678,7 +680,8 @@ export class CourtyardScene3D {
 
   triggerShotVfx(aimPoint, outcome) {
     this.gunRecoil = 1.0;
-    this.muzzleFlashTimer = 0.08;
+    this.gunRaiseTimer = 0.52;
+    this.muzzleFlashTimer = 0.09;
     this.camShake = Math.max(this.camShake, outcome === 'oni_banish' || outcome === 'turtle_banish' ? 0.16 : 0.045);
 
     // Muzzle tracer streak
@@ -828,20 +831,33 @@ export class CourtyardScene3D {
       }
     }
 
-    // 6. Animate Pistol Rig (smooth aim tracking + recoil + reload dip)
+    // 6. Animate Pistol Rig: stays low-ready so courtyard is wide open; snaps up to point when firing!
     this.gunRecoil = Math.max(0, this.gunRecoil - dt * 7.5);
+    if (this.gunRaiseTimer > 0) this.gunRaiseTimer = Math.max(0, this.gunRaiseTimer - dt);
+    const raiseTarget = this.gunRaiseTimer > 0 && !snap.reloading ? 1 : 0;
+    const raiseSpeed = raiseTarget > this.gunRaiseBlend ? 24 : 5.5;
+    this.gunRaiseBlend += (raiseTarget - this.gunRaiseBlend) * Math.min(1, dt * raiseSpeed);
+
     const targetReload = snap.reloading ? 1 : 0;
     this.gunReloadBlend += (targetReload - this.gunReloadBlend) * Math.min(1, dt * 12);
 
-    const aimNormX = THREE.MathUtils.clamp(this.gunAimTarget.x * 0.08, -0.25, 0.25);
-    const aimNormY = THREE.MathUtils.clamp((this.gunAimTarget.y - 1.6) * 0.05, -0.14, 0.18);
-    this.gunRig.rotation.y += (-aimNormX - this.gunRig.rotation.y) * Math.min(1, dt * 14);
-    this.gunRig.rotation.x += (aimNormY + this.gunRecoil * 0.26 - this.gunReloadBlend * 0.65 - this.gunRig.rotation.x) * Math.min(1, dt * 16);
-    const gunBaseX = this.camera.aspect > 1.0 ? 0.28 : 0.115;
+    const aimNormX = THREE.MathUtils.clamp(this.gunAimTarget.x * 0.12, -0.45, 0.45) * this.gunRaiseBlend;
+    const aimNormY = THREE.MathUtils.clamp((this.gunAimTarget.y - 1.55) * 0.08, -0.14, 0.24) * this.gunRaiseBlend;
+
+    // Low-ready idle pitches nose down (-0.42 rad) and drops out of the sightline; raised snaps straight onto target
+    const idlePitch = -0.42;
+    const targetPitch = idlePitch * (1 - this.gunRaiseBlend) + aimNormY + this.gunRecoil * 0.22 - this.gunReloadBlend * 0.65;
+    this.gunRig.rotation.y += (-aimNormX - this.gunRig.rotation.y) * Math.min(1, dt * 18);
+    this.gunRig.rotation.x += (targetPitch - this.gunRig.rotation.x) * Math.min(1, dt * 18);
+
+    const gunBaseX = this.camera.aspect > 1.0 ? 0.29 : 0.14;
+    const idleY = -0.41;
+    const raisedY = -0.25;
+    const curY = idleY + (raisedY - idleY) * this.gunRaiseBlend;
     this.gunRig.position.set(
       gunBaseX + aimNormX * 0.08,
-      -0.25 - this.gunReloadBlend * 0.22 + Math.sin(timeSec * 2.2) * 0.008,
-      -0.62 + this.gunRecoil * 0.08
+      curY - this.gunReloadBlend * 0.18 + Math.sin(timeSec * 2.1) * 0.006,
+      -0.56 + this.gunRecoil * 0.07
     );
 
     if (this.muzzleFlashTimer > 0) {
@@ -922,7 +938,10 @@ export class CourtyardScene3D {
   resize() {
     const w = this.container.clientWidth || 360;
     const h = this.container.clientHeight || 640;
-    this.camera.aspect = w / h;
+    const aspect = w / h;
+    this.camera.aspect = aspect;
+    // Widen FOV slightly on narrow portrait screens so all 10 bottle slots stay 100% visible!
+    this.camera.fov = aspect < 0.72 ? 68 : aspect < 1.05 ? 60 : 54;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
   }

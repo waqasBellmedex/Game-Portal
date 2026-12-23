@@ -17,16 +17,16 @@
     "maxActiveBottles": 5
   },
   "bottleSlots": [
-    { "id": 0, "x": -3.15, "y": 2.08, "z": -6.2, "mount": "pillar_far_l" },
-    { "id": 1, "x": 3.15, "y": 2.08, "z": -6.2, "mount": "pillar_far_r" },
-    { "id": 2, "x": -2.45, "y": 1.56, "z": -8.1, "mount": "fence_l" },
-    { "id": 3, "x": 2.45, "y": 1.56, "z": -8.1, "mount": "fence_r" },
-    { "id": 4, "x": -1.65, "y": 1.12, "z": -7.4, "mount": "tire_l" },
-    { "id": 5, "x": 1.85, "y": 1.12, "z": -6.9, "mount": "tire_r" },
-    { "id": 6, "x": -1.15, "y": 0.0, "z": -5.6, "mount": "ground_l" },
-    { "id": 7, "x": 0.95, "y": 0.0, "z": -5.3, "mount": "ground_r" },
-    { "id": 8, "x": -2.85, "y": 2.15, "z": -4.6, "mount": "pillar_near_l" },
-    { "id": 9, "x": 2.85, "y": 2.15, "z": -4.6, "mount": "pillar_near_r" }
+    { "id": 0, "x": -2.18, "y": 1.88, "z": -6.3, "mount": "pillar_far_l" },
+    { "id": 1, "x": 2.18, "y": 1.88, "z": -6.3, "mount": "pillar_far_r" },
+    { "id": 2, "x": -1.55, "y": 1.56, "z": -8.1, "mount": "fence_l" },
+    { "id": 3, "x": 1.55, "y": 1.56, "z": -8.1, "mount": "fence_r" },
+    { "id": 4, "x": -1.45, "y": 1.12, "z": -7.3, "mount": "tire_l" },
+    { "id": 5, "x": 1.48, "y": 1.12, "z": -7.1, "mount": "tire_r" },
+    { "id": 6, "x": -0.98, "y": 0.0, "z": -5.8, "mount": "ground_l" },
+    { "id": 7, "x": 0.88, "y": 0.0, "z": -5.5, "mount": "ground_r" },
+    { "id": 8, "x": -1.78, "y": 1.45, "z": -5.1, "mount": "pillar_near_l" },
+    { "id": 9, "x": 1.78, "y": 1.45, "z": -5.1, "mount": "pillar_near_r" }
   ],
   "waves": [
     {
