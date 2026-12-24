@@ -2,14 +2,15 @@
 // Zero DOM, zero Three.js imports — 100% unit-testable in Node.
 
 export const ARENA = {
-  minX: -4.6,
-  maxX: 4.6,
-  minZ: -3.3,
-  maxZ: 3.7,
-  pen: { x: 0, z: -2.35, halfW: 1.35, halfD: 0.92 },
-  sabziCart: { x: 3.85, z: 0.85, r: 0.95 },
-  clothesline: { x: -3.65, z: -1.15, r: 0.95 },
-  charpai: { x: -3.75, z: 1.55, r: 0.85 },
+  minX: -7.8,
+  maxX: 7.8,
+  minZ: -5.4,
+  maxZ: 5.8,
+  pen: { x: 0, z: -4.05, halfW: 1.9, halfD: 1.15 },
+  sabziCart: { x: 6.1, z: 1.05, r: 1.25 },
+  clothesline: { x: -5.95, z: -1.65, r: 1.15 },
+  charpai: { x: -5.85, z: 2.35, r: 1.05 },
+  rickshaw: { x: 6.15, z: -2.4, r: 1.35 },
 };
 
 export function clamp(v, lo, hi) {
@@ -171,17 +172,17 @@ export class BakraEngine {
     return out;
   }
 
-  // Upgrade getters
+  // Upgrade getters (scaled smoothly for spacious 15.6 x 11.2 mohalla chowk!)
   getMoveSpeed() {
     const lv = this.save.upgrades.chappal || 0;
-    const base = 4.4 + lv * 0.4;
+    const base = 5.45 + lv * 0.45;
     return this.feverTimer > 0 ? base * 1.26 : base;
   }
 
   getLassoRange() {
     const lv = this.save.upgrades.rope || 0;
-    const base = 3.55 + lv * 0.55;
-    return this.feverTimer > 0 ? base + 1.1 : base;
+    const base = 4.35 + lv * 0.62;
+    return this.feverTimer > 0 ? base + 1.2 : base;
   }
 
   getStartingRopes(bakraCount) {
@@ -203,7 +204,7 @@ export class BakraEngine {
 
   getCharaRadius() {
     const lv = this.save.upgrades.chara || 0;
-    return 3.3 + lv * 0.7;
+    return 4.1 + lv * 0.8;
   }
 
   getHelperCount() {
@@ -263,7 +264,7 @@ export class BakraEngine {
     this.cleanCatchStreak = 0;
 
     this.player.x = 0;
-    this.player.z = 2.4;
+    this.player.z = 3.6;
     this.player.vx = 0;
     this.player.vz = 0;
     this.player.facing = Math.PI;
@@ -310,12 +311,12 @@ export class BakraEngine {
 
   _spawnBakras() {
     const spots = [
-      { x: -2.6, z: 0.4 },
-      { x: 2.5, z: 0.2 },
-      { x: -1.8, z: 2.6 },
-      { x: 2.3, z: 2.4 },
-      { x: 0.2, z: 0.1 },
-      { x: -3.2, z: -0.4 },
+      { x: -3.8, z: 0.6 },
+      { x: 3.7, z: 0.4 },
+      { x: -2.8, z: 3.4 },
+      { x: 3.2, z: 3.2 },
+      { x: 0.3, z: -0.2 },
+      { x: -4.2, z: -0.8 },
     ];
     this.bakras = (this.level.bakras || ['desi', 'desi']).map((typeKey, i) => {
       const def = this.config.bakraTypes[typeKey] || this.config.bakraTypes.desi;
@@ -366,8 +367,8 @@ export class BakraEngine {
 
   _spawnMaskPickup() {
     if (this.maskPickup) return;
-    const x = this.rng() < 0.5 ? -2.05 : 2.05;
-    const z = -1.05;
+    const x = this.rng() < 0.5 ? -3.1 : 3.1;
+    const z = -1.6;
     this.maskPickup = { x, z, timer: 18 };
     this.emit('mask_spawned', { x, z });
   }
@@ -375,8 +376,8 @@ export class BakraEngine {
   _spawnRopePickup() {
     if (this.ropePickup || this.ropeDropsUsed >= 3) return;
     this.ropeDropsUsed += 1;
-    const x = clamp((this.rng() - 0.5) * 5.6, -2.8, 2.8);
-    const z = clamp(0.2 + (this.rng() - 0.5) * 2.6, -0.8, 2.4);
+    const x = clamp((this.rng() - 0.5) * 9.0, -4.5, 4.5);
+    const z = clamp(0.4 + (this.rng() - 0.5) * 3.8, -1.5, 3.6);
     this.ropePickup = { x, z, timer: 13 };
     this.emit('rope_pickup_spawned', { x, z });
   }
@@ -531,7 +532,7 @@ export class BakraEngine {
 
     const lv = this.save.upgrades.rope || 0;
     this.player.yankCd = 0.4;
-    const pullAmt = 0.8 + lv * 0.16;
+    const pullAmt = 1.05 + lv * 0.2;
     const tx = this.player.x * 0.65 + ARENA.pen.x * 0.35;
     const tz = this.player.z * 0.65 + ARENA.pen.z * 0.35;
     const dx = tx - bk.x;
@@ -593,8 +594,8 @@ export class BakraEngine {
     const cols = 3;
     const col = this.tiedCount % cols;
     const row = Math.floor(this.tiedCount / cols);
-    bk.x = ARENA.pen.x + (col - 1) * 0.72;
-    bk.z = ARENA.pen.z + (row === 0 ? -0.25 : 0.35);
+    bk.x = ARENA.pen.x + (col - 1) * 1.1;
+    bk.z = ARENA.pen.z + (row === 0 ? -0.35 : 0.45);
     bk.vx = 0;
     bk.vz = 0;
     bk.facing = 0;
@@ -900,6 +901,7 @@ export class BakraEngine {
     p.z = clamp(p.z + p.vz * dt, ARENA.minZ, ARENA.maxZ);
     this._deflectProp(p, ARENA.sabziCart);
     this._deflectProp(p, ARENA.charpai);
+    this._deflectProp(p, ARENA.rickshaw);
 
     const spdNow = Math.hypot(p.vx, p.vz);
     if (spdNow > 0.2) p.animPhase += dt * (7 + spdNow * 1.15);
@@ -1016,7 +1018,7 @@ export class BakraEngine {
         const dx = p.x - bk.x;
         const dz = p.z - bk.z;
         const dist = Math.hypot(dx, dz) || 0.001;
-        const maxRope = 2.05;
+        const maxRope = 2.2;
         const awayX = bk.x - ARENA.pen.x;
         const awayZ = bk.z - ARENA.pen.z;
         const awayD = Math.hypot(awayX, awayZ) || 1;
@@ -1038,7 +1040,7 @@ export class BakraEngine {
         bk.facing = Math.atan2(dx, dz);
         bk.animPhase += dt * 11;
 
-        if (isInsidePen(bk.x, bk.z, 0.25) || (isInsidePen(p.x, p.z, 0.1) && dist2D(bk.x, bk.z, ARENA.pen.x, ARENA.pen.z) <= 2.15)) {
+        if (isInsidePen(bk.x, bk.z, 0.3) || (isInsidePen(p.x, p.z, 0.15) && dist2D(bk.x, bk.z, ARENA.pen.x, ARENA.pen.z) <= 2.55)) {
           this._tieBakra(bk);
           continue;
         }
@@ -1102,7 +1104,7 @@ export class BakraEngine {
 
       if (bk.state === 'charge') {
         bk.stateTimer -= dt;
-        const cSpd = bk.type === 'turbo' ? 6.9 : 5.6;
+        const cSpd = bk.type === 'turbo' ? 8.1 : 6.5;
         bk.vx = bk.chargeDirX * cSpd;
         bk.vz = bk.chargeDirZ * cSpd;
         const nextX = bk.x + bk.vx * dt;
@@ -1110,7 +1112,7 @@ export class BakraEngine {
         const hitWall = nextX <= ARENA.minX + 0.28 || nextX >= ARENA.maxX - 0.28 || nextZ <= ARENA.minZ + 0.28 || nextZ >= ARENA.maxZ - 0.28;
         bk.x = clamp(nextX, ARENA.minX + 0.25, ARENA.maxX - 0.25);
         bk.z = clamp(nextZ, ARENA.minZ + 0.25, ARENA.maxZ - 0.25);
-        const hitProp = this._deflectProp(bk, ARENA.sabziCart) || this._deflectProp(bk, ARENA.charpai);
+        const hitProp = this._deflectProp(bk, ARENA.sabziCart) || this._deflectProp(bk, ARENA.charpai) || this._deflectProp(bk, ARENA.rickshaw);
         bk.animPhase += dt * 18;
 
         if (dist2D(bk.x, bk.z, p.x, p.z) <= 0.82 && p.invulnTimer <= 0) {
@@ -1243,6 +1245,7 @@ export class BakraEngine {
       bk.z = clamp(bk.z + bk.vz * dt, ARENA.minZ + 0.3, ARENA.maxZ - 0.3);
       this._deflectProp(bk, ARENA.sabziCart);
       this._deflectProp(bk, ARENA.charpai);
+      this._deflectProp(bk, ARENA.rickshaw);
       if (Math.hypot(bk.vx, bk.vz) > 0.2) {
         bk.facing = lerpAngle(bk.facing, Math.atan2(bk.vx, bk.vz), 1 - Math.exp(-10 * dt));
         bk.animPhase += dt * 10;

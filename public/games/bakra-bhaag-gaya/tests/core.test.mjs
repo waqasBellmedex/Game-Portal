@@ -42,10 +42,12 @@ test('Limited Ropes: Starts at bakras + 2, consumes on throw, rewards +1 on 2x s
     assert.equal(eng.tetheredId, bk.id);
 
     eng.commandClickGround(ARENA.pen.x, ARENA.pen.z);
-    advance(eng, 2.6);
-    if (bk.state === 'tethered') {
-      eng.player.yankCd = 0;
-      eng.yankRope();
+    for (let step = 0; step < 5 && bk.state === 'tethered'; step++) {
+      advance(eng, 0.7);
+      if (bk.state === 'tethered') {
+        eng.player.yankCd = 0;
+        eng.yankRope();
+      }
     }
     assert.equal(bk.state, 'tied');
   }
