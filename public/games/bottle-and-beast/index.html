@@ -76,8 +76,23 @@
       display: flex; align-items: center; gap: 6px;
       font-size: 12px; font-weight: 900; text-shadow: 0 2px 5px rgba(0,0,0,0.9);
     }
-    #wave-badge { color: #93c5fd; }
+    #wave-badge {
+      pointer-events: auto; cursor: pointer;
+      color: #fde047; background: rgba(15,23,42,0.78);
+      border: 1px solid rgba(251,191,36,0.45); border-radius: 7px;
+      padding: 1px 6px; font-weight: 900; font-size: 11px;
+    }
     #timer-text { color: #f8fafc; }
+    .coin-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(250,204,21,0.45);
+      border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 900;
+      color: #fde047;
+    }
+    .coin-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b);
+    }
 
     .hud-right { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
     #btn-pause {
@@ -100,6 +115,7 @@
       border-radius: 999px; padding: 2px 8px;
     }
     .obj-chip.bottles { color: #4ade80; }
+    .obj-chip.flying { color: #fda4af; }
     .obj-chip.beasts { color: #c4b5fd; }
 
     #boss-bar-wrap {
@@ -212,6 +228,38 @@
       background: rgba(30, 41, 59, 0.9); color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.3);
     }
+    #levels-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .lvl-btn {
+      border: 1px solid rgba(251,191,36,0.45); border-radius: 12px;
+      padding: 10px 4px; background: rgba(15,23,42,0.88);
+      color: #f8fafc; font-weight: 900; font-size: 14px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .lvl-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a; border-color: #fde047;
+    }
+    .lvl-btn:disabled {
+      opacity: 0.38; border-color: rgba(148,163,184,0.22); cursor: not-allowed;
+    }
+    .lvl-sub { font-size: 9px; font-weight: 800; opacity: 0.85; }
+    .upgrade-box {
+      background: rgba(15,23,42,0.75); border: 1px solid rgba(251,191,36,0.38);
+      border-radius: 14px; padding: 10px 12px; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .upgrade-info { font-size: 12px; font-weight: 800; color: #f8fafc; line-height: 1.3; }
+    .upgrade-sub { font-size: 10px; font-weight: 700; color: #94a3b8; }
+    #btn-buy-mag {
+      border: 0; border-radius: 10px; padding: 8px 11px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16; font-weight: 900; font-size: 11px; cursor: pointer; white-space: nowrap;
+    }
+    #btn-buy-mag:disabled {
+      background: rgba(51,65,85,0.8); color: #94a3b8; cursor: not-allowed;
+    }
 
     /* 9:16 Loading Splash matching assets/loading.jpg */
     #loading-splash {
@@ -269,8 +317,9 @@
       <div class="hud-center">
         <div class="timer-bar"><div id="timer-fill"></div></div>
         <div class="timer-meta">
-          <span id="wave-badge">W1</span>
-          <span id="timer-text">0:50</span>
+          <button id="wave-badge" type="button" title="Levels &amp; Upgrades">W1 ▾</button>
+          <span id="timer-text">0:46</span>
+          <span class="coin-pill"><span class="coin-dot"></span><span id="coins-text">0</span></span>
         </div>
       </div>
       <div class="hud-right">
@@ -280,8 +329,9 @@
     </header>
 
     <div id="obj-strip">
-      <span id="obj-bottles" class="obj-chip bottles">BOTTLES 0/6</span>
-      <span id="obj-beasts" class="obj-chip beasts" hidden>BEASTS 0</span>
+      <span id="obj-bottles" class="obj-chip bottles">GREEN 0/5</span>
+      <span id="obj-flying" class="obj-chip flying">FLY 0/5</span>
+      <span id="obj-beasts" class="obj-chip beasts" hidden>EVILS 0</span>
     </div>
 
     <div id="boss-bar-wrap" hidden>
@@ -303,8 +353,25 @@
         <h2 data-tone="neutral">PAUSED</h2>
         <div id="pause-stats" class="modal-stats">Wave 1 • Best 0</div>
         <button id="btn-resume" class="btn-primary" type="button">Resume</button>
+        <button id="btn-open-levels" class="btn-secondary" type="button">Levels &amp; Mag Upgrade</button>
         <button id="btn-mute" class="btn-secondary" type="button">Sound: ON</button>
         <button id="btn-restart-wave" class="btn-secondary" type="button">Restart Wave</button>
+      </div>
+    </div>
+
+    <div id="levels-modal" class="modal-backdrop" hidden>
+      <div class="modal-card">
+        <h2 data-tone="neutral">LEVELS &amp; ARMORY</h2>
+        <div id="levels-coins" class="modal-stats">Coins: 0</div>
+        <div class="upgrade-box">
+          <div>
+            <div id="mag-upg-title" class="upgrade-info">MAG 12 → 15</div>
+            <div id="mag-upg-sub" class="upgrade-sub">Capacity Upgrade</div>
+          </div>
+          <button id="btn-buy-mag" type="button">1,150 ●</button>
+        </div>
+        <div id="levels-grid"></div>
+        <button id="btn-close-levels" class="btn-secondary" type="button">Close</button>
       </div>
     </div>
 
@@ -313,7 +380,8 @@
         <h2 id="end-title" data-tone="win">WAVE CLEAR!</h2>
         <div id="end-stats" class="modal-stats">Score: 0</div>
         <button id="btn-end-primary" class="btn-primary" type="button">Next Wave ▶</button>
-        <button id="btn-end-secondary" class="btn-secondary" type="button" hidden>Restart Run</button>
+        <button id="btn-end-levels" class="btn-secondary" type="button">Levels &amp; Upgrade</button>
+        <button id="btn-end-secondary" class="btn-secondary" type="button" hidden>Restart Wave 1</button>
       </div>
     </div>
   </main>

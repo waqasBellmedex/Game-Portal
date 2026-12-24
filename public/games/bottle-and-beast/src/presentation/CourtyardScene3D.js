@@ -177,9 +177,9 @@ export class CourtyardScene3D {
     this.scene.fog = new THREE.FogExp2(0x162640, 0.024);
     this.scene.environment = createMoonEnv(this.renderer);
 
-    this.camera = new THREE.PerspectiveCamera(62, 9 / 16, 0.1, 80);
-    this.baseCamPos = new THREE.Vector3(0, 2.15, 2.45);
-    this.baseLookAt = new THREE.Vector3(0, 1.82, -9.2);
+    this.camera = new THREE.PerspectiveCamera(72, 9 / 16, 0.1, 80);
+    this.baseCamPos = new THREE.Vector3(0, 2.25, 2.85);
+    this.baseLookAt = new THREE.Vector3(0, 1.75, -9.2);
     this.camera.position.copy(this.baseCamPos);
     this.camera.lookAt(this.baseLookAt);
     this.scene.add(this.camera);
@@ -315,38 +315,29 @@ export class CourtyardScene3D {
       this.scene.add(step);
     }
 
-    // Courtyard pillars matching bottleSlots mounts — tucked comfortably inside 360x640 portrait FOV!
+    // Wide-open courtyard pillars pushed outward & lower so Dragon, Saw & bottles are NEVER hidden!
     const pillarPositions = [
-      { x: -2.18, z: -6.3, h: 1.88 },
-      { x: 2.18, z: -6.3, h: 1.88 },
-      { x: -1.78, z: -5.1, h: 1.45 },
-      { x: 1.78, z: -5.1, h: 1.45 },
+      { x: -2.55, z: -6.3, h: 1.62 },
+      { x: 2.55, z: -6.3, h: 1.62 },
+      { x: -2.35, z: -5.0, h: 1.28 },
+      { x: 2.35, z: -5.0, h: 1.28 },
     ];
     for (const p of pillarPositions) {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.68, p.h - 0.14, 0.68), stoneMat);
-      col.position.set(p.x, (p.h - 0.14) * 0.5, p.z);
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.58, p.h - 0.12, 0.58), stoneMat);
+      col.position.set(p.x, (p.h - 0.12) * 0.5, p.z);
       col.castShadow = true;
       col.receiveShadow = true;
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.82), stoneMat);
-      cap.position.set(p.x, p.h - 0.07, p.z);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.12, 0.72), stoneMat);
+      cap.position.set(p.x, p.h - 0.06, p.z);
       cap.castShadow = true;
       cap.receiveShadow = true;
       this.scene.add(col, cap);
     }
 
-    // Horizontal steel rail track for the sweeping Circular Saw
-    const rail = new THREE.Mesh(
-      new THREE.BoxGeometry(6.2, 0.08, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.8 })
-    );
-    rail.position.set(0, 0.04, -4.1);
-    rail.receiveShadow = true;
-    this.scene.add(rail);
-
-    // Side low stone walls framing the courtyard
+    // Side low stone walls widened outward so arena feels open and clear
     for (const side of [-1, 1]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.8, 12), stoneMat);
-      wall.position.set(side * 4.5, 0.9, -7.2);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.8, 13), stoneMat);
+      wall.position.set(side * 5.2, 0.9, -7.2);
       wall.castShadow = true;
       wall.receiveShadow = true;
       this.scene.add(wall);
@@ -376,17 +367,20 @@ export class CourtyardScene3D {
     this.thrownGroup = new THREE.Group();
     this.scene.add(this.envGroup, this.bottlesGroup, this.thrownGroup);
 
-    // Saw actor group
+    // Incoming destructible Saw actor group (flies straight toward player; no rolling rail!)
     this.sawGroup = new THREE.Group();
     this.sawGroup.visible = false;
     this.sawSpinNode = new THREE.Group();
     this.sawGroup.add(this.sawSpinNode);
-    // Fair raycast hitbox matching saw blade sweep
+    this.sawRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.76, 0.82, 28),
+      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+    );
+    this.sawGroup.add(this.sawRing);
     this.sawHitMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.76, 0.76, 0.35, 16),
+      new THREE.SphereGeometry(0.92, 14, 14),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    this.sawHitMesh.rotation.x = Math.PI / 2;
     this.sawGroup.add(this.sawHitMesh);
     this.scene.add(this.sawGroup);
 
@@ -411,20 +405,48 @@ export class CourtyardScene3D {
     this.oniGroup.add(this.oniHitMesh);
     this.scene.add(this.oniGroup);
 
-    // Dragon Turtle actor group (distinct face vs armored shell hitboxes!)
+    // Dragon Turtle actor group (center lane, distinct face vs armored shell hitboxes + 3D fire breath!)
     this.turtleGroup = new THREE.Group();
     this.turtleGroup.visible = false;
     this.turtleFaceHit = new THREE.Mesh(
-      new THREE.SphereGeometry(0.46, 12, 12),
+      new THREE.SphereGeometry(0.54, 12, 12),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    this.turtleFaceHit.position.set(0, 0.72, 0.68);
+    this.turtleFaceHit.position.set(0, 0.78, 0.76);
     this.turtleShellHit = new THREE.Mesh(
-      new THREE.SphereGeometry(0.86, 12, 12),
+      new THREE.SphereGeometry(0.96, 12, 12),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    this.turtleShellHit.position.set(0, 0.62, -0.05);
-    this.turtleGroup.add(this.turtleFaceHit, this.turtleShellHit);
+    this.turtleShellHit.position.set(0, 0.66, -0.05);
+
+    // Fiery dragon breath cone + mouth glow sprite (lights up when z >= fireStartZ)
+    const fireConeGeo = new THREE.ConeGeometry(0.78, 2.5, 14, 1, true);
+    fireConeGeo.rotateX(Math.PI / 2);
+    this.turtleFireCone = new THREE.Mesh(
+      fireConeGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0xff6b1a,
+        transparent: true,
+        opacity: 0.7,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+    );
+    this.turtleFireCone.position.set(0, 0.74, 2.05);
+    this.turtleFireCone.visible = false;
+
+    this.turtleMouthGlow = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: this.orangeGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    this.turtleMouthGlow.position.set(0, 0.78, 0.88);
+    this.turtleMouthGlow.scale.set(1.4, 1.4, 1);
+    this.turtleMouthGlow.visible = false;
+
+    this.turtleFireLight = new THREE.PointLight(0xff6b1a, 0, 9);
+    this.turtleFireLight.position.set(0, 0.9, 1.2);
+
+    this.turtleGroup.add(this.turtleFaceHit, this.turtleShellHit, this.turtleFireCone, this.turtleMouthGlow, this.turtleFireLight);
     this.scene.add(this.turtleGroup);
   }
 
@@ -527,20 +549,20 @@ export class CourtyardScene3D {
     }
 
     this.mountTopY = new Map([
-      ['pillar_far_l', 1.88],
-      ['pillar_far_r', 1.88],
-      ['pillar_near_l', 1.45],
-      ['pillar_near_r', 1.45],
+      ['pillar_far_l', 1.62],
+      ['pillar_far_r', 1.62],
+      ['pillar_near_l', 1.28],
+      ['pillar_near_r', 1.28],
       ['fence_l', 1.56],
       ['fence_r', 1.56],
       ['ground_l', 0.0],
       ['ground_r', 0.0],
     ]);
 
-    // 6. Tire stacks + orange traffic cones matching bottleSlots tire_l & tire_r
+    // 6. Tire stacks + orange traffic cones matching widened bottleSlots tire_l & tire_r
     for (const cfg of [
-      { x: -1.45, z: -7.3, ry: 0.3, mount: 'tire_l' },
-      { x: 1.48, z: -7.1, ry: -0.4, mount: 'tire_r' },
+      { x: -1.85, z: -7.25, ry: 0.3, mount: 'tire_l' },
+      { x: 1.85, z: -7.25, ry: -0.4, mount: 'tire_r' },
     ]) {
       const tires = normalizeModel(this.templates.tire_cones.clone(true), 1.35);
       enableShadows(tires);
@@ -584,11 +606,18 @@ export class CourtyardScene3D {
     this.muzzleFlash.position.copy(this.muzzleLocalPos);
     this.muzzleLight.position.copy(this.muzzleLocalPos);
 
-    // 9. Circular saw visual inside sawSpinNode
-    const saw = normalizeModel(this.templates.circular_saw.clone(true), 1.55);
+    // 9. Incoming Circular Saw visual inside sawSpinNode (bigger & clearer when flying toward player)
+    const saw = normalizeModel(this.templates.circular_saw.clone(true), 1.65);
     enableShadows(saw);
-    // Center saw vertically around spin axle
-    saw.position.y -= 0.72;
+    saw.position.y -= 0.78;
+    saw.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        obj.material = obj.material.clone();
+        obj.material.emissive = new THREE.Color(0x000000);
+        obj.material.emissiveIntensity = 0;
+      }
+    });
+    this.sawModel = saw;
     this.sawSpinNode.add(saw);
 
     // 10. Oni Head visual
@@ -605,8 +634,8 @@ export class CourtyardScene3D {
     this.oniModel = oni;
     this.oniGroup.add(oni);
 
-    // 11. Dragon Turtle visual
-    const turtle = normalizeModel(this.templates.dragon_turtle.clone(true), 1.48);
+    // 11. Dragon Turtle visual (scaled bolder for open center lane)
+    const turtle = normalizeModel(this.templates.dragon_turtle.clone(true), 1.65);
     enableShadows(turtle);
     turtle.traverse((obj) => {
       if (obj.isMesh && obj.material) {
@@ -796,10 +825,13 @@ export class CourtyardScene3D {
       life: 0.65,
     });
 
-    // Impact particle bursts — real glass shatter for bottles!
+    // Impact particle bursts — real glass shatter for bottles, metal explosion for saw crash!
     if (outcome === 'bottle') this.spawnGlassShatter(aimPoint, 'emerald');
     else if (outcome === 'thrown_bottle') this.spawnGlassShatter(aimPoint, 'cursed');
-    else if (outcome === 'ricochet') this.spawnBurst(aimPoint, 0xfb923c, 22, 6.2);
+    else if (outcome === 'saw_crash') {
+      this.spawnBurst(aimPoint, 0xfb923c, 34, 7.2);
+      this.spawnBurst(aimPoint, 0x94a3b8, 18, 5.5);
+    } else if (outcome === 'saw_hit') this.spawnBurst(aimPoint, 0xfb923c, 18, 5.8);
     else if (outcome === 'oni_banish') this.spawnBurst(aimPoint, 0x818cf8, 34, 6.5);
     else if (outcome === 'oni_hit') this.spawnBurst(aimPoint, 0xa78bfa, 12, 3.8);
     else if (outcome === 'turtle_banish') this.spawnBurst(aimPoint, 0xfacc15, 28, 5.5);
@@ -969,13 +1001,26 @@ export class CourtyardScene3D {
       }
     }
 
-    // 3. Sync Circular Saw blocker
-    this.sawGroup.visible = snap.saw.enabled;
-    if (snap.saw.enabled) {
-      this.sawGroup.position.set(snap.saw.x, snap.saw.y, snap.saw.z);
-      this.sawSpinNode.rotation.z = snap.saw.spinAngle;
-      if (Math.random() < 0.28) {
-        this.spawnBurst(new THREE.Vector3(snap.saw.x, snap.saw.y - 0.18, snap.saw.z + 0.05), 0xfb923c, 1, 2.2);
+    // 3. Sync incoming destructible Circular Saw (no rolling rail!)
+    this.sawGroup.visible = Boolean(snap.sawActive);
+    if (snap.sawActive) {
+      const s = snap.sawActive;
+      this.sawGroup.position.set(s.x, s.y, s.z);
+      this.sawSpinNode.rotation.z = s.spinAngle;
+      this.sawRing.lookAt(this.camera.position);
+      const hpRatio = Math.max(0.1, s.hp / Math.max(1, s.maxHp));
+      this.sawRing.material.color.setHex(hpRatio < 0.4 ? 0xef4444 : 0xf97316);
+      this.sawRing.scale.setScalar(0.95 + Math.sin(timeSec * 16) * 0.06);
+      if (this.sawModel) {
+        this.sawModel.traverse((obj) => {
+          if (obj.isMesh && obj.material?.emissive) {
+            obj.material.emissive.setHex(s.hitFlash > 0 ? 0xfef08a : 0x000000);
+            obj.material.emissiveIntensity = s.hitFlash > 0 ? 1.3 : 0;
+          }
+        });
+      }
+      if (Math.random() < 0.35) {
+        this.spawnBurst(new THREE.Vector3(s.x, s.y - 0.15, s.z + 0.1), 0xfb923c, 1, 2.5);
       }
     }
 
@@ -993,10 +1038,10 @@ export class CourtyardScene3D {
       this.oniLight.color.setHex(windup > 0.15 ? 0xf43f5e : 0x818cf8);
       this.oniLight.intensity = o.hitFlash > 0 ? 32 : windup > 0.15 ? 28 : 18 + Math.sin(timeSec * 6) * 4;
 
-      const chargeRatio = Math.max(0.1, o.chargeTimer / Math.max(0.01, o.chargeMax));
-      this.oniTelegraphRing.scale.setScalar(0.65 + chargeRatio * 0.95);
-      this.oniTelegraphRing.material.color.setHex(windup > 0.15 ? 0xf43f5e : chargeRatio < 0.36 ? 0xef4444 : 0xff8a1a);
-      this.oniTelegraphRing.material.opacity = windup > 0.15 ? 0.95 : 0.45 + (1 - chargeRatio) * 0.5;
+      const closeness = Math.max(0, Math.min(1, (o.z - o.startZ) / Math.max(0.5, o.attackZ - o.startZ)));
+      this.oniTelegraphRing.scale.setScalar(0.68 + (1 - closeness) * 0.65);
+      this.oniTelegraphRing.material.color.setHex(windup > 0.15 ? 0xf43f5e : closeness > 0.65 ? 0xef4444 : 0xff8a1a);
+      this.oniTelegraphRing.material.opacity = windup > 0.15 ? 0.95 : 0.45 + closeness * 0.48;
 
       if (this.oniModel) {
         this.oniModel.traverse((obj) => {
@@ -1010,21 +1055,41 @@ export class CourtyardScene3D {
       this.oniLight.intensity = 0;
     }
 
-    // 5. Sync Dragon Turtle
+    // 5. Sync Dragon Turtle (center lane + blazing 3D fire breath when near!)
     this.turtleGroup.visible = Boolean(snap.turtleActive);
     if (snap.turtleActive) {
       const t = snap.turtleActive;
       this.turtleGroup.position.set(t.x, t.y + Math.abs(Math.sin(t.waddlePhase)) * 0.08, t.z);
       this.turtleGroup.rotation.z = Math.sin(t.waddlePhase) * 0.06;
       this.turtleGroup.lookAt(0, t.y, this.camera.position.z);
+
+      const firing = Boolean(t.breathingFire);
+      this.turtleFireCone.visible = firing;
+      this.turtleMouthGlow.visible = firing;
+      if (firing) {
+        const f = t.fireRatio || 0;
+        const flicker = 0.85 + Math.sin(timeSec * 36) * 0.2;
+        this.turtleFireCone.scale.set(0.6 + f * 0.75, 0.6 + f * 0.75, (0.45 + f * 0.9) * flicker);
+        this.turtleFireCone.material.opacity = 0.4 + f * 0.48;
+        this.turtleMouthGlow.scale.setScalar(1.2 + f * 1.1);
+        this.turtleFireLight.intensity = 16 + f * 22;
+        if (Math.random() < 0.6) {
+          this.spawnBurst(new THREE.Vector3(t.x, t.y + 0.78, t.z + 1.15), Math.random() < 0.5 ? 0xff6b1a : 0xfacc15, 2, 3.6);
+        }
+      } else {
+        this.turtleFireLight.intensity = 0;
+      }
+
       if (this.turtleModel) {
         this.turtleModel.traverse((obj) => {
           if (obj.isMesh && obj.material?.emissive) {
-            obj.material.emissive.setHex(t.hitFlash > 0 ? 0xfef08a : 0x000000);
-            obj.material.emissiveIntensity = t.hitFlash > 0 ? 1.1 : 0;
+            obj.material.emissive.setHex(t.hitFlash > 0 ? 0xfef08a : firing ? 0x9a3412 : 0x000000);
+            obj.material.emissiveIntensity = t.hitFlash > 0 ? 1.1 : firing ? 0.45 : 0;
           }
         });
       }
+    } else {
+      this.turtleFireLight.intensity = 0;
     }
 
     // 6. Animate Pistol Rig: stays low-ready so courtyard is wide open; snaps up to point when firing!
@@ -1158,8 +1223,8 @@ export class CourtyardScene3D {
     const h = this.container.clientHeight || 640;
     const aspect = w / h;
     this.camera.aspect = aspect;
-    // Widen FOV slightly on narrow portrait screens so all 10 bottle slots stay 100% visible!
-    this.camera.fov = aspect < 0.72 ? 68 : aspect < 1.05 ? 60 : 54;
+    // Widen FOV on narrow portrait screens so all 10 bottle slots & wide open center lane fit cleanly!
+    this.camera.fov = aspect < 0.72 ? 72 : aspect < 1.05 ? 62 : 56;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
   }

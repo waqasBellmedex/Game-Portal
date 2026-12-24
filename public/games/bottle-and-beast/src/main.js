@@ -1,5 +1,5 @@
 import { BeastEngine } from './core/BeastEngine.js';
-import { parseSafeSave } from './core/SchemaValidator.js';
+import { getMagCapacityForLevel, getNextMagUpgradeCost, parseSafeSave } from './core/SchemaValidator.js';
 import { AudioEngine } from './presentation/AudioEngine.js';
 import { CourtyardScene3D } from './presentation/CourtyardScene3D.js';
 import { PortalBridge } from './presentation/PortalBridge.js';
@@ -21,8 +21,10 @@ const el = {
   timerFill: document.getElementById('timer-fill'),
   timerText: document.getElementById('timer-text'),
   waveBadge: document.getElementById('wave-badge'),
+  coinsText: document.getElementById('coins-text'),
   heartsRow: document.getElementById('hearts-row'),
   objBottles: document.getElementById('obj-bottles'),
+  objFlying: document.getElementById('obj-flying'),
   objBeasts: document.getElementById('obj-beasts'),
   bossWrap: document.getElementById('boss-bar-wrap'),
   bossFill: document.getElementById('boss-fill'),
@@ -34,20 +36,29 @@ const el = {
   pauseModal: document.getElementById('pause-modal'),
   pauseStats: document.getElementById('pause-stats'),
   btnResume: document.getElementById('btn-resume'),
+  btnOpenLevels: document.getElementById('btn-open-levels'),
   btnMute: document.getElementById('btn-mute'),
   btnRestartWave: document.getElementById('btn-restart-wave'),
+  levelsModal: document.getElementById('levels-modal'),
+  levelsCoins: document.getElementById('levels-coins'),
+  levelsGrid: document.getElementById('levels-grid'),
+  magUpgTitle: document.getElementById('mag-upg-title'),
+  magUpgSub: document.getElementById('mag-upg-sub'),
+  btnBuyMag: document.getElementById('btn-buy-mag'),
+  btnCloseLevels: document.getElementById('btn-close-levels'),
   endModal: document.getElementById('end-modal'),
   endTitle: document.getElementById('end-title'),
   endStats: document.getElementById('end-stats'),
   btnEndPrimary: document.getElementById('btn-end-primary'),
+  btnEndLevels: document.getElementById('btn-end-levels'),
   btnEndSecondary: document.getElementById('btn-end-secondary'),
 };
 
-function readSave(maxWave) {
+function readSave(maxWave, maxMagLevel) {
   try {
-    return parseSafeSave(window.localStorage.getItem(SAVE_KEY), maxWave);
+    return parseSafeSave(window.localStorage.getItem(SAVE_KEY), maxWave, maxMagLevel);
   } catch {
-    return parseSafeSave(null, maxWave);
+    return parseSafeSave(null, maxWave, maxMagLevel);
   }
 }
 
@@ -71,7 +82,7 @@ function spawnPopup(text, clientX, clientY, kind = 'bottle') {
   const node = document.createElement('div');
   node.className = `popup ${kind}`;
   node.textContent = text;
-  node.style.left = `${Math.max(40, Math.min(rect.width - 40, clientX - rect.left))}px`;
+  node.style.left = `${Math.max(46, Math.min(rect.width - 46, clientX - rect.left))}px`;
   node.style.top = `${Math.max(70, Math.min(rect.height - 90, clientY - rect.top))}px`;
   el.popups.appendChild(node);
   window.setTimeout(() => node.remove(), 800);
@@ -81,7 +92,7 @@ let scene3d = null;
 let engine = null;
 let audio = null;
 let bridge = null;
-let save = { highestWave: 1, bestScore: 0, muted: false };
+let save = { highestWave: 1, bestScore: 0, coins: 0, magLevel: 0, muted: false };
 let paused = false;
 let lastFrameMs = 0;
 let rafId = 0;
@@ -91,6 +102,29 @@ let flashTimer = 0;
 let crackTimer = 0;
 let endReported = false;
 let elapsedVisual = 0;
+let waveCoinsCommitted = 0;
+
+function syncWaveCoinsToSave() {
+  if (!engine) return;
+  const delta = engine.waveCoins - waveCoinsCommitted;
+  if (delta > 0) {
+    save.coins += delta;
+    waveCoinsCommitted = engine.waveCoins;
+    writeSave(save);
+  }
+}
+
+function startWave(waveNum, keepScore = false) {
+  syncWaveCoinsToSave();
+  waveCoinsCommitted = 0;
+  endReported = false;
+  paused = false;
+  el.pauseModal.hidden = true;
+  el.levelsModal.hidden = true;
+  el.endModal.hidden = true;
+  engine.loadWave(waveNum, keepScore);
+  updateHud(engine.getSnapshot());
+}
 
 function showReticle(clientX, clientY, ricochet = false) {
   const rect = el.stage.getBoundingClientRect();
@@ -116,10 +150,12 @@ function triggerGlassCrack() {
 }
 
 function updateHud(snap) {
+  syncWaveCoinsToSave();
   el.scoreText.textContent = snap.score.toLocaleString();
   el.comboPill.textContent = `x${snap.combo}`;
   el.comboPill.classList.toggle('hot', snap.combo >= 3);
-  el.waveBadge.textContent = `W${snap.wave}`;
+  el.waveBadge.textContent = `W${snap.wave} ▾`;
+  el.coinsText.textContent = save.coins.toLocaleString();
   el.timerText.textContent = formatTime(snap.timeLeft);
   const pct = Math.max(0, Math.min(100, (snap.timeLeft / Math.max(1, snap.timerSeconds)) * 100));
   el.timerFill.style.width = `${pct}%`;
@@ -131,19 +167,31 @@ function updateHud(snap) {
   }
   if (el.heartsRow.innerHTML !== heartsHtml) el.heartsRow.innerHTML = heartsHtml;
 
-  el.objBottles.textContent = `BOTTLES ${Math.min(snap.bottlesShattered, snap.bottlesQuota)}/${snap.bottlesQuota}`;
-  const beastsLeft = snap.oniRemaining + snap.turtleRemaining;
-  if (beastsLeft > 0) {
+  el.objBottles.textContent = `GREEN ${Math.min(snap.courtyardShattered, snap.courtyardQuota)}/${snap.courtyardQuota}`;
+  el.objFlying.hidden = snap.flyingQuota <= 0;
+  el.objFlying.textContent = `FLY ${Math.min(snap.flyingShattered, snap.flyingQuota)}/${snap.flyingQuota}`;
+
+  const evilsLeft = snap.sawRemaining + snap.oniRemaining + snap.turtleRemaining;
+  if (evilsLeft > 0) {
     el.objBeasts.hidden = false;
-    el.objBeasts.textContent = `BEASTS ${beastsLeft}`;
+    el.objBeasts.textContent = `EVILS ${evilsLeft}`;
   } else {
     el.objBeasts.hidden = true;
   }
 
-  if (snap.oniActive && (snap.oniActive.isBoss || snap.oniActive.maxHp >= 4)) {
+  // Boss / active threat HP bar priority: Oni > Saw > Dragon Turtle
+  if (snap.oniActive) {
     el.bossWrap.hidden = false;
     el.bossLabel.textContent = snap.oniActive.isBoss ? 'ONI LORD' : 'ONI HEAD';
     el.bossFill.style.width = `${Math.max(0, (snap.oniActive.hp / snap.oniActive.maxHp) * 100)}%`;
+  } else if (snap.sawActive) {
+    el.bossWrap.hidden = false;
+    el.bossLabel.textContent = 'FLYING SAW';
+    el.bossFill.style.width = `${Math.max(0, (snap.sawActive.hp / snap.sawActive.maxHp) * 100)}%`;
+  } else if (snap.turtleActive) {
+    el.bossWrap.hidden = false;
+    el.bossLabel.textContent = snap.turtleActive.breathingFire ? 'DRAGON 🔥 FIRE!' : 'FIRE DRAGON';
+    el.bossFill.style.width = `${Math.max(0, (snap.turtleActive.hp / snap.turtleActive.maxHp) * 100)}%`;
   } else {
     el.bossWrap.hidden = true;
   }
@@ -154,28 +202,83 @@ function updateHud(snap) {
   el.reloadInd.hidden = !snap.reloading;
 }
 
+function renderLevelsModal() {
+  if (!engine) return;
+  syncWaveCoinsToSave();
+  el.levelsCoins.innerHTML = `Coins: <strong>${save.coins.toLocaleString()}</strong> • Unlocked: ${save.highestWave}/${engine.totalWaves}`;
+
+  const curCap = getMagCapacityForLevel(engine.config, save.magLevel);
+  const nextCost = getNextMagUpgradeCost(engine.config, save.magLevel);
+  if (nextCost === null) {
+    el.magUpgTitle.textContent = `MAG ${curCap} (MAX)`;
+    el.magUpgSub.textContent = 'Fully upgraded!';
+    el.btnBuyMag.textContent = 'MAXED';
+    el.btnBuyMag.disabled = true;
+  } else {
+    const nextCap = curCap + engine.config.magStep;
+    el.magUpgTitle.textContent = `MAG ${curCap} → ${nextCap}`;
+    el.magUpgSub.textContent = `+${engine.config.magStep} rounds per reload`;
+    el.btnBuyMag.textContent = `${nextCost.toLocaleString()} ●`;
+    el.btnBuyMag.disabled = save.coins < nextCost;
+  }
+
+  el.levelsGrid.innerHTML = '';
+  for (const w of engine.data.waves) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `lvl-btn${w.wave === engine.currentWave.wave ? ' active' : ''}`;
+    const unlocked = w.wave <= save.highestWave;
+    btn.disabled = !unlocked;
+
+    const tags = [];
+    if (w.turtle.enabled) tags.push('🐉');
+    if (w.saw.enabled) tags.push('⚙');
+    if (w.oni.enabled) tags.push(w.oni.isBoss ? '👑' : '👹');
+    const sub = unlocked ? (tags.length ? tags.join('') : '🍾') : '🔒';
+    btn.innerHTML = `<span>${w.wave}</span><span class="lvl-sub">${sub}</span>`;
+    btn.addEventListener('click', () => {
+      if (!unlocked) return;
+      startWave(w.wave, false);
+    });
+    el.levelsGrid.appendChild(btn);
+  }
+}
+
+function openLevelsModal() {
+  if (!engine) return;
+  paused = true;
+  el.pauseModal.hidden = true;
+  renderLevelsModal();
+  el.levelsModal.hidden = false;
+}
+
+function closeLevelsModal() {
+  el.levelsModal.hidden = true;
+  if (engine && engine.state === 'playing' && el.endModal.hidden) {
+    paused = false;
+  }
+}
+
 function handleEndState(snap) {
   if (endReported) return;
   endReported = true;
   paused = false;
   el.pauseModal.hidden = true;
+  el.levelsModal.hidden = true;
+  syncWaveCoinsToSave();
 
   if (snap.score > save.bestScore) save.bestScore = snap.score;
   if (snap.state === 'wave_clear') {
+    // Permanently unlock next level in localStorage — stays open!
     save.highestWave = Math.max(save.highestWave, Math.min(snap.totalWaves, snap.wave + 1));
     writeSave(save);
     audio.playWaveClear();
     bridge.score(snap.score, snap.wave);
-    el.endTitle.textContent = `WAVE ${snap.wave} CLEAR!`;
+    el.endTitle.textContent = `LEVEL ${snap.wave} CLEAR!`;
     el.endTitle.dataset.tone = 'win';
-    el.endStats.innerHTML = `Score: <strong>${snap.score.toLocaleString()}</strong> • Accuracy: ${snap.accuracy}%<br>Best: ${save.bestScore.toLocaleString()}`;
-    el.btnEndPrimary.textContent = `Wave ${snap.wave + 1} ▶`;
-    el.btnEndPrimary.onclick = () => {
-      el.endModal.hidden = true;
-      endReported = false;
-      engine.loadWave(snap.wave + 1, true);
-      updateHud(engine.getSnapshot());
-    };
+    el.endStats.innerHTML = `Score: <strong>${snap.score.toLocaleString()}</strong> • +${snap.waveCoins} coins<br>Total Coins: <strong>${save.coins.toLocaleString()}</strong> • Level ${snap.wave + 1} Unlocked!`;
+    el.btnEndPrimary.textContent = `Level ${snap.wave + 1} ▶`;
+    el.btnEndPrimary.onclick = () => startWave(snap.wave + 1, true);
     el.btnEndSecondary.hidden = true;
   } else if (snap.state === 'victory') {
     save.highestWave = snap.totalWaves;
@@ -184,14 +287,9 @@ function handleEndState(snap) {
     bridge.over(snap.score, snap.wave);
     el.endTitle.textContent = 'CURSE BROKEN!';
     el.endTitle.dataset.tone = 'win';
-    el.endStats.innerHTML = `Final Score: <strong>${snap.score.toLocaleString()}</strong> • Accuracy: ${snap.accuracy}%<br>All 12 waves cleared! Best: ${save.bestScore.toLocaleString()}`;
+    el.endStats.innerHTML = `Final Score: <strong>${snap.score.toLocaleString()}</strong> • Accuracy: ${snap.accuracy}%<br>All 12 levels cleared! Coins: <strong>${save.coins.toLocaleString()}</strong>`;
     el.btnEndPrimary.textContent = 'Play Again';
-    el.btnEndPrimary.onclick = () => {
-      el.endModal.hidden = true;
-      endReported = false;
-      engine.loadWave(1, false);
-      updateHud(engine.getSnapshot());
-    };
+    el.btnEndPrimary.onclick = () => startWave(1, false);
     el.btnEndSecondary.hidden = true;
   } else {
     writeSave(save);
@@ -199,22 +297,12 @@ function handleEndState(snap) {
     bridge.over(snap.score, snap.wave);
     el.endTitle.textContent = snap.failReason === 'timeout' ? 'TIME EXPIRED!' : 'GATE BREACHED!';
     el.endTitle.dataset.tone = 'lose';
-    el.endStats.innerHTML = `Wave ${snap.wave} • Score: <strong>${snap.score.toLocaleString()}</strong><br>Best: ${save.bestScore.toLocaleString()}`;
-    el.btnEndPrimary.textContent = 'Retry Wave';
-    el.btnEndPrimary.onclick = () => {
-      el.endModal.hidden = true;
-      endReported = false;
-      engine.loadWave(snap.wave, false);
-      updateHud(engine.getSnapshot());
-    };
+    el.endStats.innerHTML = `Level ${snap.wave} • Score: <strong>${snap.score.toLocaleString()}</strong><br>+${snap.waveCoins} coins saved • Total: ${save.coins.toLocaleString()}`;
+    el.btnEndPrimary.textContent = `Retry Level ${snap.wave}`;
+    el.btnEndPrimary.onclick = () => startWave(snap.wave, false);
     el.btnEndSecondary.hidden = false;
-    el.btnEndSecondary.textContent = 'Restart Wave 1';
-    el.btnEndSecondary.onclick = () => {
-      el.endModal.hidden = true;
-      endReported = false;
-      engine.loadWave(1, false);
-      updateHud(engine.getSnapshot());
-    };
+    el.btnEndSecondary.textContent = 'Restart Level 1';
+    el.btnEndSecondary.onclick = () => startWave(1, false);
   }
   el.endModal.hidden = false;
 }
@@ -222,8 +310,9 @@ function handleEndState(snap) {
 function setPaused(nextPaused) {
   if (!engine || engine.state !== 'playing') return;
   paused = nextPaused;
+  el.levelsModal.hidden = true;
   el.pauseModal.hidden = !paused;
-  el.pauseStats.textContent = `Wave ${engine.currentWave.wave} • Best ${save.bestScore.toLocaleString()}`;
+  el.pauseStats.textContent = `Level ${engine.currentWave.wave} • Coins ${save.coins.toLocaleString()} • Best ${save.bestScore.toLocaleString()}`;
   el.btnMute.textContent = `Sound: ${save.muted ? 'OFF' : 'ON'}`;
 }
 
@@ -241,7 +330,7 @@ function handleTapShot(clientX, clientY) {
 
   audio.playShot();
   scene3d.triggerShotVfx(aimPoint, res.outcome);
-  showReticle(clientX, clientY, res.outcome === 'ricochet');
+  showReticle(clientX, clientY, res.outcome === 'saw_hit');
 
   if (res.outcome === 'bottle') {
     audio.playBottleShatter(res.combo);
@@ -250,9 +339,12 @@ function handleTapShot(clientX, clientY) {
   } else if (res.outcome === 'thrown_bottle') {
     audio.playBottleShatter(res.combo + 1);
     spawnPopup(`DEFLECT +${res.points}`, clientX, clientY, 'ammo');
-  } else if (res.outcome === 'ricochet') {
+  } else if (res.outcome === 'saw_crash') {
+    audio.playSawCrash();
+    spawnPopup(`CRASHED +${res.points}`, clientX, clientY, 'banish');
+  } else if (res.outcome === 'saw_hit') {
     audio.playSawRicochet();
-    spawnPopup('RICOCHET!', clientX, clientY, 'ricochet');
+    spawnPopup(`PUSH +${res.points}`, clientX, clientY, 'ricochet');
   } else if (res.outcome === 'oni_banish') {
     audio.playBanish();
     spawnPopup(`${res.isBoss ? 'BOSS ' : ''}BANISHED +${res.points}`, clientX, clientY, 'banish');
@@ -264,7 +356,7 @@ function handleTapShot(clientX, clientY) {
     spawnPopup(`CRUSHED +${res.points}`, clientX, clientY, 'banish');
   } else if (res.outcome === 'turtle_face') {
     audio.playEnemyHit(false);
-    spawnPopup(`CRIT +${res.points}`, clientX, clientY, 'bottle');
+    spawnPopup(`PUSH BACK +${res.points}`, clientX, clientY, 'bottle');
   } else if (res.outcome === 'turtle_shell') {
     audio.playEnemyHit(true);
     spawnPopup(`ARMOR +${res.points}`, clientX, clientY, 'ricochet');
@@ -289,11 +381,16 @@ function loop(nowMs) {
       elapsedVisual += dt;
       const events = engine.step(dt, paused);
       for (const ev of events) {
-        if (ev.type === 'oni_spawn') audio.playOniRoar();
-        if (ev.type === 'oni_throw') audio.playOniRoar();
+        if (ev.type === 'oni_spawn' || ev.type === 'oni_throw') audio.playOniRoar();
+        if (ev.type === 'saw_spawn') audio.playSawRicochet();
         if (ev.type === 'player_hit') {
           if (ev.source === 'thrown_bottle') {
             audio.playGlassCrash();
+            triggerGlassCrack();
+          } else if (ev.source === 'dragon_fire') {
+            audio.playFireBlast();
+          } else if (ev.source === 'saw') {
+            audio.playSawCrash();
             triggerGlassCrack();
           } else {
             audio.playPlayerHurt();
@@ -304,10 +401,14 @@ function loop(nowMs) {
           const rect = el.stage.getBoundingClientRect();
           const msg =
             ev.source === 'thrown_bottle'
-              ? 'CURSED BOTTLE -1♥'
-              : ev.source === 'oni'
-                ? 'ONI SLAM -1♥'
-                : 'BITE -1♥';
+              ? 'BOTTLE HIT -1♥'
+              : ev.source === 'dragon_fire'
+                ? 'DRAGON FIRE -1♥'
+                : ev.source === 'saw'
+                  ? 'SAW HIT -1♥'
+                  : ev.source === 'oni'
+                    ? 'ONI SLAM -1♥'
+                    : 'BITE -1♥';
           spawnPopup(msg, rect.left + rect.width / 2, rect.top + rect.height * 0.48, 'hurt');
         }
       }
@@ -330,16 +431,22 @@ async function boot() {
     if (!res.ok) throw new Error(`HTTP ${res.status} loading levels.json`);
     const levelsData = await res.json();
 
-    engine = new BeastEngine(levelsData);
-    save = readSave(engine.totalWaves);
+    const maxWaves = levelsData.waves?.length || 12;
+    const maxMag = levelsData.config?.magUpgradeCosts?.length || 5;
+    save = readSave(maxWaves, maxMag);
+    engine = new BeastEngine(levelsData, Math.random, save.magLevel);
+
+    // Optional ?wave=N query param (respects unlocked waves OR allows QA preview via &preview=1)
     try {
-      const wParam = parseInt(new URLSearchParams(window.location.search).get('wave') || '', 10);
+      const qs = new URLSearchParams(window.location.search);
+      const wParam = parseInt(qs.get('wave') || '', 10);
       if (Number.isInteger(wParam) && wParam >= 1 && wParam <= engine.totalWaves) {
         engine.loadWave(wParam, false);
       }
     } catch {
       // Ignore malformed query string
     }
+
     audio = new AudioEngine(save.muted);
     bridge = new PortalBridge();
 
@@ -393,30 +500,44 @@ el.btnReload.addEventListener('click', () => {
   }
 });
 
+el.waveBadge.addEventListener('click', () => openLevelsModal());
 el.btnPause.addEventListener('click', () => setPaused(!paused));
 el.btnResume.addEventListener('click', () => setPaused(false));
+el.btnOpenLevels.addEventListener('click', () => openLevelsModal());
+el.btnEndLevels.addEventListener('click', () => openLevelsModal());
+el.btnCloseLevels.addEventListener('click', () => closeLevelsModal());
+
+el.btnBuyMag.addEventListener('click', () => {
+  if (!engine) return;
+  const cost = getNextMagUpgradeCost(engine.config, save.magLevel);
+  if (cost === null || save.coins < cost) return;
+  save.coins -= cost;
+  save.magLevel += 1;
+  writeSave(save);
+  engine.setMagLevel(save.magLevel);
+  audio.playWaveClear();
+  renderLevelsModal();
+  updateHud(engine.getSnapshot());
+});
+
 el.btnMute.addEventListener('click', () => {
   save.muted = !save.muted;
   audio.setMuted(save.muted);
   writeSave(save);
   el.btnMute.textContent = `Sound: ${save.muted ? 'OFF' : 'ON'}`;
 });
-el.btnRestartWave.addEventListener('click', () => {
-  if (!engine) return;
-  endReported = false;
-  engine.loadWave(engine.currentWave.wave, false);
-  setPaused(false);
-  updateHud(engine.getSnapshot());
-});
+el.btnRestartWave.addEventListener('click', () => startWave(engine.currentWave.wave, false));
 
 el.splashRetry.addEventListener('click', () => boot());
 window.addEventListener('resize', () => scene3d?.resize());
 window.addEventListener('blur', () => {
   activePointerId = null;
-  if (engine?.state === 'playing' && el.splash.classList.contains('fade-out')) setPaused(true);
+  if (engine?.state === 'playing' && el.splash.classList.contains('fade-out') && el.levelsModal.hidden) {
+    setPaused(true);
+  }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && engine?.state === 'playing' && el.splash.classList.contains('fade-out')) {
+  if (document.hidden && engine?.state === 'playing' && el.splash.classList.contains('fade-out') && el.levelsModal.hidden) {
     setPaused(true);
   }
 });

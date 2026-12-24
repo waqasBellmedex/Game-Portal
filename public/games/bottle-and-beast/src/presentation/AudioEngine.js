@@ -188,6 +188,50 @@ export class AudioEngine {
     });
   }
 
+  playSawCrash() {
+    if (!this._ready()) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(640, t);
+    osc.frequency.exponentialRampToValueAtTime(68, t + 0.36);
+    g.gain.setValueAtTime(0.24, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.4);
+    if (this.noiseBuffer) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.26, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      src.connect(ng).connect(this.ctx.destination);
+      src.start(t);
+      src.stop(t + 0.34);
+    }
+  }
+
+  playFireBlast() {
+    if (!this._ready()) return;
+    const t = this.ctx.currentTime;
+    if (this.noiseBuffer) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1400, t);
+      lp.frequency.exponentialRampToValueAtTime(220, t + 0.42);
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.32, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+      src.connect(lp).connect(ng).connect(this.ctx.destination);
+      src.start(t);
+      src.stop(t + 0.45);
+    }
+  }
+
   playGlassCrash() {
     if (!this._ready()) return;
     const t = this.ctx.currentTime;

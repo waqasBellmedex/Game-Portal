@@ -6,6 +6,8 @@
 export const DEFAULT_SAVE = Object.freeze({
   highestWave: 1,
   bestScore: 0,
+  coins: 0,
+  magLevel: 0,
   muted: false,
 });
 
@@ -17,9 +19,6 @@ function isFiniteNonNegative(n) {
   return typeof n === 'number' && Number.isFinite(n) && n >= 0;
 }
 
-/**
- * Validates and normalizes levels.json. Throws with a clear message on invalid data.
- */
 export function validateLevelsData(raw) {
   if (!raw || typeof raw !== 'object') {
     throw new Error('levels.json must be an object');
@@ -85,70 +84,98 @@ export function validateLevelsData(raw) {
     const saw = w.saw || {};
     const oni = w.oni || {};
     const turtle = w.turtle || {};
+    const flyingShare =
+      typeof w.flyingBottleShare === 'number' && Number.isFinite(w.flyingBottleShare)
+        ? Math.max(0, Math.min(0.9, w.flyingBottleShare))
+        : 0.5;
 
     return {
       wave: waveNum,
       title: typeof w.title === 'string' && w.title.trim() ? w.title.trim() : `Wave ${waveNum}`,
       bottleQuota: w.bottleQuota,
+      flyingBottleShare: flyingShare,
+      flyingInterval: isFinitePositive(w.flyingInterval) ? w.flyingInterval : 2.3,
+      flyingFlightSeconds: isFinitePositive(w.flyingFlightSeconds) ? w.flyingFlightSeconds : 2.4,
+      maxFlyingBottles: Number.isInteger(w.maxFlyingBottles) && w.maxFlyingBottles >= 0 ? w.maxFlyingBottles : 2,
       maxActiveBottles: Math.min(
         safeSlots.length,
-        Math.max(1, Number.isInteger(w.maxActiveBottles) ? w.maxActiveBottles : config.maxActiveBottles || 5)
+        Math.max(1, Number.isInteger(w.maxActiveBottles) ? w.maxActiveBottles : config.maxActiveBottles || 4)
       ),
       timerSeconds: w.timerSeconds,
       allowedSlots: safeSlots,
       saw: {
         enabled: Boolean(saw.enabled),
-        speed: isFiniteNonNegative(saw.speed) ? saw.speed : 0,
-        rangeX: isFinitePositive(saw.rangeX) ? saw.rangeX : 2.4,
-        y: Number.isFinite(saw.y) ? saw.y : 0.45,
-        z: Number.isFinite(saw.z) ? saw.z : -4.1,
-        radius: isFinitePositive(saw.radius) ? saw.radius : 0.75,
+        count: Number.isInteger(saw.count) && saw.count >= 0 ? saw.count : 0,
+        hp: isFiniteNonNegative(saw.hp) ? saw.hp : 0,
+        flySpeed: isFiniteNonNegative(saw.flySpeed) ? saw.flySpeed : 1.4,
+        startZ: Number.isFinite(saw.startZ) ? saw.startZ : -9.4,
+        attackZ: Number.isFinite(saw.attackZ) ? saw.attackZ : -1.5,
+        knockback: isFinitePositive(saw.knockback) ? saw.knockback : 1.45,
+        respawnDelay: isFinitePositive(saw.respawnDelay) ? saw.respawnDelay : 1.7,
       },
       oni: {
+        enabled: Boolean(oni.enabled ?? (oni.count > 0)),
         count: Number.isInteger(oni.count) && oni.count >= 0 ? oni.count : 0,
         hp: isFiniteNonNegative(oni.hp) ? oni.hp : 0,
-        chargeSeconds: isFinitePositive(oni.chargeSeconds) ? oni.chargeSeconds : 4.0,
-        hoverSpeed: isFiniteNonNegative(oni.hoverSpeed) ? oni.hoverSpeed : 0.8,
-        flySpeed: isFiniteNonNegative(oni.flySpeed) ? oni.flySpeed : 1.0,
-        startZ: Number.isFinite(oni.startZ) ? oni.startZ : (oni.isBoss ? -8.6 : -9.0),
-        attackZ: Number.isFinite(oni.attackZ) ? oni.attackZ : -1.8,
-        knockback: isFinitePositive(oni.knockback) ? oni.knockback : 1.45,
+        hoverSpeed: isFiniteNonNegative(oni.hoverSpeed) ? oni.hoverSpeed : 0.85,
+        flySpeed: isFiniteNonNegative(oni.flySpeed) ? oni.flySpeed : 1.2,
+        startZ: Number.isFinite(oni.startZ) ? oni.startZ : (oni.isBoss ? -8.8 : -9.2),
+        attackZ: Number.isFinite(oni.attackZ) ? oni.attackZ : -1.6,
+        knockback: isFinitePositive(oni.knockback) ? oni.knockback : 1.35,
         throwEnabled: Boolean(oni.throwEnabled),
-        throwInterval: isFinitePositive(oni.throwInterval) ? oni.throwInterval : 3.4,
-        throwFlightSeconds: isFinitePositive(oni.throwFlightSeconds) ? oni.throwFlightSeconds : 2.4,
-        maxThrownBottles: Number.isInteger(oni.maxThrownBottles) && oni.maxThrownBottles >= 0 ? oni.maxThrownBottles : 1,
-        respawnDelay: isFinitePositive(oni.respawnDelay) ? oni.respawnDelay : 1.5,
+        throwInterval: isFinitePositive(oni.throwInterval) ? oni.throwInterval : 3.0,
+        respawnDelay: isFinitePositive(oni.respawnDelay) ? oni.respawnDelay : 1.6,
         isBoss: Boolean(oni.isBoss),
       },
       turtle: {
+        enabled: Boolean(turtle.enabled ?? (turtle.count > 0)),
         count: Number.isInteger(turtle.count) && turtle.count >= 0 ? turtle.count : 0,
         hp: isFiniteNonNegative(turtle.hp) ? turtle.hp : 0,
-        crawlSpeed: isFiniteNonNegative(turtle.crawlSpeed) ? turtle.crawlSpeed : 0.45,
-        startZ: Number.isFinite(turtle.startZ) ? turtle.startZ : -9.8,
-        attackZ: Number.isFinite(turtle.attackZ) ? turtle.attackZ : -2.9,
-        knockback: isFinitePositive(turtle.knockback) ? turtle.knockback : 1.35,
-        respawnDelay: isFinitePositive(turtle.respawnDelay) ? turtle.respawnDelay : 1.6,
+        crawlSpeed: isFiniteNonNegative(turtle.crawlSpeed) ? turtle.crawlSpeed : 0.72,
+        startZ: Number.isFinite(turtle.startZ) ? turtle.startZ : -9.6,
+        attackZ: Number.isFinite(turtle.attackZ) ? turtle.attackZ : -2.4,
+        fireStartZ: Number.isFinite(turtle.fireStartZ) ? turtle.fireStartZ : -5.4,
+        fireChargeSeconds: isFinitePositive(turtle.fireChargeSeconds) ? turtle.fireChargeSeconds : 1.6,
+        knockback: isFinitePositive(turtle.knockback) ? turtle.knockback : 1.5,
+        respawnDelay: isFinitePositive(turtle.respawnDelay) ? turtle.respawnDelay : 1.7,
       },
     };
   });
 
+  const upgradeCosts = Array.isArray(config.magUpgradeCosts)
+    ? config.magUpgradeCosts.filter((c) => isFinitePositive(c)).map((c) => Math.floor(c))
+    : [900, 1800, 3000, 4500, 6500];
+
+  const coinsCfg = config.coins && typeof config.coins === 'object' ? config.coins : {};
+
   return {
     config: {
       magSize: Math.floor(config.magSize),
+      magStep: Math.max(1, Math.floor(config.magStep ?? 3)),
+      magUpgradeCosts: upgradeCosts,
       reloadDuration: config.reloadDuration,
       maxHearts: Math.floor(config.maxHearts),
       maxCombo: Math.floor(config.maxCombo),
       bottleBaseScore: Math.floor(config.bottleBaseScore),
-      thrownBottleScore: Math.max(0, Math.floor(config.thrownBottleScore ?? 150)),
-      streakAmmoEvery: Math.max(1, Math.floor(config.streakAmmoEvery ?? 3)),
-      streakAmmoBonus: Math.max(0, Math.floor(config.streakAmmoBonus ?? 2)),
-      oniBanishScore: Math.max(0, Math.floor(config.oniBanishScore ?? 500)),
-      turtleBanishScore: Math.max(0, Math.floor(config.turtleBanishScore ?? 400)),
-      clearTimeBonusPerSec: Math.max(0, Math.floor(config.clearTimeBonusPerSec ?? 20)),
-      invulnerabilitySeconds: Math.max(0.2, Number.isFinite(config.invulnerabilitySeconds) ? config.invulnerabilitySeconds : 1.1),
-      sawPauseSeconds: Math.max(0, Number.isFinite(config.sawPauseSeconds) ? config.sawPauseSeconds : 0.3),
+      flyingBottleScore: Math.max(0, Math.floor(config.flyingBottleScore ?? 150)),
+      streakAmmoEvery: Math.max(1, Math.floor(config.streakAmmoEvery ?? 4)),
+      streakAmmoBonus: Math.max(0, Math.floor(config.streakAmmoBonus ?? 1)),
+      oniBanishScore: Math.max(0, Math.floor(config.oniBanishScore ?? 550)),
+      turtleBanishScore: Math.max(0, Math.floor(config.turtleBanishScore ?? 450)),
+      sawCrashScore: Math.max(0, Math.floor(config.sawCrashScore ?? 500)),
+      clearTimeBonusPerSec: Math.max(0, Math.floor(config.clearTimeBonusPerSec ?? 18)),
+      invulnerabilitySeconds: Math.max(0.2, Number.isFinite(config.invulnerabilitySeconds) ? config.invulnerabilitySeconds : 1.0),
       bottleRespawnDelay: Math.max(0.1, Number.isFinite(config.bottleRespawnDelay) ? config.bottleRespawnDelay : 0.55),
-      maxActiveBottles: Math.max(1, Math.floor(config.maxActiveBottles ?? 5)),
+      maxActiveBottles: Math.max(1, Math.floor(config.maxActiveBottles ?? 4)),
+      coins: {
+        bottle: Math.max(0, Math.floor(coinsCfg.bottle ?? 8)),
+        flyingBottle: Math.max(0, Math.floor(coinsCfg.flyingBottle ?? 12)),
+        oni: Math.max(0, Math.floor(coinsCfg.oni ?? 70)),
+        turtle: Math.max(0, Math.floor(coinsCfg.turtle ?? 55)),
+        saw: Math.max(0, Math.floor(coinsCfg.saw ?? 60)),
+        levelClearBase: Math.max(0, Math.floor(coinsCfg.levelClearBase ?? 30)),
+        levelClearPerWave: Math.max(0, Math.floor(coinsCfg.levelClearPerWave ?? 12)),
+      },
     },
     bottleSlots: bottleSlots.map((s) => ({
       id: s.id,
@@ -161,11 +188,19 @@ export function validateLevelsData(raw) {
   };
 }
 
-/**
- * Safely validates a persisted save payload (EC-9).
- * Rejects NaN, negatives, corrupted JSON strings, or out-of-range waves.
- */
-export function parseSafeSave(rawInput, maxWave = 12) {
+export function getMagCapacityForLevel(config, magLevel = 0) {
+  const maxLv = config.magUpgradeCosts.length;
+  const lv = Math.max(0, Math.min(maxLv, Math.floor(Number.isFinite(magLevel) ? magLevel : 0)));
+  return config.magSize + lv * config.magStep;
+}
+
+export function getNextMagUpgradeCost(config, magLevel = 0) {
+  const lv = Math.max(0, Math.floor(Number.isFinite(magLevel) ? magLevel : 0));
+  if (lv >= config.magUpgradeCosts.length) return null;
+  return config.magUpgradeCosts[lv];
+}
+
+export function parseSafeSave(rawInput, maxWave = 12, maxMagLevel = 5) {
   let obj = rawInput;
   if (typeof rawInput === 'string') {
     try {
@@ -178,6 +213,7 @@ export function parseSafeSave(rawInput, maxWave = 12) {
     return { ...DEFAULT_SAVE };
   }
   const safeMaxWave = Math.max(1, Math.floor(Number.isFinite(maxWave) ? maxWave : 12));
+  const safeMaxMag = Math.max(0, Math.floor(Number.isFinite(maxMagLevel) ? maxMagLevel : 5));
   const highestWave =
     typeof obj.highestWave === 'number' && Number.isFinite(obj.highestWave) && obj.highestWave >= 1
       ? Math.min(safeMaxWave, Math.floor(obj.highestWave))
@@ -186,6 +222,14 @@ export function parseSafeSave(rawInput, maxWave = 12) {
     typeof obj.bestScore === 'number' && Number.isFinite(obj.bestScore) && obj.bestScore >= 0
       ? Math.floor(obj.bestScore)
       : DEFAULT_SAVE.bestScore;
+  const coins =
+    typeof obj.coins === 'number' && Number.isFinite(obj.coins) && obj.coins >= 0
+      ? Math.floor(obj.coins)
+      : DEFAULT_SAVE.coins;
+  const magLevel =
+    typeof obj.magLevel === 'number' && Number.isFinite(obj.magLevel) && obj.magLevel >= 0
+      ? Math.min(safeMaxMag, Math.floor(obj.magLevel))
+      : DEFAULT_SAVE.magLevel;
   const muted = typeof obj.muted === 'boolean' ? obj.muted : DEFAULT_SAVE.muted;
-  return { highestWave, bestScore, muted };
+  return { highestWave, bestScore, coins, magLevel, muted };
 }
