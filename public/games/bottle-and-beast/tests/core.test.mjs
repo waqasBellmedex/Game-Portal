@@ -37,21 +37,27 @@ test('levels.json v2 passes schema validation with staged evil intros and rising
   assert.ok(validated.waves[4].flyingFlightSeconds > validated.waves[11].flyingFlightSeconds);
 });
 
-test('Level 1 splits quota into half courtyard + half incoming flying bottles', () => {
+test('Level 1 launches 2 simultaneous flying red bottles with faster speeds on later levels', () => {
   const engine = new BeastEngine(levelsJson, seededRng(1));
-  assert.equal(engine.courtyardQuota, 5);
-  assert.equal(engine.flyingQuota, 5);
+  assert.equal(engine.courtyardQuota, 6);
+  assert.equal(engine.flyingQuota, 6);
+  assert.equal(engine.currentWave.volleySize, 2);
 
-  let spawned = false;
+  let spawned = 0;
   for (let i = 0; i < 30; i++) {
     const evs = engine.step(0.1);
-    if (evs.some((e) => e.type === 'flying_bottle_spawn')) {
-      spawned = true;
-      break;
-    }
+    spawned += evs.filter((e) => e.type === 'flying_bottle_spawn').length;
+    if (spawned > 0) break;
   }
-  assert.equal(spawned, true, 'Flying bottles must appear right from Level 1');
-  assert.ok(engine.thrownBottles.length >= 1);
+  assert.equal(spawned, 2, 'Level 1 must launch 2 flying red bottles simultaneously');
+  assert.equal(engine.thrownBottles.length, 2);
+
+  // Level 4+ ramps up to 3 simultaneous bottles with longer break between volleys
+  const w4 = levelsJson.waves[3];
+  assert.equal(w4.volleySize, 3);
+  assert.ok(w4.flyingInterval >= 4.0);
+  assert.ok(levelsJson.waves[0].flyingFlightSeconds > w4.flyingFlightSeconds);
+  assert.ok(w4.flyingFlightSeconds > levelsJson.waves[11].flyingFlightSeconds);
 
   // Shooting flying bottle mid-air counts toward flyingQuota & grants coins
   const tb = engine.thrownBottles[0];
@@ -85,32 +91,41 @@ test('Destructible incoming Circular Saw flies forward, knocks back, and crashes
   assert.ok(engine.waveCoins >= engine.config.coins.saw);
 });
 
-test('Dragon Turtle walks in open center lane, breathes fire when near, and face shot interrupts fire', () => {
+test('Dragon Turtle breathes surging fire if ignored for 2s (1.5s late), stops immediately when shot', () => {
   const engine = new BeastEngine(levelsJson, seededRng(3));
   engine.loadWave(3, false);
-  for (let i = 0; i < 20; i++) engine.step(0.1);
+  // Spawn Dragon (at 1.0s)
+  for (let i = 0; i < 12; i++) engine.step(0.1);
   assert.ok(engine.turtleActive);
-  assert.ok(Math.abs(engine.turtleActive.x) <= 0.65, 'Dragon must stay in open center lane (not behind pillars)');
+  assert.ok(Math.abs(engine.turtleActive.x) <= 0.65, 'Dragon must stay in open center lane');
 
-  // Advance dragon into fire range
-  engine.turtleActive.z = engine.turtleActive.fireStartZ + 0.1;
-  engine.turtleActive.knockbackTimer = 0;
-  engine.step(0.1);
+  // Ignore Dragon for 2.0s -> he starts blowing fire even from far back!
+  let started = false;
+  for (let i = 0; i < 25; i++) {
+    const evs = engine.step(0.1);
+    if (evs.some((e) => e.type === 'dragon_fire_start')) {
+      started = true;
+      break;
+    }
+  }
+  assert.equal(started, true, 'Dragon must start blowing fire if ignored for 2.0s');
   assert.equal(engine.turtleActive.breathingFire, true);
 
-  // Face shot pushes back out of fire range & stops breath
+  // Shooting Dragon pushes him back, STOPS fire breath, and resets timer
   const f = engine.fire([{ kind: 'turtle_face', distance: 5 }]);
   assert.equal(f.outcome, 'turtle_face');
   assert.equal(engine.turtleActive.breathingFire, false);
+  assert.equal(engine.turtleActive.timeSinceHit, 0);
 
-  // Letting fire charge finish damages player
-  engine.turtleActive.z = engine.turtleActive.fireStartZ + 0.2;
-  engine.turtleActive.knockbackTimer = 0;
-  engine.step(0.1);
-  engine.turtleActive.fireChargeTimer = 0.02;
+  // Let fire start again AND reach player -> burns & deals -1 heart
+  engine.turtleActive.breathingFire = true;
+  engine.turtleActive.fireBeamProgress = 0.95;
   const evs = engine.step(0.1);
   assert.equal(evs.some((e) => e.type === 'player_hit' && e.source === 'dragon_fire'), true);
   assert.equal(engine.hearts, 2);
+
+  // Level 11+ tightens fire idle window to 1.5s
+  assert.equal(levelsJson.waves[10].turtle.fireIdleSeconds, 1.5);
 });
 
 test('EC-2 & EC-3: unlimited reserve auto-reloads and reload/pause/end states lock input', () => {

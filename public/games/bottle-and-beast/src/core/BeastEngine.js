@@ -162,15 +162,16 @@ export class BeastEngine {
     return true;
   }
 
-  _spawnFlyingBottle(wave, source = 'arch') {
+  _spawnFlyingBottle(wave, source = 'arch', laneOffset = 0, flightJitter = 0) {
     const fromOni = source === 'oni' && this.oniActive;
-    const startX = fromOni ? this.oniActive.x : (this.rng() - 0.5) * 2.2;
-    const startY = fromOni ? this.oniActive.y - 0.15 : 2.35 + (this.rng() - 0.5) * 0.6;
+    const startX = (fromOni ? this.oniActive.x : 0) + laneOffset * 0.95;
+    const startY = fromOni ? this.oniActive.y - 0.1 : 2.38 + Math.abs(laneOffset) * 0.15;
     const startZ = fromOni ? this.oniActive.z + 0.45 : -9.4;
-    const targetX = (this.rng() - 0.5) * 1.15;
-    const targetY = 1.62 + (this.rng() - 0.5) * 0.4;
+    const targetX = laneOffset * 1.15 + (this.rng() - 0.5) * 0.25;
+    const targetY = 1.62 + (this.rng() - 0.5) * 0.35;
     const targetZ = -0.35;
-    const flightSeconds = fromOni ? Math.max(1.45, wave.flyingFlightSeconds * 0.92) : wave.flyingFlightSeconds;
+    const baseFlight = fromOni ? Math.max(1.38, wave.flyingFlightSeconds * 0.92) : wave.flyingFlightSeconds;
+    const flightSeconds = Math.max(1.25, baseFlight + flightJitter);
 
     const tb = {
       id: this._nextEntityId++,
@@ -193,6 +194,20 @@ export class BeastEngine {
     };
     this.thrownBottles.push(tb);
     return tb;
+  }
+
+  _spawnFlyingVolley(wave, source = 'arch') {
+    const flyingNeeded = Math.max(0, this.flyingQuota - this.flyingShattered);
+    const room = Math.max(0, wave.maxFlyingBottles - this.thrownBottles.length);
+    const count = Math.min(wave.volleySize, flyingNeeded, room);
+    if (count <= 0) return [];
+    const lanes = count === 1 ? [0] : count === 2 ? [-0.85, 0.85] : [-1.05, 0, 1.05];
+    const spawned = [];
+    for (let i = 0; i < count; i++) {
+      // Tiny staggered arrival jitter so a 2-3 bottle volley feels organic and fair to snap-shoot!
+      spawned.push(this._spawnFlyingBottle(wave, source, lanes[i], i * 0.16));
+    }
+    return spawned;
   }
 
   _spawnSaw(wave) {
@@ -244,10 +259,11 @@ export class BeastEngine {
       z: wave.turtle.startZ,
       startZ: wave.turtle.startZ,
       attackZ: wave.turtle.attackZ,
-      fireStartZ: wave.turtle.fireStartZ,
-      fireChargeMax: wave.turtle.fireChargeSeconds,
-      fireChargeTimer: wave.turtle.fireChargeSeconds,
+      fireIdleMax: wave.turtle.fireIdleSeconds,
+      fireReachMax: wave.turtle.fireReachSeconds,
+      timeSinceHit: 0,
       breathingFire: false,
+      fireBeamProgress: 0,
       fireRatio: 0,
       hp: wave.turtle.hp,
       maxHp: wave.turtle.hp,
@@ -366,15 +382,17 @@ export class BeastEngine {
       this._spawnBottle(wave);
     }
 
-    // Incoming flying bottles from Level 1 onward (half of wave quota!)
+    // Incoming multi-bottle volleys from Level 1 onward (2-3 red bottles at once + longer break!)
     const flyingNeeded = Math.max(0, this.flyingQuota - this.flyingShattered);
-    if (flyingNeeded > 0 && this.thrownBottles.length < Math.min(wave.maxFlyingBottles, flyingNeeded)) {
+    if (flyingNeeded > 0 && this.thrownBottles.length === 0) {
       this.flyingSpawnTimer -= dt;
       if (this.flyingSpawnTimer <= 0) {
         const src = this.oniActive && wave.oni.throwEnabled ? 'oni' : 'arch';
-        const tb = this._spawnFlyingBottle(wave, src);
+        const burst = this._spawnFlyingVolley(wave, src);
         this.flyingSpawnTimer = wave.flyingInterval;
-        events.push({ type: 'flying_bottle_spawn', source: tb.source, bottleId: tb.id });
+        for (const tb of burst) {
+          events.push({ type: 'flying_bottle_spawn', source: tb.source, bottleId: tb.id });
+        }
       }
     }
 
@@ -473,31 +491,38 @@ export class BeastEngine {
         t.z += wave.turtle.crawlSpeed * dt;
       }
 
-      // Breathe fire when within fireStartZ! Player must shoot face to push it back.
-      if (t.z >= t.fireStartZ) {
-        t.breathingFire = true;
-        t.fireChargeTimer -= dt;
-        t.fireRatio = Math.max(0, Math.min(1, 1 - t.fireChargeTimer / t.fireChargeMax));
-        if (t.fireChargeTimer <= 0) {
-          const hurt = this._applyPlayerDamage();
-          t.fireChargeTimer = t.fireChargeMax;
+      // Dragon breathes surging fire if ignored for fireIdleMax (2.0s -> 1.5s)!
+      // Shooting him immediately stops the fire and resets the timer.
+      if (!t.breathingFire) {
+        t.timeSinceHit += dt;
+        if (t.timeSinceHit >= t.fireIdleMax) {
+          t.breathingFire = true;
+          t.fireBeamProgress = 0;
           t.fireRatio = 0;
-          t.z = Math.max(t.startZ, t.z - 0.85);
+          events.push({ type: 'dragon_fire_start' });
+        }
+      } else {
+        t.fireBeamProgress = Math.min(1, t.fireBeamProgress + dt / Math.max(0.4, t.fireReachMax));
+        t.fireRatio = t.fireBeamProgress;
+        if (t.fireBeamProgress >= 1) {
+          const hurt = this._applyPlayerDamage();
+          t.breathingFire = false;
+          t.fireBeamProgress = 0;
+          t.fireRatio = 0;
+          t.timeSinceHit = 0;
           if (hurt) {
             events.push({ type: 'player_hit', source: 'dragon_fire' });
           }
         }
-      } else {
-        t.breathingFire = false;
-        t.fireChargeTimer = Math.min(t.fireChargeMax, t.fireChargeTimer + dt * 0.9);
-        t.fireRatio = 0;
       }
 
       if (t.z >= t.attackZ) {
         const hurt = this._applyPlayerDamage();
-        t.z = Math.max(t.startZ, t.fireStartZ - 1.2);
+        t.z = Math.max(t.startZ, t.startZ + 2.0);
         t.breathingFire = false;
-        t.fireChargeTimer = t.fireChargeMax;
+        t.fireBeamProgress = 0;
+        t.fireRatio = 0;
+        t.timeSinceHit = 0;
         t.knockbackTimer = 0.45;
         if (hurt) {
           events.push({ type: 'player_hit', source: 'turtle' });
@@ -710,17 +735,13 @@ export class BeastEngine {
       const dmg = isFace ? 1 : 0.5;
       t.hp -= dmg;
       t.hitFlash = 0.2;
-      if (isFace) {
-        t.z = Math.max(t.startZ, t.z - this.currentWave.turtle.knockback);
-        t.knockbackTimer = 0.28;
-        if (t.z < t.fireStartZ) {
-          t.breathingFire = false;
-          t.fireChargeTimer = t.fireChargeMax;
-          t.fireRatio = 0;
-        }
-      } else {
-        t.z = Math.max(t.startZ, t.z - this.currentWave.turtle.knockback * 0.25);
-      }
+      // Shooting the Dragon pushes him back, STOPS fire breath immediately & resets idle timer!
+      t.breathingFire = false;
+      t.fireBeamProgress = 0;
+      t.fireRatio = 0;
+      t.timeSinceHit = 0;
+      t.z = Math.max(t.startZ, t.z - this.currentWave.turtle.knockback * (isFace ? 1 : 0.45));
+      t.knockbackTimer = isFace ? 0.3 : 0.16;
       if (t.hp <= 0) {
         const points = this.config.turtleBanishScore * this.combo;
         const coins = this.config.coins.turtle;

@@ -419,32 +419,33 @@ export class CourtyardScene3D {
     );
     this.turtleShellHit.position.set(0, 0.66, -0.05);
 
-    // Fiery dragon breath cone + mouth glow sprite (lights up when z >= fireStartZ)
-    const fireConeGeo = new THREE.ConeGeometry(0.78, 2.5, 14, 1, true);
-    fireConeGeo.rotateX(Math.PI / 2);
+    // Surging forward flame beam extending cleanly from mouth toward the player (+Z!)
+    const fireConeGeo = new THREE.ConeGeometry(0.56, 1.0, 14, 1, true);
+    fireConeGeo.translate(0, -0.5, 0); // Tip at (0,0,0), wide mouth at (0,-1,0)
+    fireConeGeo.rotateX(-Math.PI / 2); // Maps -Y -> +Z straight toward camera!
     this.turtleFireCone = new THREE.Mesh(
       fireConeGeo,
       new THREE.MeshBasicMaterial({
-        color: 0xff6b1a,
+        color: 0xff5a1a,
         transparent: true,
-        opacity: 0.7,
+        opacity: 0.72,
         blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide,
         depthWrite: false,
       })
     );
-    this.turtleFireCone.position.set(0, 0.74, 2.05);
+    this.turtleFireCone.position.set(0, 0.92, 0.85);
     this.turtleFireCone.visible = false;
 
     this.turtleMouthGlow = new THREE.Sprite(
       new THREE.SpriteMaterial({ map: this.orangeGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    this.turtleMouthGlow.position.set(0, 0.78, 0.88);
-    this.turtleMouthGlow.scale.set(1.4, 1.4, 1);
+    this.turtleMouthGlow.position.set(0, 0.92, 0.92);
+    this.turtleMouthGlow.scale.set(0.9, 0.9, 1);
     this.turtleMouthGlow.visible = false;
 
-    this.turtleFireLight = new THREE.PointLight(0xff6b1a, 0, 9);
-    this.turtleFireLight.position.set(0, 0.9, 1.2);
+    this.turtleFireLight = new THREE.PointLight(0xff6b1a, 0, 10);
+    this.turtleFireLight.position.set(0, 1.0, 1.6);
 
     this.turtleGroup.add(this.turtleFaceHit, this.turtleShellHit, this.turtleFireCone, this.turtleMouthGlow, this.turtleFireLight);
     this.scene.add(this.turtleGroup);
@@ -1067,14 +1068,17 @@ export class CourtyardScene3D {
       this.turtleFireCone.visible = firing;
       this.turtleMouthGlow.visible = firing;
       if (firing) {
-        const f = t.fireRatio || 0;
-        const flicker = 0.85 + Math.sin(timeSec * 36) * 0.2;
-        this.turtleFireCone.scale.set(0.6 + f * 0.75, 0.6 + f * 0.75, (0.45 + f * 0.9) * flicker);
-        this.turtleFireCone.material.opacity = 0.4 + f * 0.48;
-        this.turtleMouthGlow.scale.setScalar(1.2 + f * 1.1);
-        this.turtleFireLight.intensity = 16 + f * 22;
-        if (Math.random() < 0.6) {
-          this.spawnBurst(new THREE.Vector3(t.x, t.y + 0.78, t.z + 1.15), Math.random() < 0.5 ? 0xff6b1a : 0xfacc15, 2, 3.6);
+        const f = Math.max(0.05, t.fireBeamProgress || t.fireRatio || 0);
+        const distToCam = Math.max(1.5, this.camera.position.z - t.z - 0.85);
+        const beamLen = distToCam * f;
+        const flicker = 0.88 + Math.sin(timeSec * 38) * 0.16;
+        this.turtleFireCone.scale.set((0.45 + f * 0.95) * flicker, (0.45 + f * 0.95) * flicker, beamLen);
+        this.turtleFireCone.material.opacity = 0.45 + f * 0.4;
+        this.turtleMouthGlow.scale.setScalar(0.75 + f * 0.65);
+        this.turtleFireLight.intensity = 10 + f * 16;
+        if (Math.random() < 0.7) {
+          const tipZ = t.z + 0.85 + beamLen * 0.92;
+          this.spawnBurst(new THREE.Vector3(t.x, t.y + 0.92, tipZ), Math.random() < 0.5 ? 0xff5a1a : 0xfacc15, 2, 3.2);
         }
       } else {
         this.turtleFireLight.intensity = 0;

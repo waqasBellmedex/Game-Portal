@@ -383,6 +383,7 @@ function loop(nowMs) {
       for (const ev of events) {
         if (ev.type === 'oni_spawn' || ev.type === 'oni_throw') audio.playOniRoar();
         if (ev.type === 'saw_spawn') audio.playSawRicochet();
+        if (ev.type === 'dragon_fire_start') audio.playFireBlast();
         if (ev.type === 'player_hit') {
           if (ev.source === 'thrown_bottle') {
             audio.playGlassCrash();
