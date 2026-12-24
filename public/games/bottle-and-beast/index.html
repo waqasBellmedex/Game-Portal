@@ -31,6 +31,14 @@
     }
     #damage-flash.active { opacity: 1; }
 
+    /* Screen glass-crack overlay when a thrown cursed bottle hits the camera */
+    #crack-overlay {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 12; opacity: 0;
+      transition: opacity 1500ms ease-out;
+    }
+    #crack-overlay.show { opacity: 0.92; transition: none; }
+
     /* Top Minimal HUD */
     .top-hud {
       position: relative; z-index: 15; pointer-events: none;
@@ -241,6 +249,15 @@
 
     <div id="stage-3d"></div>
     <div id="damage-flash"></div>
+    <svg id="crack-overlay" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="rgba(255,228,236,0.9)" stroke-linecap="round">
+        <path d="M180 310 L132 230 L96 142 M132 230 L78 242 M180 310 L248 250 L322 184 M248 250 L292 292" stroke-width="2.4"/>
+        <path d="M180 310 L215 390 L264 520 M215 390 L166 462 L138 564 M180 310 L110 342 L34 388" stroke-width="2.2"/>
+        <path d="M180 310 L184 190 L210 92 M180 310 L268 348 L350 370 M152 276 L208 268 L228 324 L176 352 L140 318 Z" stroke-width="1.5" opacity="0.85"/>
+        <path d="M114 270 L180 228 L254 278 M234 362 L162 384 L112 340" stroke-width="1.2" opacity="0.7"/>
+      </g>
+      <circle cx="180" cy="310" r="18" fill="rgba(251,113,133,0.28)" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>
+    </svg>
     <div id="reticle"></div>
     <div id="popups"></div>
 

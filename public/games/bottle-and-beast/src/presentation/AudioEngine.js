@@ -188,6 +188,38 @@ export class AudioEngine {
     });
   }
 
+  playGlassCrash() {
+    if (!this._ready()) return;
+    const t = this.ctx.currentTime;
+    // Heavy shatter burst for incoming cursed bottle slamming the camera
+    if (this.noiseBuffer) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2800, t);
+      bp.Q.setValueAtTime(0.6, t);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.32, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      src.connect(bp).connect(g).connect(this.ctx.destination);
+      src.start(t);
+      src.stop(t + 0.34);
+    }
+    [1320, 1760, 2280, 960].forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t + i * 0.03);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.25 + i * 0.04);
+      g.gain.setValueAtTime(0.11, t + i * 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3 + i * 0.04);
+      osc.connect(g).connect(this.ctx.destination);
+      osc.start(t + i * 0.03);
+      osc.stop(t + 0.32 + i * 0.04);
+    });
+  }
+
   playPlayerHurt() {
     if (!this._ready()) return;
     const t = this.ctx.currentTime;

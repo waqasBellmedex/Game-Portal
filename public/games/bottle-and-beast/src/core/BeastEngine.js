@@ -31,6 +31,7 @@ export class BeastEngine {
     this.bottlesQuota = 1;
     this.bottleRespawnQueue = [];
     this.bottles = [];
+    this.thrownBottles = [];
 
     this.oniRemaining = 0;
     this.oniActive = null;
@@ -91,6 +92,7 @@ export class BeastEngine {
     this.bottlesQuota = wave.bottleQuota;
     this.bottles = [];
     this.bottleRespawnQueue = [];
+    this.thrownBottles = [];
 
     const initialBottles = Math.min(wave.maxActiveBottles, wave.bottleQuota);
     for (let i = 0; i < initialBottles; i++) {
@@ -142,19 +144,51 @@ export class BeastEngine {
 
   _spawnOni(wave) {
     const xOffset = (this.rng() - 0.5) * 1.4;
+    const startZ = wave.oni.startZ;
     this.oniActive = {
       id: this._nextEntityId++,
       x: wave.oni.isBoss ? 0 : xOffset,
       y: wave.oni.isBoss ? 2.55 : 2.45,
-      z: wave.oni.isBoss ? -8.6 : -9.0,
+      z: startZ,
+      startZ,
+      attackZ: wave.oni.attackZ,
       hp: wave.oni.hp,
       maxHp: wave.oni.hp,
       chargeTimer: wave.oni.chargeSeconds,
       chargeMax: wave.oni.chargeSeconds,
       phase: this.rng() * Math.PI * 2,
       hitFlash: 0,
+      knockbackTimer: 0,
+      throwTimer: wave.oni.throwEnabled ? Math.max(1.2, wave.oni.throwInterval * 0.65) : 999,
+      windupRatio: 0,
       isBoss: wave.oni.isBoss,
     };
+  }
+
+  _spawnThrownBottle(wave, oni) {
+    const targetX = (this.rng() - 0.5) * 1.1;
+    const targetY = 1.65 + (this.rng() - 0.5) * 0.45;
+    const targetZ = -0.35;
+    const bottle = {
+      id: this._nextEntityId++,
+      startX: oni.x,
+      startY: oni.y - 0.15,
+      startZ: oni.z + 0.55,
+      targetX,
+      targetY,
+      targetZ,
+      x: oni.x,
+      y: oni.y - 0.15,
+      z: oni.z + 0.55,
+      age: 0,
+      flightSeconds: wave.oni.throwFlightSeconds,
+      spinX: 6.5 + this.rng() * 3.0,
+      spinY: 3.5 + this.rng() * 3.0,
+      spinZ: (this.rng() < 0.5 ? -1 : 1) * (5.0 + this.rng() * 2.5),
+      progress: 0,
+    };
+    this.thrownBottles.push(bottle);
+    return bottle;
   }
 
   _spawnTurtle(wave) {
@@ -188,6 +222,7 @@ export class BeastEngine {
     if (this.state !== 'playing') return;
     // EC-4: Win takes strict precedence if final shot cleared the wave on the same tick as timeout/heart loss.
     if (this._areObjectivesCleared()) {
+      this.thrownBottles = [];
       const timeBonus = Math.floor(Math.max(0, this.timeLeft) * this.config.clearTimeBonusPerSec);
       this.score += timeBonus;
       if (this.waveIndex >= this.data.waves.length - 1) {
@@ -300,7 +335,7 @@ export class BeastEngine {
       }
     }
 
-    // Oni Head hover + curse telegraph
+    // Oni Head flying lunge toward player + thrown cursed bottle tosses
     if (!this.oniActive && this.oniRemaining > 0) {
       this.oniRespawnTimer -= dt;
       if (this.oniRespawnTimer <= 0) {
@@ -310,16 +345,68 @@ export class BeastEngine {
     } else if (this.oniActive) {
       const o = this.oniActive;
       o.phase += dt * wave.oni.hoverSpeed;
-      o.x = Math.sin(o.phase) * (o.isBoss ? 1.55 : 1.35);
-      o.y = (o.isBoss ? 2.65 : 2.5) + Math.sin(o.phase * 2.0) * 0.28;
+      // Narrow horizontal weave as Oni closes in so it stays fair to shoot on mobile
+      const zRange = Math.max(0.5, o.attackZ - o.startZ);
+      const closeness = Math.max(0, Math.min(1, (o.z - o.startZ) / zRange));
+      const swayX = (o.isBoss ? 1.45 : 1.25) * (1 - closeness * 0.55);
+      o.x = Math.sin(o.phase) * swayX;
+      o.y = (o.isBoss ? 2.55 : 2.42) + Math.sin(o.phase * 2.0) * 0.24 - closeness * 0.42;
       if (o.hitFlash > 0) o.hitFlash = Math.max(0, o.hitFlash - dt);
-      o.chargeTimer -= dt;
-      if (o.chargeTimer <= 0) {
+
+      if (o.knockbackTimer > 0) {
+        o.knockbackTimer = Math.max(0, o.knockbackTimer - dt);
+      } else {
+        o.z += wave.oni.flySpeed * dt;
+      }
+
+      // Sync chargeTimer to closeness ratio so telegraph ring stays intuitive
+      o.chargeTimer = Math.max(0.05, o.chargeMax * (1 - closeness));
+
+      // Thrown cursed bottle windup & toss (Waves 5-12)
+      if (wave.oni.throwEnabled && wave.oni.maxThrownBottles > 0 && o.z < o.attackZ - 1.5) {
+        if (this.thrownBottles.length < wave.oni.maxThrownBottles) {
+          o.throwTimer -= dt;
+          o.windupRatio = o.throwTimer <= 0.5 ? Math.min(1, (0.5 - Math.max(0, o.throwTimer)) / 0.5) : 0;
+          if (o.throwTimer <= 0) {
+            const thrown = this._spawnThrownBottle(wave, o);
+            o.throwTimer = wave.oni.throwInterval;
+            o.windupRatio = 0;
+            events.push({ type: 'oni_throw', bottleId: thrown.id });
+          }
+        } else {
+          o.windupRatio = 0;
+        }
+      } else {
+        o.windupRatio = 0;
+      }
+
+      // Oni reached the player! Deal damage and knock it back to dive again
+      if (o.z >= o.attackZ) {
         const hurt = this._applyPlayerDamage();
+        o.z = o.startZ;
+        o.knockbackTimer = 0.55;
+        o.throwTimer = Math.max(o.throwTimer, 1.5);
+        o.windupRatio = 0;
         o.chargeTimer = o.chargeMax;
         if (hurt) {
           events.push({ type: 'player_hit', source: 'oni' });
         }
+      }
+    }
+
+    // Step in-flight thrown cursed bottles along parabolic arc toward player
+    for (let i = this.thrownBottles.length - 1; i >= 0; i--) {
+      const tb = this.thrownBottles[i];
+      tb.age += dt;
+      const t = Math.min(1, tb.age / tb.flightSeconds);
+      tb.progress = t;
+      tb.x = tb.startX + (tb.targetX - tb.startX) * t;
+      tb.z = tb.startZ + (tb.targetZ - tb.startZ) * t;
+      tb.y = tb.startY + (tb.targetY - tb.startY) * t + Math.sin(t * Math.PI) * 2.05;
+      if (t >= 1) {
+        this.thrownBottles.splice(i, 1);
+        const hurt = this._applyPlayerDamage();
+        events.push({ type: 'player_hit', source: 'thrown_bottle', damaged: hurt });
       }
     }
 
@@ -355,7 +442,9 @@ export class BeastEngine {
     }
 
     this._checkEndState();
+    // Clear leftover projectiles on wave clear / victory
     if (this.state !== 'playing') {
+      this.thrownBottles = [];
       events.push({ type: this.state, reason: this.failReason, score: this.score });
     }
     return events;
@@ -435,6 +524,28 @@ export class BeastEngine {
         this.combo = 1;
         this.bottleStreak = 0;
       }
+    } else if (best.kind === 'thrown_bottle') {
+      const idx = this.thrownBottles.findIndex((tb) => tb.id === best.id);
+      if (idx !== -1) {
+        const tb = this.thrownBottles[idx];
+        this.thrownBottles.splice(idx, 1);
+        this.shotsHit += 1;
+        const points = this.config.thrownBottleScore * this.combo;
+        this.score += points;
+        this.combo = Math.min(this.config.maxCombo, this.combo + 1);
+        result = {
+          fired: true,
+          outcome: 'thrown_bottle',
+          bottleId: tb.id,
+          points,
+          ammoBonus: 0,
+          combo: this.combo,
+          position: { x: tb.x, y: tb.y, z: tb.z },
+        };
+      } else {
+        this.combo = 1;
+        this.bottleStreak = 0;
+      }
     } else if (best.kind === 'oni' && this.oniActive) {
       const o = this.oniActive;
       this.shotsHit += 1;
@@ -453,7 +564,9 @@ export class BeastEngine {
       } else {
         const points = 50 * this.combo;
         this.score += points;
-        // Delay curse slightly when stunned
+        // Knock flying Oni back along -Z so shooting keeps it at bay!
+        o.z = Math.max(o.startZ, o.z - this.currentWave.oni.knockback);
+        o.knockbackTimer = 0.24;
         o.chargeTimer = Math.min(o.chargeMax, o.chargeTimer + 0.35);
         result = {
           fired: true,
@@ -543,6 +656,7 @@ export class BeastEngine {
       bottlesShattered: this.bottlesShattered,
       bottlesQuota: this.bottlesQuota,
       bottles: this.bottles.map((b) => ({ ...b })),
+      thrownBottles: this.thrownBottles.map((tb) => ({ ...tb })),
       saw: { ...this.saw },
       oniRemaining: this.oniRemaining,
       oniActive: this.oniActive ? { ...this.oniActive } : null,

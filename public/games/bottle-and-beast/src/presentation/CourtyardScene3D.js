@@ -189,9 +189,30 @@ export class CourtyardScene3D {
 
     this.templates = {};
     this.bottleMeshes = new Map();
+    this.thrownMeshes = new Map();
     this.particlePool = [];
+    this.ringPool = [];
     this.shellPool = [];
     this.tracers = [];
+
+    // Shared thin jagged glass shard geometry (flat triangular sliver for realistic shatter!)
+    const shardGeo = new THREE.BufferGeometry();
+    shardGeo.setAttribute(
+      'position',
+      new THREE.BufferAttribute(
+        new Float32Array([
+          // Front face
+          0, 0.13, 0.01,   -0.065, -0.055, 0.01,   0.07, -0.02, 0.01,
+          // Back face
+          0, 0.13, -0.01,   0.07, -0.02, -0.01,  -0.065, -0.055, -0.01,
+        ]),
+        3
+      )
+    );
+    shardGeo.computeVertexNormals();
+    this.glassShardGeo = shardGeo;
+    this.dropletGeo = new THREE.SphereGeometry(0.028, 6, 6);
+    this.shockRingGeo = new THREE.RingGeometry(0.08, 0.16, 20);
 
     this.camShake = 0;
     this.gunRecoil = 0;
@@ -267,6 +288,7 @@ export class CourtyardScene3D {
     this.scene.add(moonHalo);
 
     this.emeraldGlowTex = createGlowSpriteTexture('rgba(74,222,128,0.85)', 'rgba(16,185,129,0.22)');
+    this.cursedGlowTex = createGlowSpriteTexture('rgba(251,113,133,0.95)', 'rgba(190,18,60,0.34)');
     this.oniGlowTex = createGlowSpriteTexture('rgba(167,139,250,0.9)', 'rgba(99,102,241,0.22)');
     this.orangeGlowTex = createGlowSpriteTexture('rgba(255,215,120,0.95)', 'rgba(249,115,22,0.28)');
   }
@@ -351,7 +373,8 @@ export class CourtyardScene3D {
   _setupActors() {
     this.envGroup = new THREE.Group();
     this.bottlesGroup = new THREE.Group();
-    this.scene.add(this.envGroup, this.bottlesGroup);
+    this.thrownGroup = new THREE.Group();
+    this.scene.add(this.envGroup, this.bottlesGroup, this.thrownGroup);
 
     // Saw actor group
     this.sawGroup = new THREE.Group();
@@ -598,7 +621,8 @@ export class CourtyardScene3D {
 
   _createBottleActor(bottleData) {
     const group = new THREE.Group();
-    const model = normalizeModel(this.templates.bottle.clone(true), 0.76);
+    // Bigger chunky emerald courtyard bottles (~29% larger for crisp readability & satisfying shatter)
+    const model = normalizeModel(this.templates.bottle.clone(true), 0.98);
     model.traverse((obj) => {
       if (obj.isMesh) {
         obj.castShadow = true;
@@ -606,11 +630,11 @@ export class CourtyardScene3D {
         const mat = new THREE.MeshStandardMaterial({
           color: 0x22c55e,
           emissive: 0x15803d,
-          emissiveIntensity: 0.72,
-          roughness: 0.16,
-          metalness: 0.12,
+          emissiveIntensity: 0.78,
+          roughness: 0.1,
+          metalness: 0.18,
           transparent: true,
-          opacity: 0.92,
+          opacity: 0.9,
         });
         obj.material = mat;
       }
@@ -618,20 +642,65 @@ export class CourtyardScene3D {
     const glow = new THREE.Sprite(
       new THREE.SpriteMaterial({ map: this.emeraldGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    glow.position.y = 0.38;
-    glow.scale.set(1.05, 1.25, 1);
+    glow.position.y = 0.49;
+    glow.scale.set(1.28, 1.56, 1);
 
     // Generous invisible tap hitbox for crisp mobile 1-thumb play
     const hit = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32, 0.34, 0.92, 10),
+      new THREE.CylinderGeometry(0.4, 0.42, 1.18, 10),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    hit.position.y = 0.44;
+    hit.position.y = 0.56;
     hit.userData = { kind: 'bottle', id: bottleData.id };
 
     group.add(model, glow, hit);
     group.position.set(bottleData.x, bottleData.y, bottleData.z);
     group.userData = { id: bottleData.id, hitMesh: hit };
+    return group;
+  }
+
+  _createThrownBottleActor(tb) {
+    const group = new THREE.Group();
+    const spinNode = new THREE.Group();
+    const model = normalizeModel(this.templates.bottle.clone(true), 0.96);
+    model.position.y -= 0.48; // Center pivot for mid-air tumbling spin!
+    model.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = false;
+        obj.material = new THREE.MeshStandardMaterial({
+          color: 0xfb7185,
+          emissive: 0xe11d48,
+          emissiveIntensity: 1.05,
+          roughness: 0.08,
+          metalness: 0.22,
+          transparent: true,
+          opacity: 0.94,
+        });
+      }
+    });
+    spinNode.add(model);
+
+    const glow = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: this.cursedGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    glow.scale.set(1.55, 1.55, 1);
+
+    // Slim crisp danger ring around incoming bottle so player reacts cleanly without filling the HUD
+    const warnRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.48, 0.525, 28),
+      new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+    );
+
+    const hit = new THREE.Mesh(
+      new THREE.SphereGeometry(0.62, 12, 12),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hit.userData = { kind: 'thrown_bottle', id: tb.id };
+
+    group.add(spinNode, glow, warnRing, hit);
+    group.position.set(tb.x, tb.y, tb.z);
+    group.userData = { id: tb.id, spinNode, warnRing, hitMesh: hit };
     return group;
   }
 
@@ -652,6 +721,12 @@ export class CourtyardScene3D {
     if (this.sawGroup.visible) {
       const sh = this.raycaster.intersectObject(this.sawHitMesh, false);
       if (sh.length > 0) hits.push({ kind: 'saw', distance: sh[0].distance, point: sh[0].point });
+    }
+    for (const group of this.thrownMeshes.values()) {
+      const th = this.raycaster.intersectObject(group.userData.hitMesh, false);
+      if (th.length > 0) {
+        hits.push({ kind: 'thrown_bottle', id: group.userData.id, distance: th[0].distance, point: th[0].point });
+      }
     }
     for (const group of this.bottleMeshes.values()) {
       const bh = this.raycaster.intersectObject(group.userData.hitMesh, false);
@@ -690,7 +765,14 @@ export class CourtyardScene3D {
     const dist = start.distanceTo(aimPoint);
     const tracerGeo = new THREE.CylinderGeometry(0.012, 0.02, dist, 6);
     tracerGeo.rotateX(Math.PI / 2);
-    const tracerColor = outcome === 'ricochet' ? 0xfb923c : outcome === 'bottle' ? 0x4ade80 : 0xfef08a;
+    const tracerColor =
+      outcome === 'ricochet'
+        ? 0xfb923c
+        : outcome === 'bottle'
+          ? 0x4ade80
+          : outcome === 'thrown_bottle'
+            ? 0xfb7185
+            : 0xfef08a;
     const tracer = new THREE.Mesh(
       tracerGeo,
       new THREE.MeshBasicMaterial({ color: tracerColor, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
@@ -714,13 +796,94 @@ export class CourtyardScene3D {
       life: 0.65,
     });
 
-    // Impact particle bursts
-    if (outcome === 'bottle') this.spawnBurst(aimPoint, 0x4ade80, 18, 4.4);
+    // Impact particle bursts — real glass shatter for bottles!
+    if (outcome === 'bottle') this.spawnGlassShatter(aimPoint, 'emerald');
+    else if (outcome === 'thrown_bottle') this.spawnGlassShatter(aimPoint, 'cursed');
     else if (outcome === 'ricochet') this.spawnBurst(aimPoint, 0xfb923c, 22, 6.2);
     else if (outcome === 'oni_banish') this.spawnBurst(aimPoint, 0x818cf8, 34, 6.5);
     else if (outcome === 'oni_hit') this.spawnBurst(aimPoint, 0xa78bfa, 12, 3.8);
     else if (outcome === 'turtle_banish') this.spawnBurst(aimPoint, 0xfacc15, 28, 5.5);
     else if (outcome === 'turtle_face' || outcome === 'turtle_shell') this.spawnBurst(aimPoint, outcome === 'turtle_face' ? 0xf87171 : 0x94a3b8, 12, 3.8);
+  }
+
+  /**
+   * Realistic 3D glass bottle shatter: jagged translucent shards bouncing off cobblestones,
+   * glossy liquid splash droplets, and crisp expanding impact ring flash.
+   */
+  spawnGlassShatter(pos, variant = 'emerald') {
+    const isCursed = variant === 'cursed';
+    const glassColor = isCursed ? 0xfda4af : 0x86efac;
+    const emissiveColor = isCursed ? 0xbe123c : 0x16a34a;
+    const dropletColor = isCursed ? 0xf43f5e : 0x22c55e;
+    const ringColor = isCursed ? 0xffe4e6 : 0xdcfce7;
+
+    // 1. Jagged flat triangular glass shards (with cobblestone floor bounce!)
+    for (let i = 0; i < 24; i++) {
+      const shardScale = 0.65 + Math.random() * 1.15;
+      const mat = new THREE.MeshStandardMaterial({
+        color: i % 4 === 0 ? 0xffffff : glassColor,
+        emissive: emissiveColor,
+        emissiveIntensity: i % 4 === 0 ? 0.55 : 0.42,
+        roughness: 0.08,
+        metalness: 0.25,
+        transparent: true,
+        opacity: 0.92,
+        side: THREE.DoubleSide,
+      });
+      const m = new THREE.Mesh(this.glassShardGeo, mat);
+      m.scale.set(shardScale, shardScale * (0.8 + Math.random() * 0.7), 1);
+      m.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.16, (Math.random() - 0.5) * 0.32, (Math.random() - 0.5) * 0.12));
+      const dir = new THREE.Vector3(
+        (Math.random() - 0.5) * 2.2,
+        Math.random() * 1.5 + 0.25,
+        (Math.random() - 0.5) * 1.8
+      ).normalize();
+      this.scene.add(m);
+      this.particlePool.push({
+        mesh: m,
+        sharedGeo: true,
+        bounce: true,
+        vel: dir.multiplyScalar(2.4 + Math.random() * 3.8),
+        rot: new THREE.Vector3((Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24),
+        age: 0,
+        life: 0.68 + Math.random() * 0.38,
+      });
+    }
+
+    // 2. Glossy liquid splash droplets
+    for (let i = 0; i < 12; i++) {
+      const m = new THREE.Mesh(
+        this.dropletGeo,
+        new THREE.MeshBasicMaterial({ color: dropletColor, transparent: true, opacity: 0.95 })
+      );
+      m.scale.setScalar(0.6 + Math.random() * 0.85);
+      m.position.copy(pos);
+      const dir = new THREE.Vector3(
+        (Math.random() - 0.5) * 1.8,
+        Math.random() * 1.7 + 0.3,
+        (Math.random() - 0.5) * 1.6
+      ).normalize();
+      this.scene.add(m);
+      this.particlePool.push({
+        mesh: m,
+        sharedGeo: true,
+        bounce: false,
+        vel: dir.multiplyScalar(2.0 + Math.random() * 3.0),
+        rot: new THREE.Vector3(0, 0, 0),
+        age: 0,
+        life: 0.38 + Math.random() * 0.22,
+      });
+    }
+
+    // 3. Expanding impact ring + white flash
+    const ring = new THREE.Mesh(
+      this.shockRingGeo,
+      new THREE.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0.95, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+    );
+    ring.position.copy(pos);
+    ring.lookAt(this.camera.position);
+    this.scene.add(ring);
+    this.ringPool.push({ mesh: ring, age: 0, life: 0.22, maxScale: isCursed ? 5.2 : 4.2 });
   }
 
   triggerDamageShake() {
@@ -776,6 +939,36 @@ export class CourtyardScene3D {
       group.rotation.y = b.bobPhase * 0.35;
     }
 
+    // 2b. Sync thrown cursed bottles in flight
+    const activeThrownIds = new Set((snap.thrownBottles || []).map((tb) => tb.id));
+    for (const [id, group] of this.thrownMeshes.entries()) {
+      if (!activeThrownIds.has(id)) {
+        this.thrownGroup.remove(group);
+        this.thrownMeshes.delete(id);
+      }
+    }
+    for (const tb of snap.thrownBottles || []) {
+      let group = this.thrownMeshes.get(tb.id);
+      if (!group) {
+        group = this._createThrownBottleActor(tb);
+        this.thrownGroup.add(group);
+        this.thrownMeshes.set(tb.id, group);
+      }
+      group.position.set(tb.x, tb.y, tb.z);
+      const scale = 0.82 + tb.progress * 0.24;
+      group.scale.setScalar(scale);
+      group.userData.spinNode.rotation.x += tb.spinX * dt;
+      group.userData.spinNode.rotation.y += tb.spinY * dt;
+      group.userData.spinNode.rotation.z += tb.spinZ * dt;
+      group.userData.warnRing.lookAt(this.camera.position);
+      const ringPulse = 1 + Math.sin(timeSec * 18) * 0.08;
+      group.userData.warnRing.scale.setScalar((1.0 - tb.progress * 0.18) * ringPulse);
+      group.userData.warnRing.material.opacity = 0.58 + tb.progress * 0.32;
+      if (Math.random() < 0.45) {
+        this.spawnBurst(new THREE.Vector3(tb.x, tb.y, tb.z), 0xfb7185, 1, 1.4);
+      }
+    }
+
     // 3. Sync Circular Saw blocker
     this.sawGroup.visible = snap.saw.enabled;
     if (snap.saw.enabled) {
@@ -786,27 +979,30 @@ export class CourtyardScene3D {
       }
     }
 
-    // 4. Sync Oni Head
+    // 4. Sync Oni Head (flying lunge scale + crimson windup telegraph before throwing bottle)
     this.oniGroup.visible = Boolean(snap.oniActive);
     if (snap.oniActive) {
       const o = snap.oniActive;
-      const scale = o.isBoss ? 1.32 : 1.0;
+      const baseScale = o.isBoss ? 1.32 : 1.02;
+      const windup = o.windupRatio || 0;
+      const pulse = windup > 0 ? 1 + Math.sin(timeSec * 28) * 0.08 * windup : 1;
       this.oniGroup.position.set(o.x, o.y, o.z);
-      this.oniGroup.scale.setScalar(scale);
+      this.oniGroup.scale.setScalar(baseScale * pulse);
       this.oniGroup.lookAt(this.camera.position.x * 0.35, o.y - 0.1, this.camera.position.z);
       this.oniLight.position.set(o.x, o.y, o.z + 1.1);
-      this.oniLight.intensity = o.hitFlash > 0 ? 30 : 18 + Math.sin(timeSec * 6) * 4;
+      this.oniLight.color.setHex(windup > 0.15 ? 0xf43f5e : 0x818cf8);
+      this.oniLight.intensity = o.hitFlash > 0 ? 32 : windup > 0.15 ? 28 : 18 + Math.sin(timeSec * 6) * 4;
 
-      const chargeRatio = Math.max(0.1, o.chargeTimer / o.chargeMax);
+      const chargeRatio = Math.max(0.1, o.chargeTimer / Math.max(0.01, o.chargeMax));
       this.oniTelegraphRing.scale.setScalar(0.65 + chargeRatio * 0.95);
-      this.oniTelegraphRing.material.color.setHex(chargeRatio < 0.32 ? 0xef4444 : 0xff8a1a);
-      this.oniTelegraphRing.material.opacity = 0.45 + (1 - chargeRatio) * 0.5;
+      this.oniTelegraphRing.material.color.setHex(windup > 0.15 ? 0xf43f5e : chargeRatio < 0.36 ? 0xef4444 : 0xff8a1a);
+      this.oniTelegraphRing.material.opacity = windup > 0.15 ? 0.95 : 0.45 + (1 - chargeRatio) * 0.5;
 
       if (this.oniModel) {
         this.oniModel.traverse((obj) => {
           if (obj.isMesh && obj.material?.emissive) {
-            obj.material.emissive.setHex(o.hitFlash > 0 ? 0xffffff : 0x312e81);
-            obj.material.emissiveIntensity = o.hitFlash > 0 ? 1.4 : 0.35;
+            obj.material.emissive.setHex(o.hitFlash > 0 ? 0xffffff : windup > 0.15 ? 0xe11d48 : 0x312e81);
+            obj.material.emissiveIntensity = o.hitFlash > 0 ? 1.45 : windup > 0.15 ? 0.9 : 0.35;
           }
         });
       }
@@ -883,22 +1079,44 @@ export class CourtyardScene3D {
     }
     this.camera.lookAt(this.baseLookAt);
 
-    // 8. Step VFX pools
+    // 8. Step VFX pools (with cobblestone bounce for real glass shards!)
     for (let i = this.particlePool.length - 1; i >= 0; i--) {
       const p = this.particlePool[i];
       p.age += dt;
       if (p.age >= p.life) {
         this.scene.remove(p.mesh);
-        p.mesh.geometry.dispose();
+        if (!p.sharedGeo) p.mesh.geometry.dispose();
         p.mesh.material.dispose();
         this.particlePool.splice(i, 1);
         continue;
       }
       p.vel.y -= 9.5 * dt;
       p.mesh.position.addScaledVector(p.vel, dt);
+      if (p.bounce && p.mesh.position.y < 0.03) {
+        p.mesh.position.y = 0.03;
+        p.vel.y = Math.abs(p.vel.y) * 0.42;
+        p.vel.x *= 0.72;
+        p.vel.z *= 0.72;
+        p.rot.multiplyScalar(0.68);
+      }
       p.mesh.rotation.x += p.rot.x * dt;
       p.mesh.rotation.y += p.rot.y * dt;
-      p.mesh.material.opacity = 1 - p.age / p.life;
+      p.mesh.rotation.z += p.rot.z * dt;
+      p.mesh.material.opacity = 1 - Math.pow(p.age / p.life, 1.4);
+    }
+
+    for (let i = this.ringPool.length - 1; i >= 0; i--) {
+      const r = this.ringPool[i];
+      r.age += dt;
+      if (r.age >= r.life) {
+        this.scene.remove(r.mesh);
+        r.mesh.material.dispose();
+        this.ringPool.splice(i, 1);
+        continue;
+      }
+      const k = r.age / r.life;
+      r.mesh.scale.setScalar(0.6 + k * r.maxScale);
+      r.mesh.material.opacity = (1 - k) * 0.9;
     }
 
     for (let i = this.shellPool.length - 1; i >= 0; i--) {

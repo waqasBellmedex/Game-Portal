@@ -119,7 +119,7 @@ test('EC-6: invalid levels.json rejected and empty bottle queue recovers safely'
   assert.ok(engine.bottles.length >= 1, 'EC-6 must replenish active bottles if empty');
 });
 
-test('EC-7: Oni stun/banish & Turtle knockback prevent unfair double hits', () => {
+test('EC-7: Flying Oni lunge, knockback, and Turtle prevent unfair double hits', () => {
   const engine = new BeastEngine(levelsJson, seededRng(6));
   engine.loadWave(6, false);
   // Spawn both Oni and Turtle
@@ -127,11 +127,23 @@ test('EC-7: Oni stun/banish & Turtle knockback prevent unfair double hits', () =
   assert.ok(engine.oniActive);
   assert.ok(engine.turtleActive);
 
-  // Trigger Oni curse damage
-  engine.oniActive.chargeTimer = 0.02;
+  // Confirm Oni flies forward along +Z toward the player
+  const oniStartZ = engine.oniActive.z;
+  engine.step(0.1);
+  assert.ok(engine.oniActive.z > oniStartZ, 'Oni must fly forward toward player');
+
+  // Shooting Oni knocks it back along -Z
+  const oniBeforeHitZ = engine.oniActive.z;
+  engine.fire([{ kind: 'oni', distance: 6 }]);
+  assert.ok(engine.oniActive.z < oniBeforeHitZ, 'Shooting Oni must knock it back');
+
+  // Trigger Oni lunge slam damage
+  engine.oniActive.z = engine.oniActive.attackZ;
+  engine.oniActive.knockbackTimer = 0;
   const ev = engine.step(0.1);
   assert.equal(ev.some((e) => e.type === 'player_hit' && e.source === 'oni'), true);
   assert.equal(engine.hearts, 2);
+  assert.equal(engine.oniActive.z, engine.oniActive.startZ);
 
   // Turtle bites same frame while invulnerable -> no double heart loss!
   engine.turtleActive.z = engine.turtleActive.attackZ;
@@ -146,6 +158,46 @@ test('EC-7: Oni stun/banish & Turtle knockback prevent unfair double hits', () =
   engine.fire([{ kind: 'turtle_face', distance: 6 }]);
   assert.equal(engine.turtleActive.hp, hpBefore - 1.5);
   assert.ok(engine.turtleActive.z < zBefore);
+});
+
+test('Thrown cursed bottles spawn on Wave 5+, shatter for bonus mid-air, and hurt on miss', () => {
+  const engine = new BeastEngine(levelsJson, seededRng(9));
+  engine.loadWave(5, false);
+  // Step until Oni spawns and throws a cursed bottle
+  let thrown = false;
+  for (let i = 0; i < 60; i++) {
+    const evs = engine.step(0.1);
+    if (evs.some((e) => e.type === 'oni_throw')) {
+      thrown = true;
+      break;
+    }
+  }
+  assert.equal(thrown, true, 'Oni must throw a cursed bottle on Wave 5');
+  assert.equal(engine.thrownBottles.length, 1);
+
+  // Shooting the thrown bottle mid-air destroys it and gives bonus points
+  const tb = engine.thrownBottles[0];
+  const scoreBefore = engine.score;
+  const shot = engine.fire([{ kind: 'thrown_bottle', id: tb.id, distance: 4 }]);
+  assert.equal(shot.outcome, 'thrown_bottle');
+  assert.equal(engine.thrownBottles.length, 0);
+  assert.ok(engine.score >= scoreBefore + 150);
+
+  // Letting another thrown bottle hit player reduces hearts by 1
+  engine.invulnTimer = 0;
+  engine.oniActive.throwTimer = 0.05;
+  engine.step(0.1);
+  assert.ok(engine.thrownBottles.length >= 1);
+  let hitEv = false;
+  for (let i = 0; i < 40; i++) {
+    const evs = engine.step(0.1);
+    if (evs.some((e) => e.type === 'player_hit' && e.source === 'thrown_bottle')) {
+      hitEv = true;
+      break;
+    }
+  }
+  assert.equal(hitEv, true, 'Missed cursed bottle must hurt player');
+  assert.equal(engine.hearts, 2);
 });
 
 test('3-bottle streak grants +2 bonus ammo capped at magazine max', () => {

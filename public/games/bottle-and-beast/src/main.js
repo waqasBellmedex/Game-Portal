@@ -13,6 +13,7 @@ const el = {
   splashRetry: document.getElementById('splash-retry'),
   stage: document.getElementById('stage-3d'),
   damageFlash: document.getElementById('damage-flash'),
+  crackOverlay: document.getElementById('crack-overlay'),
   reticle: document.getElementById('reticle'),
   popups: document.getElementById('popups'),
   scoreText: document.getElementById('score-text'),
@@ -87,6 +88,7 @@ let rafId = 0;
 let activePointerId = null;
 let reticleTimer = 0;
 let flashTimer = 0;
+let crackTimer = 0;
 let endReported = false;
 let elapsedVisual = 0;
 
@@ -104,6 +106,13 @@ function triggerDamageFlash() {
   el.damageFlash.classList.add('active');
   window.clearTimeout(flashTimer);
   flashTimer = window.setTimeout(() => el.damageFlash.classList.remove('active'), 240);
+}
+
+function triggerGlassCrack() {
+  if (!el.crackOverlay) return;
+  el.crackOverlay.classList.add('show');
+  window.clearTimeout(crackTimer);
+  crackTimer = window.setTimeout(() => el.crackOverlay.classList.remove('show'), 90);
 }
 
 function updateHud(snap) {
@@ -238,6 +247,9 @@ function handleTapShot(clientX, clientY) {
     audio.playBottleShatter(res.combo);
     spawnPopup(`+${res.points}`, clientX, clientY, 'bottle');
     if (res.ammoBonus > 0) spawnPopup(`+${res.ammoBonus} AMMO`, clientX, clientY - 26, 'ammo');
+  } else if (res.outcome === 'thrown_bottle') {
+    audio.playBottleShatter(res.combo + 1);
+    spawnPopup(`DEFLECT +${res.points}`, clientX, clientY, 'ammo');
   } else if (res.outcome === 'ricochet') {
     audio.playSawRicochet();
     spawnPopup('RICOCHET!', clientX, clientY, 'ricochet');
@@ -278,12 +290,25 @@ function loop(nowMs) {
       const events = engine.step(dt, paused);
       for (const ev of events) {
         if (ev.type === 'oni_spawn') audio.playOniRoar();
+        if (ev.type === 'oni_throw') audio.playOniRoar();
         if (ev.type === 'player_hit') {
-          audio.playPlayerHurt();
+          if (ev.source === 'thrown_bottle') {
+            audio.playGlassCrash();
+            triggerGlassCrack();
+          } else {
+            audio.playPlayerHurt();
+            if (ev.source === 'oni') triggerGlassCrack();
+          }
           scene3d.triggerDamageShake();
           triggerDamageFlash();
           const rect = el.stage.getBoundingClientRect();
-          spawnPopup(ev.source === 'oni' ? 'ONI CURSE -1❤' : 'BITE -1❤', rect.left + rect.width / 2, rect.top + rect.height * 0.48, 'hurt');
+          const msg =
+            ev.source === 'thrown_bottle'
+              ? 'CURSED BOTTLE -1♥'
+              : ev.source === 'oni'
+                ? 'ONI SLAM -1♥'
+                : 'BITE -1♥';
+          spawnPopup(msg, rect.left + rect.width / 2, rect.top + rect.height * 0.48, 'hurt');
         }
       }
       const snap = engine.getSnapshot();
@@ -307,6 +332,14 @@ async function boot() {
 
     engine = new BeastEngine(levelsData);
     save = readSave(engine.totalWaves);
+    try {
+      const wParam = parseInt(new URLSearchParams(window.location.search).get('wave') || '', 10);
+      if (Number.isInteger(wParam) && wParam >= 1 && wParam <= engine.totalWaves) {
+        engine.loadWave(wParam, false);
+      }
+    } catch {
+      // Ignore malformed query string
+    }
     audio = new AudioEngine(save.muted);
     bridge = new PortalBridge();
 
