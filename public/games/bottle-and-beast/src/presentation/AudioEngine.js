@@ -213,6 +213,21 @@ export class AudioEngine {
     }
   }
 
+  playLaserBeam() {
+    if (!this._ready()) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(920, t);
+    osc.frequency.exponentialRampToValueAtTime(210, t + 0.34);
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.38);
+  }
+
   playFireBlast() {
     if (!this._ready()) return;
     const t = this.ctx.currentTime;

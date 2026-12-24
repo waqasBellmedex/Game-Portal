@@ -52,10 +52,10 @@ test('Level 1 launches 2 simultaneous flying red bottles with faster speeds on l
   assert.equal(spawned, 2, 'Level 1 must launch 2 flying red bottles simultaneously');
   assert.equal(engine.thrownBottles.length, 2);
 
-  // Level 4+ ramps up to 3 simultaneous bottles with longer break between volleys
+  // Level 4+ ramps up to 3 simultaneous bottles with snappy turnaround once a volley clears
   const w4 = levelsJson.waves[3];
   assert.equal(w4.volleySize, 3);
-  assert.ok(w4.flyingInterval >= 4.0);
+  assert.ok(w4.flyingInterval <= 1.0, 'Next volley should arrive quickly after clearing one');
   assert.ok(levelsJson.waves[0].flyingFlightSeconds > w4.flyingFlightSeconds);
   assert.ok(w4.flyingFlightSeconds > levelsJson.waves[11].flyingFlightSeconds);
 
@@ -117,7 +117,9 @@ test('Dragon Turtle breathes surging fire if ignored for 2s (1.5s late), stops i
   assert.equal(engine.turtleActive.breathingFire, false);
   assert.equal(engine.turtleActive.timeSinceHit, 0);
 
-  // Let fire start again AND reach player -> burns & deals -1 heart
+  // Let fire start again AND reach player -> burns & deals -1 heart (clear any volley invuln)
+  engine.invulnTimer = 0;
+  engine.hearts = 3;
   engine.turtleActive.breathingFire = true;
   engine.turtleActive.fireBeamProgress = 0.95;
   const evs = engine.step(0.1);
@@ -160,6 +162,65 @@ test('EC-4: final-shot wave clear takes precedence over timeout & zero hearts', 
   engine.hearts = 1;
   engine.fire([{ kind: 'bottle', id: engine.bottles[0].id, distance: 5 }]);
   assert.equal(engine.state, 'wave_clear');
+});
+
+test('Peek-a-boo green bottles hide, reject hits while hidden, and pop back up', () => {
+  const engine = new BeastEngine(levelsJson, seededRng(11));
+  const b = engine.bottles[0];
+  assert.equal(b.visible, true);
+
+  // Force bottle to hide
+  b.stateTimer = 0.05;
+  engine.step(0.1);
+  assert.equal(b.visible, false);
+
+  // Advance until showRatio drops below hittable threshold -> shot misses
+  for (let i = 0; i < 6; i++) engine.step(0.05);
+  const miss = engine.fire([{ kind: 'bottle', id: b.id, distance: 5 }]);
+  assert.equal(miss.outcome, 'miss');
+
+  // Step through hidden timer -> pops back up
+  for (let i = 0; i < 20; i++) engine.step(0.1);
+  assert.equal(b.visible, true);
+});
+
+test('Flying Oni shoots dual red eye lasers after 2s idle (1.5s late), stops immediately on hit', () => {
+  const engine = new BeastEngine(levelsJson, seededRng(12));
+  engine.loadWave(6, false);
+  // Spawn Oni (~0.7s)
+  for (let i = 0; i < 10; i++) engine.step(0.1);
+  assert.ok(engine.oniActive);
+  assert.equal(engine.oniActive.firingLaser, false);
+
+  // Ignore Oni for 2.0s -> eye lasers ignite
+  let started = false;
+  for (let i = 0; i < 25; i++) {
+    const evs = engine.step(0.1);
+    if (evs.some((e) => e.type === 'oni_laser_start')) {
+      started = true;
+      break;
+    }
+  }
+  assert.equal(started, true, 'Oni must shoot red eye lasers if ignored for 2s');
+  assert.equal(engine.oniActive.firingLaser, true);
+
+  // Shooting Oni before lasers touch player immediately cancels lasers & resets timer
+  const hit = engine.fire([{ kind: 'oni', distance: 6 }]);
+  assert.equal(hit.outcome, 'oni_hit');
+  assert.equal(engine.oniActive.firingLaser, false);
+  assert.equal(engine.oniActive.timeSinceHit, 0);
+
+  // Letting eye lasers reach player deals -1 heart (clear any volley invuln)
+  engine.invulnTimer = 0;
+  engine.hearts = 3;
+  engine.oniActive.firingLaser = true;
+  engine.oniActive.laserProgress = 0.96;
+  const evs = engine.step(0.1);
+  assert.equal(evs.some((e) => e.type === 'player_hit' && e.source === 'oni_laser'), true);
+  assert.equal(engine.hearts, 2);
+
+  // Level 11+ tightens laser idle window to 1.5s
+  assert.equal(levelsJson.waves[10].oni.laserIdleSeconds, 1.5);
 });
 
 test('Coins & magazine capacity upgrade economy matches ~Level 5 unlock target', () => {

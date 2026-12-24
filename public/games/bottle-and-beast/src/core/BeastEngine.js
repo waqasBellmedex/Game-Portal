@@ -158,6 +158,9 @@ export class BeastEngine {
       mount: slot.mount,
       bobPhase: this.rng() * Math.PI * 2,
       spawnAge: 0,
+      visible: true,
+      showRatio: 1,
+      stateTimer: Math.max(1.0, wave.greenVisibleSeconds * (0.75 + this.rng() * 0.45)),
     });
     return true;
   }
@@ -243,6 +246,11 @@ export class BeastEngine {
       phase: this.rng() * Math.PI * 2,
       hitFlash: 0,
       knockbackTimer: 0,
+      laserIdleMax: wave.oni.laserIdleSeconds,
+      laserReachMax: wave.oni.laserReachSeconds,
+      timeSinceHit: 0,
+      firingLaser: false,
+      laserProgress: 0,
       throwTimer: wave.oni.throwEnabled ? Math.max(1.2, wave.oni.throwInterval * 0.65) : 999,
       windupRatio: 0,
       isBoss: wave.oni.isBoss,
@@ -354,10 +362,38 @@ export class BeastEngine {
       }
     }
 
-    // Courtyard bottles bobbing & respawn queue
+    // Peek-a-boo green courtyard bottles (show & hide cycles!)
     for (const b of this.bottles) {
       b.spawnAge += dt;
       b.bobPhase += dt * 2.4;
+      b.stateTimer -= dt;
+      if (b.visible) {
+        b.showRatio = Math.min(1, b.showRatio + dt * 5.2);
+        if (b.stateTimer <= 0) {
+          b.visible = false;
+          b.stateTimer = Math.max(0.65, wave.greenHiddenSeconds * (0.8 + this.rng() * 0.4));
+        }
+      } else {
+        b.showRatio = Math.max(0, b.showRatio - dt * 6.0);
+        if (b.stateTimer <= 0) {
+          // Pop back up at a fresh free slot when available
+          const occupied = new Set(this.bottles.filter((x) => x.id !== b.id).map((x) => x.slotId));
+          const freeSlots = wave.allowedSlots.filter((id) => !occupied.has(id));
+          if (freeSlots.length > 0) {
+            const pick = freeSlots[Math.min(freeSlots.length - 1, Math.floor(this.rng() * freeSlots.length))];
+            const slot = this.slotsById.get(pick);
+            if (slot) {
+              b.slotId = pick;
+              b.x = slot.x;
+              b.y = slot.y;
+              b.z = slot.z;
+              b.mount = slot.mount;
+            }
+          }
+          b.visible = true;
+          b.stateTimer = Math.max(1.1, wave.greenVisibleSeconds * (0.8 + this.rng() * 0.35));
+        }
+      }
     }
     const courtyardNeeded = Math.max(0, this.courtyardQuota - this.courtyardShattered - this.bottles.length);
     for (let i = this.bottleRespawnQueue.length - 1; i >= 0; i--) {
@@ -462,12 +498,37 @@ export class BeastEngine {
         o.windupRatio = 0;
       }
 
+      // Dual red eye laser threat if ignored for laserIdleMax (2.0s -> 1.5s)!
+      // Hitting Oni immediately stops both lasers and resets the timer.
+      if (!o.firingLaser) {
+        o.timeSinceHit += dt;
+        if (o.timeSinceHit >= o.laserIdleMax) {
+          o.firingLaser = true;
+          o.laserProgress = 0;
+          events.push({ type: 'oni_laser_start' });
+        }
+      } else {
+        o.laserProgress = Math.min(1, o.laserProgress + dt / Math.max(0.4, o.laserReachMax));
+        if (o.laserProgress >= 1) {
+          const hurt = this._applyPlayerDamage();
+          o.firingLaser = false;
+          o.laserProgress = 0;
+          o.timeSinceHit = 0;
+          if (hurt) {
+            events.push({ type: 'player_hit', source: 'oni_laser' });
+          }
+        }
+      }
+
       if (o.z >= o.attackZ) {
         const hurt = this._applyPlayerDamage();
         o.z = o.startZ;
         o.knockbackTimer = 0.55;
         o.throwTimer = Math.max(o.throwTimer, 1.5);
         o.windupRatio = 0;
+        o.firingLaser = false;
+        o.laserProgress = 0;
+        o.timeSinceHit = 0;
         if (hurt) {
           events.push({ type: 'player_hit', source: 'oni' });
         }
@@ -625,7 +686,7 @@ export class BeastEngine {
         this.bottleStreak = 0;
       }
     } else if (best.kind === 'bottle') {
-      const idx = this.bottles.findIndex((b) => b.id === best.id);
+      const idx = this.bottles.findIndex((b) => b.id === best.id && b.visible && b.showRatio > 0.25);
       if (idx !== -1) {
         const bottle = this.bottles[idx];
         this.bottles.splice(idx, 1);
@@ -714,6 +775,10 @@ export class BeastEngine {
       } else {
         const points = 55 * this.combo;
         this.score += points;
+        // Stop Oni eye lasers immediately & reset idle timer on hit!
+        o.firingLaser = false;
+        o.laserProgress = 0;
+        o.timeSinceHit = 0;
         o.z = Math.max(o.startZ, o.z - this.currentWave.oni.knockback);
         o.knockbackTimer = 0.24;
         result = {

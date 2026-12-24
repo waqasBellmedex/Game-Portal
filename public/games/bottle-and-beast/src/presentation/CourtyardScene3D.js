@@ -104,6 +104,41 @@ function createGlowSpriteTexture(innerRgba, outerRgba) {
   return tex;
 }
 
+function createFlamePlumeTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 128, 128);
+
+  // Soft outer red-orange roaring flame wisps
+  const outer = ctx.createRadialGradient(64, 70, 6, 64, 64, 58);
+  outer.addColorStop(0, 'rgba(255, 250, 200, 0.95)');
+  outer.addColorStop(0.28, 'rgba(255, 165, 38, 0.88)');
+  outer.addColorStop(0.58, 'rgba(234, 60, 18, 0.56)');
+  outer.addColorStop(0.84, 'rgba(130, 18, 10, 0.16)');
+  outer.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = outer;
+  ctx.fillRect(0, 0, 128, 128);
+
+  // Irregular organic flame tongues around rim
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.3;
+    const fx = 64 + Math.cos(a) * 20;
+    const fy = 62 + Math.sin(a) * 20;
+    const fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, 28);
+    fg.addColorStop(0, 'rgba(255, 210, 90, 0.6)');
+    fg.addColorStop(0.55, 'rgba(249, 100, 22, 0.32)');
+    fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function normalizeModel(root, targetHeight) {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
@@ -291,6 +326,8 @@ export class CourtyardScene3D {
     this.cursedGlowTex = createGlowSpriteTexture('rgba(251,113,133,0.95)', 'rgba(190,18,60,0.34)');
     this.oniGlowTex = createGlowSpriteTexture('rgba(167,139,250,0.9)', 'rgba(99,102,241,0.22)');
     this.orangeGlowTex = createGlowSpriteTexture('rgba(255,215,120,0.95)', 'rgba(249,115,22,0.28)');
+    this.redLaserGlowTex = createGlowSpriteTexture('rgba(255,220,220,1.0)', 'rgba(239,68,68,0.6)');
+    this.flamePlumeTex = createFlamePlumeTexture();
   }
 
   _setupCourtyardGround() {
@@ -403,9 +440,45 @@ export class CourtyardScene3D {
       new THREE.MeshBasicMaterial({ visible: false })
     );
     this.oniGroup.add(this.oniHitMesh);
+
+    // Dual crimson eye flare sprites + surging red eye laser beams (world-space so they stretch straight to camera!)
+    this.oniEyeGlowL = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: this.redLaserGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    this.oniEyeGlowR = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: this.redLaserGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    this.oniEyeGlowL.position.set(-0.22, -0.02, 0.56);
+    this.oniEyeGlowR.position.set(0.22, -0.02, 0.56);
+    this.oniEyeGlowL.scale.set(0.32, 0.32, 1);
+    this.oniEyeGlowR.scale.set(0.32, 0.32, 1);
+    this.oniEyeGlowL.visible = false;
+    this.oniEyeGlowR.visible = false;
+    this.oniGroup.add(this.oniEyeGlowL, this.oniEyeGlowR);
+
+    this.oniLasers = [0, 1].map(() => {
+      const grp = new THREE.Group();
+      const outerGeo = new THREE.CylinderGeometry(0.068, 0.068, 1, 8, 1, true);
+      outerGeo.rotateX(Math.PI / 2);
+      const innerGeo = new THREE.CylinderGeometry(0.026, 0.026, 1, 6, 1, true);
+      innerGeo.rotateX(Math.PI / 2);
+      const outer = new THREE.Mesh(
+        outerGeo,
+        new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      const inner = new THREE.Mesh(
+        innerGeo,
+        new THREE.MeshBasicMaterial({ color: 0xfff1f2, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      grp.add(outer, inner);
+      grp.visible = false;
+      this.scene.add(grp);
+      return grp;
+    });
+
     this.scene.add(this.oniGroup);
 
-    // Dragon Turtle actor group (center lane, distinct face vs armored shell hitboxes + 3D fire breath!)
+    // Dragon Turtle actor group (center lane + NATURAL multi-layered surging fire plume!)
     this.turtleGroup = new THREE.Group();
     this.turtleGroup.visible = false;
     this.turtleFaceHit = new THREE.Mesh(
@@ -419,35 +492,34 @@ export class CourtyardScene3D {
     );
     this.turtleShellHit.position.set(0, 0.66, -0.05);
 
-    // Surging forward flame beam extending cleanly from mouth toward the player (+Z!)
-    const fireConeGeo = new THREE.ConeGeometry(0.56, 1.0, 14, 1, true);
-    fireConeGeo.translate(0, -0.5, 0); // Tip at (0,0,0), wide mouth at (0,-1,0)
-    fireConeGeo.rotateX(-Math.PI / 2); // Maps -Y -> +Z straight toward camera!
-    this.turtleFireCone = new THREE.Mesh(
-      fireConeGeo,
-      new THREE.MeshBasicMaterial({
-        color: 0xff5a1a,
-        transparent: true,
-        opacity: 0.72,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      })
-    );
-    this.turtleFireCone.position.set(0, 0.92, 0.85);
-    this.turtleFireCone.visible = false;
-
     this.turtleMouthGlow = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: this.orangeGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+      new THREE.SpriteMaterial({ map: this.flamePlumeTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    this.turtleMouthGlow.position.set(0, 0.92, 0.92);
-    this.turtleMouthGlow.scale.set(0.9, 0.9, 1);
+    this.turtleMouthGlow.position.set(0, 0.94, 0.92);
+    this.turtleMouthGlow.scale.set(0.85, 0.85, 1);
     this.turtleMouthGlow.visible = false;
 
-    this.turtleFireLight = new THREE.PointLight(0xff6b1a, 0, 10);
+    this.turtleFireLight = new THREE.PointLight(0xff6b1a, 0, 12);
     this.turtleFireLight.position.set(0, 1.0, 1.6);
 
-    this.turtleGroup.add(this.turtleFaceHit, this.turtleShellHit, this.turtleFireCone, this.turtleMouthGlow, this.turtleFireLight);
+    // Natural layered roaring flame sprites streaming along +Z toward camera (no polygon cone edges!)
+    this.flamePlumes = [];
+    for (let i = 0; i < 14; i++) {
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: this.flamePlumeTex,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      sp.visible = false;
+      this.scene.add(sp);
+      this.flamePlumes.push(sp);
+    }
+
+    this.turtleGroup.add(this.turtleFaceHit, this.turtleShellHit, this.turtleMouthGlow, this.turtleFireLight);
     this.scene.add(this.turtleGroup);
   }
 
@@ -759,6 +831,7 @@ export class CourtyardScene3D {
       }
     }
     for (const group of this.bottleMeshes.values()) {
+      if (!group.visible || group.userData.showRatio <= 0.25) continue;
       const bh = this.raycaster.intersectObject(group.userData.hitMesh, false);
       if (bh.length > 0) {
         hits.push({ kind: 'bottle', id: group.userData.id, distance: bh[0].distance, point: bh[0].point });
@@ -965,10 +1038,13 @@ export class CourtyardScene3D {
         this.bottlesGroup.add(group);
         this.bottleMeshes.set(b.id, group);
       }
-      const popScale = Math.min(1, b.spawnAge / 0.18);
+      const ratio = typeof b.showRatio === 'number' ? b.showRatio : 1;
+      const popScale = Math.min(1, b.spawnAge / 0.18) * ratio;
       const flushY = this.mountTopY?.has(b.mount) ? this.mountTopY.get(b.mount) : b.y;
-      group.scale.setScalar(0.15 + 0.85 * popScale);
-      group.position.set(b.x, flushY + Math.sin(b.bobPhase) * 0.02, b.z);
+      group.visible = ratio > 0.04;
+      group.userData.showRatio = ratio;
+      group.scale.setScalar(Math.max(0.05, popScale));
+      group.position.set(b.x, flushY - (1 - ratio) * 0.45 + Math.sin(b.bobPhase) * 0.02, b.z);
       group.rotation.y = b.bobPhase * 0.35;
     }
 
@@ -1025,38 +1101,69 @@ export class CourtyardScene3D {
       }
     }
 
-    // 4. Sync Oni Head (flying lunge scale + crimson windup telegraph before throwing bottle)
+    // 4. Sync Oni Head (flying lunge + DUAL RED EYE LASERS!)
     this.oniGroup.visible = Boolean(snap.oniActive);
     if (snap.oniActive) {
       const o = snap.oniActive;
       const baseScale = o.isBoss ? 1.32 : 1.02;
       const windup = o.windupRatio || 0;
-      const pulse = windup > 0 ? 1 + Math.sin(timeSec * 28) * 0.08 * windup : 1;
+      const firingLaser = Boolean(o.firingLaser);
+      const pulse = firingLaser ? 1 + Math.sin(timeSec * 30) * 0.04 : windup > 0 ? 1 + Math.sin(timeSec * 28) * 0.08 * windup : 1;
       this.oniGroup.position.set(o.x, o.y, o.z);
       this.oniGroup.scale.setScalar(baseScale * pulse);
       this.oniGroup.lookAt(this.camera.position.x * 0.35, o.y - 0.1, this.camera.position.z);
+      this.oniGroup.updateMatrixWorld(true);
+
       this.oniLight.position.set(o.x, o.y, o.z + 1.1);
-      this.oniLight.color.setHex(windup > 0.15 ? 0xf43f5e : 0x818cf8);
-      this.oniLight.intensity = o.hitFlash > 0 ? 32 : windup > 0.15 ? 28 : 18 + Math.sin(timeSec * 6) * 4;
+      this.oniLight.color.setHex(firingLaser ? 0xef4444 : windup > 0.15 ? 0xf43f5e : 0x818cf8);
+      this.oniLight.intensity = o.hitFlash > 0 ? 34 : firingLaser ? 30 : windup > 0.15 ? 28 : 18 + Math.sin(timeSec * 6) * 4;
 
       const closeness = Math.max(0, Math.min(1, (o.z - o.startZ) / Math.max(0.5, o.attackZ - o.startZ)));
       this.oniTelegraphRing.scale.setScalar(0.68 + (1 - closeness) * 0.65);
-      this.oniTelegraphRing.material.color.setHex(windup > 0.15 ? 0xf43f5e : closeness > 0.65 ? 0xef4444 : 0xff8a1a);
-      this.oniTelegraphRing.material.opacity = windup > 0.15 ? 0.95 : 0.45 + closeness * 0.48;
+      this.oniTelegraphRing.material.color.setHex(firingLaser || windup > 0.15 ? 0xef4444 : closeness > 0.65 ? 0xef4444 : 0xff8a1a);
+      this.oniTelegraphRing.material.opacity = firingLaser ? 0.96 : windup > 0.15 ? 0.92 : 0.45 + closeness * 0.48;
+
+      // Update dual red eye flares & surging laser beams
+      this.oniEyeGlowL.visible = firingLaser;
+      this.oniEyeGlowR.visible = firingLaser;
+      if (firingLaser) {
+        const lp = Math.max(0.05, o.laserProgress || 0);
+        const eyeFlare = 0.38 + lp * 0.45 + Math.sin(timeSec * 42) * 0.08;
+        this.oniEyeGlowL.scale.set(eyeFlare, eyeFlare, 1);
+        this.oniEyeGlowR.scale.set(eyeFlare, eyeFlare, 1);
+        const eyeNodes = [this.oniEyeGlowL, this.oniEyeGlowR];
+        const targetPos = new THREE.Vector3(0, this.camera.position.y - 0.15, this.camera.position.z - 0.35);
+        for (let i = 0; i < 2; i++) {
+          const origin = new THREE.Vector3();
+          eyeNodes[i].getWorldPosition(origin);
+          const end = origin.clone().lerp(targetPos, lp);
+          const dist = Math.max(0.08, origin.distanceTo(end));
+          const beam = this.oniLasers[i];
+          beam.visible = true;
+          beam.position.copy(origin).lerp(end, 0.5);
+          beam.lookAt(end);
+          beam.scale.set(0.85 + lp * 0.75, 0.85 + lp * 0.75, dist);
+        }
+      } else {
+        this.oniLasers[0].visible = false;
+        this.oniLasers[1].visible = false;
+      }
 
       if (this.oniModel) {
         this.oniModel.traverse((obj) => {
           if (obj.isMesh && obj.material?.emissive) {
-            obj.material.emissive.setHex(o.hitFlash > 0 ? 0xffffff : windup > 0.15 ? 0xe11d48 : 0x312e81);
-            obj.material.emissiveIntensity = o.hitFlash > 0 ? 1.45 : windup > 0.15 ? 0.9 : 0.35;
+            obj.material.emissive.setHex(o.hitFlash > 0 ? 0xffffff : firingLaser ? 0x991b1b : windup > 0.15 ? 0xe11d48 : 0x312e81);
+            obj.material.emissiveIntensity = o.hitFlash > 0 ? 1.45 : firingLaser ? 0.85 : windup > 0.15 ? 0.9 : 0.35;
           }
         });
       }
     } else {
       this.oniLight.intensity = 0;
+      this.oniLasers[0].visible = false;
+      this.oniLasers[1].visible = false;
     }
 
-    // 5. Sync Dragon Turtle (center lane + blazing 3D fire breath when near!)
+    // 5. Sync Dragon Turtle (center lane + NATURAL roaring flame plume stream!)
     this.turtleGroup.visible = Boolean(snap.turtleActive);
     if (snap.turtleActive) {
       const t = snap.turtleActive;
@@ -1065,35 +1172,49 @@ export class CourtyardScene3D {
       this.turtleGroup.lookAt(0, t.y, this.camera.position.z);
 
       const firing = Boolean(t.breathingFire);
-      this.turtleFireCone.visible = firing;
       this.turtleMouthGlow.visible = firing;
       if (firing) {
-        const f = Math.max(0.05, t.fireBeamProgress || t.fireRatio || 0);
-        const distToCam = Math.max(1.5, this.camera.position.z - t.z - 0.85);
-        const beamLen = distToCam * f;
-        const flicker = 0.88 + Math.sin(timeSec * 38) * 0.16;
-        this.turtleFireCone.scale.set((0.45 + f * 0.95) * flicker, (0.45 + f * 0.95) * flicker, beamLen);
-        this.turtleFireCone.material.opacity = 0.45 + f * 0.4;
-        this.turtleMouthGlow.scale.setScalar(0.75 + f * 0.65);
-        this.turtleFireLight.intensity = 10 + f * 16;
-        if (Math.random() < 0.7) {
-          const tipZ = t.z + 0.85 + beamLen * 0.92;
-          this.spawnBurst(new THREE.Vector3(t.x, t.y + 0.92, tipZ), Math.random() < 0.5 ? 0xff5a1a : 0xfacc15, 2, 3.2);
+        const f = Math.max(0.06, t.fireBeamProgress || t.fireRatio || 0);
+        const mouthOrigin = new THREE.Vector3(t.x, t.y + 1.05, t.z + 0.88);
+        const camTarget = new THREE.Vector3(0, this.camera.position.y - 0.5, this.camera.position.z - 0.3);
+
+        this.turtleMouthGlow.scale.setScalar(0.85 + Math.sin(timeSec * 36) * 0.14 + f * 0.45);
+        this.turtleFireLight.intensity = 10 + f * 18;
+
+        for (let i = 0; i < this.flamePlumes.length; i++) {
+          const sp = this.flamePlumes[i];
+          const phase = ((timeSec * 3.1 + i / this.flamePlumes.length) % 1);
+          const u = phase * f;
+          if (u <= 0.01) {
+            sp.visible = false;
+            continue;
+          }
+          sp.visible = true;
+          sp.position.copy(mouthOrigin).lerp(camTarget, u);
+          // Natural turbulent flame curl & gentle lift
+          sp.position.x += Math.sin(timeSec * 14 + i * 2.1) * (0.14 + u * 0.32);
+          sp.position.y += Math.cos(timeSec * 11 + i * 1.7) * 0.1 + u * 0.22;
+          const sz = (0.52 + u * 1.55) * (0.88 + Math.sin(timeSec * 28 + i) * 0.16);
+          sp.scale.set(sz, sz * 1.08, 1);
+          sp.material.rotation = Math.sin(timeSec * 6 + i * 1.9) * 1.4;
+          sp.material.opacity = Math.max(0.18, (1 - phase * 0.55) * 0.85);
         }
       } else {
         this.turtleFireLight.intensity = 0;
+        for (const sp of this.flamePlumes) sp.visible = false;
       }
 
       if (this.turtleModel) {
         this.turtleModel.traverse((obj) => {
           if (obj.isMesh && obj.material?.emissive) {
-            obj.material.emissive.setHex(t.hitFlash > 0 ? 0xfef08a : firing ? 0x9a3412 : 0x000000);
-            obj.material.emissiveIntensity = t.hitFlash > 0 ? 1.1 : firing ? 0.45 : 0;
+            obj.material.emissive.setHex(t.hitFlash > 0 ? 0xfef08a : firing ? 0x7c2d12 : 0x000000);
+            obj.material.emissiveIntensity = t.hitFlash > 0 ? 1.1 : firing ? 0.35 : 0;
           }
         });
       }
     } else {
       this.turtleFireLight.intensity = 0;
+      for (const sp of this.flamePlumes) sp.visible = false;
     }
 
     // 6. Animate Pistol Rig: stays low-ready so courtyard is wide open; snaps up to point when firing!

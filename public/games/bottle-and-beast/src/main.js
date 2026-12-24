@@ -182,7 +182,11 @@ function updateHud(snap) {
   // Boss / active threat HP bar priority: Oni > Saw > Dragon Turtle
   if (snap.oniActive) {
     el.bossWrap.hidden = false;
-    el.bossLabel.textContent = snap.oniActive.isBoss ? 'ONI LORD' : 'ONI HEAD';
+    el.bossLabel.textContent = snap.oniActive.firingLaser
+      ? 'ONI EYE LASER!'
+      : snap.oniActive.isBoss
+        ? 'ONI LORD'
+        : 'ONI HEAD';
     el.bossFill.style.width = `${Math.max(0, (snap.oniActive.hp / snap.oniActive.maxHp) * 100)}%`;
   } else if (snap.sawActive) {
     el.bossWrap.hidden = false;
@@ -382,6 +386,7 @@ function loop(nowMs) {
       const events = engine.step(dt, paused);
       for (const ev of events) {
         if (ev.type === 'oni_spawn' || ev.type === 'oni_throw') audio.playOniRoar();
+        if (ev.type === 'oni_laser_start') audio.playLaserBeam();
         if (ev.type === 'saw_spawn') audio.playSawRicochet();
         if (ev.type === 'dragon_fire_start') audio.playFireBlast();
         if (ev.type === 'player_hit') {
@@ -390,6 +395,9 @@ function loop(nowMs) {
             triggerGlassCrack();
           } else if (ev.source === 'dragon_fire') {
             audio.playFireBlast();
+          } else if (ev.source === 'oni_laser') {
+            audio.playLaserBeam();
+            triggerGlassCrack();
           } else if (ev.source === 'saw') {
             audio.playSawCrash();
             triggerGlassCrack();
@@ -405,11 +413,13 @@ function loop(nowMs) {
               ? 'BOTTLE HIT -1♥'
               : ev.source === 'dragon_fire'
                 ? 'DRAGON FIRE -1♥'
-                : ev.source === 'saw'
-                  ? 'SAW HIT -1♥'
-                  : ev.source === 'oni'
-                    ? 'ONI SLAM -1♥'
-                    : 'BITE -1♥';
+                : ev.source === 'oni_laser'
+                  ? 'EYE LASER -1♥'
+                  : ev.source === 'saw'
+                    ? 'SAW HIT -1♥'
+                    : ev.source === 'oni'
+                      ? 'ONI SLAM -1♥'
+                      : 'BITE -1♥';
           spawnPopup(msg, rect.left + rect.width / 2, rect.top + rect.height * 0.48, 'hurt');
         }
       }
