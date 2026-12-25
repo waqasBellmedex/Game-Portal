@@ -158,6 +158,19 @@
     #ev-banner.good { background: #06d6a0; color: var(--ink); }
 
     #world-popups { position: absolute; inset: 0; pointer-events: none; z-index: 18; overflow: hidden; }
+    #edge-indicators { position: absolute; inset: 0; pointer-events: none; z-index: 19; overflow: hidden; }
+    .edge-arrow {
+      position: absolute; display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 8px; border-radius: 999px; border: 2px solid var(--ink);
+      background: var(--gold); color: var(--ink); font-family: 'Lalezar', sans-serif;
+      font-size: 14px; line-height: 1; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transform: translateY(-50%); white-space: nowrap;
+    }
+    .edge-arrow.left { left: 6px; }
+    .edge-arrow.right { right: 6px; }
+    .edge-arrow.danger { background: var(--red); color: #fff; }
+    .edge-arrow.mask { background: #38bdf8; color: #082f49; }
+    .edge-arrow.rope { background: #ffe066; color: var(--ink); }
     .w-pop {
       position: absolute; transform: translate(-50%, -100%);
       background: #fff; color: var(--ink); border: 3px solid var(--ink);
@@ -299,6 +312,7 @@
   <div id="stage">
     <canvas id="gl-canvas"></canvas>
     <div id="world-popups"></div>
+    <div id="edge-indicators"></div>
 
     <!-- Top HUD -->
     <div id="hud" hidden>

@@ -1177,7 +1177,17 @@ export class BakraWorld {
     this.width = Math.max(300, Math.round(rect?.width || window.innerWidth));
     this.height = Math.max(300, Math.round(rect?.height || window.innerHeight));
     this.renderer.setSize(this.width, this.height, false);
-    this.camera.aspect = this.width / this.height;
+    const aspect = this.width / this.height;
+    this.camera.aspect = aspect;
+    if (aspect < 0.85) {
+      // Widen FOV gracefully on portrait mobile so both sides of the chowk stay legible
+      const targetTanH = Math.tan(THREE.MathUtils.degToRad(26));
+      const vfov = THREE.MathUtils.radToDeg(2 * Math.atan(targetTanH / aspect));
+      const maxVfov = aspect < 0.52 ? 62 : 56;
+      this.camera.fov = Math.max(40, Math.min(maxVfov, vfov));
+    } else {
+      this.camera.fov = 40;
+    }
     this.camera.updateProjectionMatrix();
   }
 
@@ -1475,15 +1485,15 @@ export class BakraWorld {
       if (u >= 1) { this.scene.remove(fc.mesh); this.flyingCoins.splice(i, 1); }
     }
 
-    // Wide cinematic Pitthu-Garam-Pro style follow camera across the spacious 16x12 chowk!
+    // Wide cinematic follow camera: desktop keeps classic vista; portrait mobile widens & pans edge-to-edge!
     const portrait = this.width / this.height < 0.85;
-    const tx = p.x * (portrait ? 0.48 : 0.36);
-    const ty = portrait ? 13.4 : 10.6;
-    const tz = portrait ? 15.8 : 12.6 + p.z * 0.28;
-    const lx = p.x * 0.38;
-    const lz = p.z * 0.22 - 0.85;
+    const tx = portrait ? THREE.MathUtils.clamp(p.x * 0.8, -4.1, 4.1) : p.x * 0.36;
+    const ty = portrait ? 13.8 : 10.6;
+    const tz = portrait ? 16.0 + p.z * 0.38 : 12.6 + p.z * 0.28;
+    const lx = portrait ? THREE.MathUtils.clamp(p.x * 0.78, -4.0, 4.0) : p.x * 0.38;
+    const lz = portrait ? p.z * 0.30 - 0.65 : p.z * 0.22 - 0.85;
 
-    const lerpAmt = 1 - Math.exp(-5.0 * dt);
+    const lerpAmt = 1 - Math.exp((portrait ? -6.2 : -5.0) * dt);
     this.camPos.x = THREE.MathUtils.lerp(this.camPos.x, tx, lerpAmt);
     this.camPos.y = THREE.MathUtils.lerp(this.camPos.y, ty, lerpAmt);
     this.camPos.z = THREE.MathUtils.lerp(this.camPos.z, tz, lerpAmt);

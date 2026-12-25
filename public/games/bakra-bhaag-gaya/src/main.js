@@ -552,6 +552,41 @@ async function boot() {
     $('chara-sub').textContent = onCd ? `${engine.charaCd.toFixed(1)}s` : 'BAIT';
   }
 
+  let lastEdgeHtml = '';
+  function syncEdgeIndicators() {
+    const host = $('edge-indicators');
+    if (!host) return;
+    if (engine.phase !== 'playing' || engine.paused) {
+      if (lastEdgeHtml) { lastEdgeHtml = ''; host.innerHTML = ''; }
+      return;
+    }
+    const items = [];
+    const margin = 16;
+    const check = (x, y, z, label, cls) => {
+      const pt = world.projectToScreen(x, y, z);
+      const offLeft = pt.visible ? pt.x < margin : x < world.camLook.x;
+      const offRight = pt.visible ? pt.x > world.width - margin : x > world.camLook.x;
+      if (!offLeft && !offRight) return;
+      const side = offLeft ? 'left' : 'right';
+      const py = Math.round(clamp(pt.visible ? pt.y : world.height * 0.48, 114, world.height - 148) / 4) * 4;
+      items.push({ side, py, label, cls, dist: Math.hypot(x - engine.player.x, z - engine.player.z) });
+    };
+
+    if (engine.maskPickup) check(engine.maskPickup.x, 0.7, engine.maskPickup.z, 'MASK', 'mask');
+    if (engine.ropePickup) check(engine.ropePickup.x, 0.7, engine.ropePickup.z, 'RASSI', 'rope');
+    for (const b of engine.bakras) {
+      if (b.state === 'tied' || b.id === engine.tetheredId) continue;
+      const isDanger = b.type === 'boo' || b.smelly;
+      check(b.x, 0.9, b.z, b.type === 'boo' ? 'BOO!' : b.smelly ? 'SMELLY' : 'BAKRA', isDanger ? 'danger' : '');
+    }
+
+    items.sort((a, b) => a.dist - b.dist);
+    const html = items.slice(0, 4).map((it) =>
+      `<div class="edge-arrow ${it.side} ${it.cls}" style="top:${it.py}px">${it.side === 'left' ? `◀ ${it.label}` : `${it.label} ▶`}</div>`
+    ).join('');
+    if (html !== lastEdgeHtml) { lastEdgeHtml = html; host.innerHTML = html; }
+  }
+
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -564,6 +599,7 @@ async function boot() {
     handleEvents();
     syncHud();
     world.render(engine, dt);
+    syncEdgeIndicators();
     requestAnimationFrame(loop);
   }
 
